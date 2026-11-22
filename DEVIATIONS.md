@@ -1431,6 +1431,11 @@ eğitimin FPGA'da mı yazılım modelinde mi yapıldığı metinde yazmıyor. NI
   - Kapsam sınırı: bu yalnızca ileri geçişte gösterildi; geri geçişin hata nicemlemesi (T2'de çöküş) de aynı ortak G'yi
     kullanıyor, orada ölçülmedi. Tam int (güncelleme dahil) ve RTL'de ortak G'siz çalışma denenmedi; donanım karşılığı
     (grup başına üs saklama, GMS'in değişmesi) Shao'dan sapma olur. Sıradaki adım Ego'nun kararına bırakıldı.
+  - **23.11 T2 ortak G'siz (Ego onayı)** `[Ölçüldü]`: T2 + `--gms_yok` (ileri ve geri hatası grup başına ölçekli,
+    `kontrol_karma.py` 7/7). 10. epoch test **%14,59**; 4.–5. epoch'ta %20–22'ye çıkıp 6.–7. epoch'ta tam %10,00'a
+    (tek sınıf) çöktü. Eşik tutmadı → geri geçişte ortak G dışında bir sorun daha var. Ölçülmemiş aday `[Çıkarım]`:
+    D59 sarması — grup maksimumu yukarı yuvarlanınca 128 → −128; hatada bu, grubun en büyük gradyanının işaretini
+    çeviriyor (ileri geçişte ReLU sarmış değeri sıfırladığı için etkisi daha küçük). Ego'nun kararına bırakıldı.
 
 ### D108 — Table II'nin GOPS'u: RTL'in komut başına çevrim modeli, tepe ve etkin GOPS (Faz 5)
 - **Ne:** `final/models/sistem/gops_modeli.py`. Bir eğitim adımının çevrimi = FSM'in komut listesi (golden'ın
