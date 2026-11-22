@@ -99,6 +99,30 @@ def test_s2_boyut():
     rapor("test_s2_boyut", ok)
 
 
+def test_gms_yok():
+    """Ortak G'siz yol: tek grupta (GRUP=0) standart yolla bit bit aynı; 16'lık grupta her grubun en büyüğü 7 bit."""
+    torch.manual_seed(8)
+    x = torch.randn(4, 3, 32, 32, device=DEV)
+    ok = True
+    H.GRUP = 0
+    m0 = KarmaAg("vgg16like", bp_int=False).to(DEV)
+    m = KarmaAg("vgg16like", bp_int=False, gms=False).to(DEV)
+    m.load_state_dict(m0.state_dict())
+    with torch.no_grad():
+        a, b = [], []
+        m0(x, ara=a); m(x, ara=b)
+    ok &= all(torch.equal(o1, o2) for (o1, _), (o2, _) in zip(a, b))
+    H.GRUP = 16
+    with torch.no_grad():
+        b = []; m(x, ara=b)
+        o = b[3][0]                                          # 4. katman çıkışı (N, 128, 16, 16)
+        g = o.view(4, 8, 16, 16, 16).abs().amax(2)            # grup maksimumu
+        ust = torch.floor(torch.log2(g.clamp(min=1e-30)))
+        mant = g / 2.0 ** (ust - 6)                           # en büyük eleman 7 bit mantisa sahip olmalı
+        ok &= bool(((g == 0) | ((mant >= 64) & (mant <= 128))).all())
+    rapor("test_gms_yok", ok)
+
+
 if __name__ == "__main__":
     assert [t[0] for t in ag_tanimi("vgg16like")] == ["conv"] * 14
     test_ileri_bit_bit(8)
@@ -106,5 +130,6 @@ if __name__ == "__main__":
     test_ste_float_esit()
     test_hata_nicemle()
     test_s2_boyut()
+    test_gms_yok()
     print(f"OZET: {sum(SONUC)}/{len(SONUC)} PASS")
     sys.exit(0 if all(SONUC) else 1)

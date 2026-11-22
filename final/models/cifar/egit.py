@@ -169,7 +169,7 @@ def model_kur(a):
     """float: FloatAg; karma: aynı başlatmayla KarmaAg (aynı tohumda float koşuyla birebir aynı ana ağırlıklar)."""
     if a.mod == "karma":
         from karma import KarmaAg          # karma.py egit'i içe aktarır; döngüsel içe aktarmayı önlemek için burada
-        return KarmaAg(a.ag, a.bp_int).to(H.DEV)
+        return KarmaAg(a.ag, a.bp_int, gms=not a.gms_yok).to(H.DEV)
     return FloatAg(a.ag).to(H.DEV)
 
 
@@ -179,6 +179,7 @@ def main():
     ap.add_argument("--mod", default="int", choices=["int", "float", "karma"],
                     help="karma: int ileri + float geri/güncelleme (öğrenme etabı teşhisi, karma.py)")
     ap.add_argument("--bp_int", action="store_true", help="karma: geri geçişin hatası da int8 (T2)")
+    ap.add_argument("--gms_yok", action="store_true", help="karma: SRU ortak G yok, grup başına ölçek (GMS teşhisi)")
     ap.add_argument("--epoch", type=int, default=200)
     ap.add_argument("--batch", type=int, default=256)
     ap.add_argument("--tohum", type=int, default=1)
