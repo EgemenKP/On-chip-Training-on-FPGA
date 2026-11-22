@@ -165,10 +165,20 @@ def int_test(katmanlar, yukleyici):
     return 100.0 * dogru / n
 
 
+def model_kur(a):
+    """float: FloatAg; karma: aynı başlatmayla KarmaAg (aynı tohumda float koşuyla birebir aynı ana ağırlıklar)."""
+    if a.mod == "karma":
+        from karma import KarmaAg          # karma.py egit'i içe aktarır; döngüsel içe aktarmayı önlemek için burada
+        return KarmaAg(a.ag, a.bp_int).to(H.DEV)
+    return FloatAg(a.ag).to(H.DEV)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ag", default="vgg16like")
-    ap.add_argument("--mod", default="int", choices=["int", "float"])
+    ap.add_argument("--mod", default="int", choices=["int", "float", "karma"],
+                    help="karma: int ileri + float geri/güncelleme (öğrenme etabı teşhisi, karma.py)")
+    ap.add_argument("--bp_int", action="store_true", help="karma: geri geçişin hatası da int8 (T2)")
     ap.add_argument("--epoch", type=int, default=200)
     ap.add_argument("--batch", type=int, default=256)
     ap.add_argument("--tohum", type=int, default=1)
@@ -208,13 +218,14 @@ def main():
                 A0, s0 = float_to_int8(x)
                 H.egitim_adimi(K, A0, s0, y, 5)
         else:
-            m = FloatAg(a.ag).to(H.DEV); opt = torch.optim.SGD(m.parameters(), 0.01, momentum=0.9)
+            m = model_kur(a); opt = torch.optim.SGD(m.parameters(), 0.01, momentum=0.9)
             for i in range(a.olcum + 1):
                 if i == 1:
                     torch.cuda.synchronize(); t0 = time.time()
                 opt.zero_grad(); F.cross_entropy(m(x), y).backward(); opt.step()
         torch.cuda.synchronize()
         s = (time.time() - t0) / a.olcum
+        print(f"OLCUM GPU belleği en çok {torch.cuda.max_memory_allocated() / 2**30:.2f} GB")
         print(f"OLCUM {a.ag} {a.mod}: adım {s:.3f} s, epoch (196 adım) ~{s * 196 / 60:.1f} dk, "
               f"{a.epoch} epoch ~{s * 196 * a.epoch / 3600:.1f} saat")
         return
@@ -224,12 +235,13 @@ def main():
         K = int_ag_kur(a.ag, a.tohum)
     else:
         torch.manual_seed(a.tohum)
-        m = FloatAg(a.ag).to(H.DEV)
+        m = model_kur(a)
         opt = torch.optim.SGD(m.parameters(), 0.01, momentum=0.9)
         sched = torch.optim.lr_scheduler.MultiStepLR(opt, [round(a.epoch * 0.5), round(a.epoch * 0.75)], 0.1)
     # Kesintiye karşı: her epoch sonunda durum.pt (ağırlıklar, RNG durumları); --devam ile son epoch'tan sürer
     durum_yolu = os.path.join(a.cikti, "durum.pt")
     ilk_ep = 0
+    assert not (a.devam and a.mod == "karma"), "--devam karma modda desteklenmiyor"
     if a.devam and os.path.exists(durum_yolu):
         d = torch.load(durum_yolu, map_location="cpu", weights_only=False)
         assert d["ag"] == a.ag and d["mod"] == a.mod and d["epoch_toplam"] == a.epoch, "durum.pt başka bir koşunun"

@@ -1,0 +1,110 @@
+# =============================================================================
+#  kontrol_karma.py — karma modun (karma.py) doğruluk testleri (öğrenme etabı, Görev 1)
+#  Kullanım: python kontrol_karma.py   → her test PASS/FAIL, sonda özet
+# =============================================================================
+import sys
+
+import torch
+import torch.nn.functional as F
+
+import hizli_model as H
+from egit import ag_tanimi, float_to_int8
+from karma import KarmaAg, KarmaKatman, hata_nicemle
+
+DEV = H.DEV
+SONUC = []
+
+
+def rapor(ad, ok, ek=""):
+    SONUC.append(ok)
+    print(f"{'PASS' if ok else 'FAIL'}  {ad} {ek}", flush=True)
+
+
+def int_esi(m):
+    """KarmaAg'ın o anki nicemlenmiş ağırlıklarıyla hizli_model katman listesi."""
+    K, cin = [], 3
+    for Wf, (s, p, relu) in zip(m.W, m.ayar):
+        W8, sw = float_to_int8(Wf.detach())
+        k = H.Katman("conv", cin, Wf.shape[0], s, p, relu, sw)
+        k.W = W8
+        K.append(k)
+        cin = Wf.shape[0]
+    return K
+
+
+def test_ileri_bit_bit(n):
+    torch.manual_seed(5)
+    m = KarmaAg("vgg16like", bp_int=False).to(DEV)
+    x = torch.randn(n, 3, 32, 32, device=DEV)
+    ara = []
+    with torch.no_grad():
+        m(x, ara=ara)
+        A0, s0 = float_to_int8(x)
+        A, s_a, _, _ = H.ileri(int_esi(m), A0, s0)
+    ok = all(torch.equal(torch.round(o.double() * 2.0 ** (-s)).long(), A[i + 1]) and s == s_a[i + 1]
+             for i, (o, s) in enumerate(ara))
+    rapor(f"test_ileri_bit_bit (n={n})", ok)
+
+
+def test_ste_float_esit():
+    torch.manual_seed(6)
+    m = KarmaAg("vgg16like", bp_int=False).to(DEV)
+    x = torch.randn(16, 3, 32, 32, device=DEV)
+    y = torch.randint(0, 10, (16,), device=DEV)
+    ara = []
+    F.cross_entropy(m(x, ara=ara), y).backward()
+    dW_karma = [W.grad.clone() for W in m.W]
+    # Elle kurulan float32 grafik: ileri değerler karma'nınkiler (STE), geri geçiş autograd
+    A0, s0 = float_to_int8(x)
+    h = A0.float() * 2.0 ** s0
+    Wl = [W.detach().clone().requires_grad_(True) for W in m.W]
+    for Wf, (s, p, relu), (o, _) in zip(Wl, m.ayar, ara):
+        W8, sw = float_to_int8(Wf.detach())
+        Wd = Wf + (W8.float() * 2.0 ** sw - Wf).detach()
+        yv = F.conv2d(h, Wd, stride=s, padding=p)
+        h = yv + (o - yv).detach()
+        if relu:
+            h = h * (o > 0).float()
+    F.cross_entropy(h.flatten(1), y).backward()
+    hata = max(((a - W.grad).abs().max() / W.grad.abs().max().clamp(min=1e-30)).item() for a, W in zip(dW_karma, Wl))
+    rapor("test_ste_float_esit", hata < 1e-3, f"(en büyük göreli fark {hata:.2e})")
+
+
+def test_hata_nicemle():
+    torch.manual_seed(7)
+    ok = True
+    for alt in ("shao", "niti"):
+        H.ALT_YARI = alt
+        g = torch.randint(-127, 128, (4, 40, 5, 5), device=DEV).float() * 2.0 ** -9
+        ok &= torch.equal(hata_nicemle(g), g)                     # zaten 8 bit: değişmez
+        r = torch.randn(4, 40, 5, 5, device=DEV)
+        q = hata_nicemle(r * 1e-12) / 1e-12
+        # Grup maksimumu yukarı yuvarlanınca 128 → −128 sarması (D59, DOYMA=False) donanımda da var; o yüzden
+        # en büyük fark değil, elemanların %99,9'u toleransta istenir.
+        yakin = ((q - r).abs() < r.abs().max() / 32).float().mean().item()
+        ok &= bool(torch.isfinite(q).all()) and yakin > 0.999
+    H.ALT_YARI = "shao"
+    ok &= torch.equal(hata_nicemle(torch.zeros(3, 10, device=DEV)), torch.zeros(3, 10, device=DEV))
+    rapor("test_hata_nicemle", ok)
+
+
+def test_s2_boyut():
+    ok = True
+    for hw in (32, 2):
+        x = (torch.randint(0, 128, (2, 16, hw, hw), device=DEV).float() * 2.0 ** -7).requires_grad_(True)
+        Wf = torch.randn(8, 16, 3, 3, device=DEV, requires_grad=True)
+        out = KarmaKatman.apply(x, -7, Wf, 2, 1, True, True, False, [])
+        out.sum().backward()
+        ok &= x.grad is not None and x.grad.shape == x.shape and Wf.grad.shape == Wf.shape
+    rapor("test_s2_boyut", ok)
+
+
+if __name__ == "__main__":
+    assert [t[0] for t in ag_tanimi("vgg16like")] == ["conv"] * 14
+    test_ileri_bit_bit(8)
+    test_ileri_bit_bit(500)
+    test_ste_float_esit()
+    test_hata_nicemle()
+    test_s2_boyut()
+    print(f"OZET: {sum(SONUC)}/{len(SONUC)} PASS")
+    sys.exit(0 if all(SONUC) else 1)
