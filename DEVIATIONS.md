@@ -1417,6 +1417,13 @@ eğitimin FPGA'da mı yazılım modelinde mi yapıldığı metinde yazmıyor. NI
     noktada %48,50); **T2** (ileri + geri hatası int8) **%11,33** (şans düzeyine çöktü). Karar ağacı → **satır A: tıkanma
     ileri geçişte** (int8 ağırlık + SRU aktivasyon nicemlemesi); geri geçişin nicemlemesi ayrıca kötüleştiriyor.
     Not: T1 float'tan 2–3 epoch geç kalkıyor; "yalnızca gecikme" ihtimali dışlanmadı, karar önceden sabit eşiğe göre.
+  - Satır A düzeltmeleri (karma, T1 ayarı + tek bayrak) `[Ölçüldü]`, 10. epoch test: **A1** `--alt niti` (yansız
+    yuvarlama) **%34,58**; **A2** `--ae round` (NITI RoundShift) **%32,90**. İkisi de eşiğin altında → **durdurma
+    kuralı: öğrenme etabı burada kapandı (sınırlama).** İkisi de T1'den 5–6 puan iyi ve 10. epoch'a kadar düşmeden
+    çıkıyor (gürültü ~4 puan; Shao yazımındaki sıfıra doğru sapmanın katkısı olası ama tek başına açıklamıyor).
+  - Sonuç: tıkanmanın birincil kaynağı ileri geçişin int8 nicemlemesi; yuvarlama yönü değil. Plan dışı, ölçülmemiş
+    sıradaki aday `[Çıkarım]`: SRU'nun katman başına ortak G'si (GMS) — küçük değerli 16'lık kanal grupları en büyük
+    gruba göre kaydırılınca bitlerini kaybediyor. Yeni koşu Ego'nun kararına bırakıldı.
 
 ### D108 — Table II'nin GOPS'u: RTL'in komut başına çevrim modeli, tepe ve etkin GOPS (Faz 5)
 - **Ne:** `final/models/sistem/gops_modeli.py`. Bir eğitim adımının çevrimi = FSM'in komut listesi (golden'ın
