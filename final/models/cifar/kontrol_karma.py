@@ -123,6 +123,23 @@ def test_gms_yok():
     rapor("test_gms_yok", ok)
 
 
+def test_hata_nicemle_gms_yok():
+    """Hata nicemleme ortak G'siz: tek grupta ortak G'li ile aynı; 16'lık grupta küçük grup da 7 bit tutar."""
+    torch.manual_seed(9)
+    r = torch.randn(4, 32, 6, 6, device=DEV)
+    r[:, 16:] *= 1e-4                                         # ikinci grup çok küçük
+    H.GRUP = 0
+    ok = torch.equal(hata_nicemle(r, gms=False), hata_nicemle(r))
+    H.GRUP = 16
+    q, q0 = hata_nicemle(r, gms=False), hata_nicemle(r)
+    kucuk = r[:, 16:].abs().max()
+    # Grup maksimumu 128 → −128 sarması (D59) tek tük elemanı bozar; bu yüzden eleman oranıyla bakılır.
+    yakin = lambda t: ((t[:, 16:] - r[:, 16:]).abs() < kucuk / 64).float().mean().item()
+    ok &= yakin(q) > 0.99                                     # küçük grup korunuyor
+    ok &= yakin(q0) < 0.5                                     # ortak G'de kayboluyor (karşı örnek)
+    rapor("test_hata_nicemle_gms_yok", bool(ok))
+
+
 if __name__ == "__main__":
     assert [t[0] for t in ag_tanimi("vgg16like")] == ["conv"] * 14
     test_ileri_bit_bit(8)
@@ -131,5 +148,6 @@ if __name__ == "__main__":
     test_hata_nicemle()
     test_s2_boyut()
     test_gms_yok()
+    test_hata_nicemle_gms_yok()
     print(f"OZET: {sum(SONUC)}/{len(SONUC)} PASS")
     sys.exit(0 if all(SONUC) else 1)
