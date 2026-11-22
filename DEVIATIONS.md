@@ -1409,6 +1409,14 @@ eğitimin FPGA'da mı yazılım modelinde mi yapıldığı metinde yazmıyor. NI
     yoğun varyantlar daha da büyük). vggsmall7 (öğreniyor): shao m_u 5 1,4e-2–1e-1, float 2,5e-4–3,5e-3 (oran 25–130
     kat). İki ağda int/float oranı benzer → tek başına ayırt edici değil; derin ağın aşırı büyük adıma daha duyarlı
     olması bir çıkarım, ölçülmedi. Sıradaki deney (adım küçültme, örn. `--kesir 7`) plan dışı, Ego'nun kararına bırakıldı.
+- **22.11 öğrenme etabı (Ego onaylı plan: `docs/plans/2026-11-22-ogrenme-etabi.md`; en çok 5 koşu, eşik 10. epoch ≥ %41):**
+  `final/models/cifar/karma.py` — ileri geçiş int (hizli_model ile bit bit, `kontrol_karma.py` 5/5), geri geçiş float32
+  autograd (STE), güncelleme float SGD (float30 ile aynı: lr 0,01, momentum 0,9, aynı başlatma). Ağırlıklar her adımda
+  `float_to_int8` ile (tam int'teki sabit sw'den farklı, bilinçli).
+  - Yer bulma `[Ölçüldü]`, 10. epoch test: **T1** (yalnızca ileri int8) **%28,24** (8. epoch'ta tepe %31,98; float aynı
+    noktada %48,50); **T2** (ileri + geri hatası int8) **%11,33** (şans düzeyine çöktü). Karar ağacı → **satır A: tıkanma
+    ileri geçişte** (int8 ağırlık + SRU aktivasyon nicemlemesi); geri geçişin nicemlemesi ayrıca kötüleştiriyor.
+    Not: T1 float'tan 2–3 epoch geç kalkıyor; "yalnızca gecikme" ihtimali dışlanmadı, karar önceden sabit eşiğe göre.
 
 ### D108 — Table II'nin GOPS'u: RTL'in komut başına çevrim modeli, tepe ve etkin GOPS (Faz 5)
 - **Ne:** `final/models/sistem/gops_modeli.py`. Bir eğitim adımının çevrimi = FSM'in komut listesi (golden'ın
