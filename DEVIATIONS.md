@@ -1424,6 +1424,13 @@ eğitimin FPGA'da mı yazılım modelinde mi yapıldığı metinde yazmıyor. NI
   - Sonuç: tıkanmanın birincil kaynağı ileri geçişin int8 nicemlemesi; yuvarlama yönü değil. Plan dışı, ölçülmemiş
     sıradaki aday `[Çıkarım]`: SRU'nun katman başına ortak G'si (GMS) — küçük değerli 16'lık kanal grupları en büyük
     gruba göre kaydırılınca bitlerini kaybediyor. Yeni koşu Ego'nun kararına bırakıldı.
+  - **23.11 GMS testi (Ego onayı, 5. koşu)** `[Ölçüldü]`: T1 ayarı + `--gms_yok` (karma; her 16'lık grup kendi l'siyle
+    7 bit, ortak G yok; conv float64'te tam, `kontrol_karma.py` 6/6 — tek grupta eski yolla bit bit aynı). 10. epoch test
+    **%46,50** (float %48,50; T1 %28,24). Eşik ≥ %41 tuttu → **ileri geçişteki tıkanmanın birincil nedeni SRU'nun katman
+    başına ortak G'si (GMS).** Eğri float'la neredeyse üst üste (8. epoch %41,85 / float %43,14).
+  - Kapsam sınırı: bu yalnızca ileri geçişte gösterildi; geri geçişin hata nicemlemesi (T2'de çöküş) de aynı ortak G'yi
+    kullanıyor, orada ölçülmedi. Tam int (güncelleme dahil) ve RTL'de ortak G'siz çalışma denenmedi; donanım karşılığı
+    (grup başına üs saklama, GMS'in değişmesi) Shao'dan sapma olur. Sıradaki adım Ego'nun kararına bırakıldı.
 
 ### D108 — Table II'nin GOPS'u: RTL'in komut başına çevrim modeli, tepe ve etkin GOPS (Faz 5)
 - **Ne:** `final/models/sistem/gops_modeli.py`. Bir eğitim adımının çevrimi = FSM'in komut listesi (golden'ın
