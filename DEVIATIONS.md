@@ -1530,6 +1530,11 @@ eğitimin FPGA'da mı yazılım modelinde mi yapıldığı metinde yazmıyor. NI
     bir adım, 8 görüntü, CPU: `DOYMA` False/True aktivasyon, hata ve güncel ağırlıklar bit bit aynı, hiçbir a/e'de −128 yok.
     → `--goruntu_G --ae round` koşularında (ve A2'de) sarma zaten yok; `--doyma` bu ayarda etkisiz. Başlatılıp
     durdurulan doyma koşusu bilgi vermeyecekti. RTL'e RTN taşınırsa kırpma onun parçası olur.
+  - **30 epoch (aynı koşu, 10. epoch'tan `--devam`, 24.11)** `[Ölçüldü]`: test 11–30: 40,3 38,9 40,6 41,6 40,2 39,3 43,4
+    43,3 42,4 41,1 43,1 41,9 43,0 40,2 42,1 40,1 41,2 41,7 40,8 **42,84**; eğitim 17. epoch'tan sonra %40,2–41,0'da düz.
+    Float (vgg16like_float30) 20. epoch 62,8, 30. epoch **64,10** (eğitim 66,2). → Tam int8 ~%41–43'te düzleşiyor;
+    eğitim doğruluğu da düz (ağ eğitim verisine bile uymuyor). Float'la ~21 puan fark kalıyor. Öğrenme etabı bitmedi.
+    Kalan aday: int ağırlık güncellemesi (int8 W − g8, m_u 2, alt bit birikimi yok) `[Çıkarım]`; ayrılmadı.
 
 ### D108 — Table II'nin GOPS'u: RTL'in komut başına çevrim modeli, tepe ve etkin GOPS (Faz 5)
 - **Ne:** `final/models/sistem/gops_modeli.py`. Bir eğitim adımının çevrimi = FSM'in komut listesi (golden'ın
