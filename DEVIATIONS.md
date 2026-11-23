@@ -1456,6 +1456,15 @@ eğitimin FPGA'da mı yazılım modelinde mi yapıldığı metinde yazmıyor. NI
     zayıfladı: ortak G'yi kaldırmak karma modda işe yarıyor, ama NITI ortak ölçekle de başarıyor. Bu tez D102'de
     kullanılmamıştı (yalnızca NITI makalesinin vggsmall7'si). Sıradaki iş (koşusuz): tezin 3. bölümündeki VGG16
     kurulumunu (m_u, başlatma, ölçek başlatma, yuvarlama, ağ yapısı) bizim çerçeveyle madde madde karşılaştırmak.
+  - **23.11 Shao'nun birebir ağı (Ego onayı)** `[Ölçüldü]`: `vgg16like_shao` = Shao IV kuralı yalnızca ardında conv olan
+    4 max-pool'a; son max-pool + VGG [13]'ün FC'leri 4096-4096-10 (ilk ikisinde ReLU; FC boyu Shao'da yok, VGG'ninki,
+    Ego 23.11). 13 conv + 3 FC = 16 ağırlıklı katman (bizim D101'li ağ 14). Tam int, m_u 2 (tabanla aynı), 10 epoch:
+    test **%12,53** (bütün epoch'lar %11–12,5; taban D101'li ağ %26,17). → Ağın sonu (D101) tıkanmanın nedeni değil;
+    Shao'nun birebir ağı aynı aritmetikle daha da kötü (şans düzeyi). D101 sapması kayıtlı kalır, karar değişmedi.
+  - **23.11 gece kontrolleri** `[Ölçüldü]`: (i) `kontrol_karma.py` `test_bp_int_bagimsiz`: karma'nın bp_int geri geçişi,
+    standart autograd + kancalarla kurulan ikinci uygulamayla aynı (göreli fark 0) → T2 çöküşleri araç hatası değil.
+    (ii) `kontrol_vgg_olcek.py`: hizli_model ↔ dizi golden, vgg16like'ın kanal genişlikleri (64…512, 14 katman, 8×8 giriş,
+    batch 2) bir eğitim adımında bit bit aynı (118 s). Kalan gece işleri `final/models/cifar/gece_kuyrugu.sh`.
 
 ### D108 — Table II'nin GOPS'u: RTL'in komut başına çevrim modeli, tepe ve etkin GOPS (Faz 5)
 - **Ne:** `final/models/sistem/gops_modeli.py`. Bir eğitim adımının çevrimi = FSM'in komut listesi (golden'ın
