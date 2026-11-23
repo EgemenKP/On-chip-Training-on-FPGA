@@ -1548,6 +1548,14 @@ eğitimin FPGA'da mı yazılım modelinde mi yapıldığı metinde yazmıyor. NI
     → 20. epoch'taki 21,7 puanlık farkın ~12,9 puanı int güncellemeden, ~8,8 puanı int8 FP + BP'den `[Ölçüldü]`. lr
     düşüşünden önce (15. epoch) bile güncelleme farkı ~9 puan; yalnızca takvim farkı değil. Tam int8'in düzleşmesi
     güncellemeden; karma düzleşmiyor. Önceki ölçüm (yukarıda, 10.11): int adım büyüklüğü ||ΔW||/||W|| float'ın 30–200 katı.
+  - **Kesir 7: ağırlıkta 7 ek alt bit (tam int8, görüntü G + RTN, 24–25.11)** `[Ölçüldü]`: `--mod int --goruntu_G --ae round
+    --guncelleme kesir --kesir 7 --mu 2 --dur 20` (`Wk = W << 7`, `Wk −= g8`, `W = round(Wk >> 7)`). Test (eğitim), epoch
+    1 / 5 / 10 / 15 / 20: 11,7 (11,0) / 15,5 (15,2) / 21,1 (19,0) / 25,7 (23,3) / **27,3 (25,2)**; kesirsiz tam int8 aynı
+    epoch'larda 28,2 / 38,2 / 40,0 / 40,2 / 41,1. → Kesir 7 kesirsizden belirgin yavaş; 20. epoch'ta ~14 puan altında.
+    Eğri düzleşmedi (son 5 epoch ~0,3 puan/epoch), kesirsizin 17. epoch düzleşmesinden farklı `[Ölçüldü]`. Yorum: adım
+    2⁷ = 128 kat küçüldü; kesir yolunda momentum yok (float tarafında 0,9 etkin adımı ~10 kat büyütüyor), adım float'ın
+    etkin adımının altında kalıyor olabilir `[Çıkarım]`. "Kesir işe yaramıyor" sonucu çıkmaz; yalnızca 7 fazla. Ara
+    değer (4–5) denenmedi. Not: `Wk` durum.pt'ye yazılmıyor; `--devam` alt bitleri kaybeder.
 
 ### D108 — Table II'nin GOPS'u: RTL'in komut başına çevrim modeli, tepe ve etkin GOPS (Faz 5)
 - **Ne:** `final/models/sistem/gops_modeli.py`. Bir eğitim adımının çevrimi = FSM'in komut listesi (golden'ın
