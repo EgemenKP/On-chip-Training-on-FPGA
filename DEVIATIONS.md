@@ -1487,6 +1487,13 @@ eğitimin FPGA'da mı yazılım modelinde mi yapıldığı metinde yazmıyor. NI
     tabanın üstünde (+3…+15 puan), ama ~%30–34'te düzleşiyor. → Tam int8'de görüntü başına G tek başına yetmiyor;
     karma'daki %41,96 güncelleme/geri geçiş float iken alınmıştı. Kalan kayıp geri geçiş hatası nicemlemesinde (T2
     çöküşleri) ve/veya int güncellemede `[Çıkarım]`; ayrılmadı.
+  - **Ayırma koşusu: karma T2 + görüntü başına G (Ego onayı, 24.11)** `[Ölçüldü]`: `hata_nicemle`'ye görüntü başına G
+    eklendi (BP hatası da görüntü başına; `test_hata_nicemle_goruntu`: her görüntü tek başına standart yolla bit bit
+    aynı; kontrol_karma 10/10). `--mod karma --bp_int --goruntu_G`, güncelleme float: test 12,2 13,0 16,0 22,6 22,0,
+    6. epoch'tan itibaren **%10,00** (çöküş; T2 GMS'siz de 6. epoch'ta çökmüştü). Ağırlıklar patlamış: en büyük |W|
+    4,7·10^11 (T1/karma görüntü başına G ~0,27–0,31; T2 33; T2 GMS'siz 12,6; T2 GMS'siz + doyma 0,22 ama o da çöktü).
+    → İnt8 BP hata nicemlemesi G'nin türünden (batch, görüntü, yok) bağımsız olarak eğitimi bozuyor; G dışında bir
+    neden var `[Ölçüldü]`. Nedeni (ağırlık büyümesi mekanizması) henüz bilinmiyor.
 
 ### D108 — Table II'nin GOPS'u: RTL'in komut başına çevrim modeli, tepe ve etkin GOPS (Faz 5)
 - **Ne:** `final/models/sistem/gops_modeli.py`. Bir eğitim adımının çevrimi = FSM'in komut listesi (golden'ın
