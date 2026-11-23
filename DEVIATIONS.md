@@ -1494,6 +1494,16 @@ eğitimin FPGA'da mı yazılım modelinde mi yapıldığı metinde yazmıyor. NI
     4,7·10^11 (T1/karma görüntü başına G ~0,27–0,31; T2 33; T2 GMS'siz 12,6; T2 GMS'siz + doyma 0,22 ama o da çöktü).
     → İnt8 BP hata nicemlemesi G'nin türünden (batch, görüntü, yok) bağımsız olarak eğitimi bozuyor; G dışında bir
     neden var `[Ölçüldü]`. Nedeni (ağırlık büyümesi mekanizması) henüz bilinmiyor.
+  - **Katman katman BP gradyan ölçümü (Ego onayı, 24.11)** `[Ölçüldü]`: `olc_bp_gradyan.py`, aynı ağırlık + aynı batch
+    (4 × 256), karma float BP ile int8 BP karşılaştırması. Başlangıçta (tohum 1), katman 1 → 14:
+    - Katman çıkışına gelen hata iyi korunuyor: kosinüs 0,95–1,00 (batch G), 0,96–1,00 (görüntü G), 0,98–1,00 (GMS'siz).
+    - Ama dW ilk katmanlarda bozuk: katman 1'de kosinüs 0,39 / 0,43 / 0,69 ve büyüklük oranı |q|/|f| 2,04 / 2,37 / 1,37
+      (batch G / görüntü G / GMS'siz); katman 8'den sonra kosinüs > 0,95 ve oran ≈ 1.
+    - Sağlıklı 10. epoch ağırlıklarında (l_goruntu_G) bozulma çok daha az: dW kosinüs 0,94–1,00, oran 0,82–1,00.
+    → Hata tek tek iyi nicemleniyor; dW = Σ_n x_n ⊗ e_n batch toplamında bozuluyor. Başlangıçta ilk katmanların gerçek
+    dW'si görüntüler arası büyük ölçüde birbirini götürüyor; nicemleme hatası ise götürmüyor (deterministik yuvarlama
+    hatası görüntüler arasında ilişkili olabilir) ve dW'ye 1,4–2,4 kat fazla, yanlış yönde enerji ekliyor `[Çıkarım]`.
+    Erken epoch'larda ilk katmanlar fazla ve gürültülü güncelleniyor; ağırlık patlamasıyla uyumlu `[Çıkarım]`.
 
 ### D108 — Table II'nin GOPS'u: RTL'in komut başına çevrim modeli, tepe ve etkin GOPS (Faz 5)
 - **Ne:** `final/models/sistem/gops_modeli.py`. Bir eğitim adımının çevrimi = FSM'in komut listesi (golden'ın
