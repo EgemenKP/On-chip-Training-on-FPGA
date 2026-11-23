@@ -1566,6 +1566,20 @@ eğitimin FPGA'da mı yazılım modelinde mi yapıldığı metinde yazmıyor. NI
     erken evrede ~2^5,7 ≈ 50 kat küçük adımdı**; yavaşlığı açıklıyor. Kesirsiz (N = 0) ilk epoch'ta float'tan yalnızca ~2,5 kat
     büyük (10.11'deki 30–200 kat başka evre ve m_u'daydı). Sınırlar: katmanlar arası ~2 bit fark; float'ın lr düşüşü (×0,1)
     sonrası eşdeğer N ~3,3 bit artar; ölçüm yalnızca ilk epoch.
+  - **g8 yönü m_u'ya göre (25.11, `olc_g8_kosinus.py`, eğitim koşusu değil)** `[Ölçüldü]`: aynı ağırlık + aynı 4 batch;
+    tam int (görüntü G + RTN) WG'si ve ondan üretilen g8, karma koşusunun float dW'siyle (FP + BP nicemlemesi iki tarafta
+    aynı). Katman ortalaması, başlangıç / tam int 10. epoch / 30. epoch (düz bölge):
+    cos(Gw, dW) 1,000 / 0,995 / 0,993; cos(g8, dW) m_u 2: **0,52 / 0,53 / 0,55** (derin katmanlarda 0,26–0,40), m_u 3: 0,77 /
+    0,76 / 0,76, m_u 4: 0,91 / 0,90 / 0,89, m_u 5: **0,97 / 0,96 / 0,96**; g8 sıfır oranı m_u 2: %97–98 (adım başına
+    ağırlıkların ~%2–3'ü değişiyor), m_u 5: %65–84. → WG doğru hesaplanıyor; güncellemenin yönü m_u 2 yuvarlamasında
+    yarıya iniyor. Tek adımlık ölçüm; adımlar boyunca ortalamada ne kadar düzeldiği ayrıca ölçülmedi.
+    ||g8|| oranı m_u 5 / m_u 2 = 15,5–16,7 (+3,95…4,06 bit, katmanlarda 3,2–4,7).
+  - **m_u 5 ile gereken kesir N (25.11)** `[Ölçüldü]`: hesap 1 (türetme): m_u 2'deki N (1,3–1,5) + 4,0 bit = 5,3–5,5.
+    Hesap 2 (`olc_kesir_N.py --mu 5 --N0 5`, 196 adım gerçek yörünge): adım başı ||Δ|| medyan 5,19 (4,67–6,35, toplam 5,33);
+    net yer değiştirme ||ΣΔ|| medyan 3,88 (2,59–5,24, toplam 3,80). Tutarlılık int 0,07–0,19, float (momentumlu)
+    0,28–0,40: int adımları birbirini daha çok götürüyor (momentum yok) `[Çıkarım]`. → Adım boyu ölçütüyle N ≈ 5, net ilerleme
+    ölçütüyle N ≈ 4. Gereken kesir m_u'ya bağlı: m_u 2'de ~1, m_u 5'te 4–5. D102'nin m_u'yu 2'ye indirmesi kesirsiz int8
+    ağırlıkta adımı küçültmek içindi; kesir adım boyunu m_u'dan ayırıyor.
 
 ### D108 — Table II'nin GOPS'u: RTL'in komut başına çevrim modeli, tepe ve etkin GOPS (Faz 5)
 - **Ne:** `final/models/sistem/gops_modeli.py`. Bir eğitim adımının çevrimi = FSM'in komut listesi (golden'ın
