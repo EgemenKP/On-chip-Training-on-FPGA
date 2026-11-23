@@ -43,7 +43,7 @@ def ag_tanimi(ad):
     vgg16 = [64, 64, "M", 128, 128, "M", 256, 256, 256, "M", 512, 512, 512, "M", 512, 512, 512, "M"]
     if ad == "vgg16":
         return [("conv", c, 1) if c != "M" else ("M",) for c in vgg16] + [("fc", 10)]
-    if ad in ("vgg16like", "vgg16like_d87"):
+    if ad in ("vgg16like", "vgg16like_d87", "vgg16like_shao"):
         # Shao IV: "replace the max-pooling layer and its subsequent convolutional layer (stride=1)
         # with a convolutional layer (stride=2)".
         L, i = [], 0
@@ -55,6 +55,11 @@ def ag_tanimi(ad):
                 continue
             L.append(("M",) if c == "M" else ("conv", c, 1))
             i += 1
+        if ad == "vgg16like_shao":
+            # Shao IV'ün birebir okuması (23.11, teşhis): kural yalnızca ardında conv olan max-pool'lara uygulanır;
+            # son max-pool kalır, ardından VGG [13]'ün 3 FC'si (4096-4096-sınıf; ilk ikisinde ReLU). 13 conv + 3 FC.
+            # FC boyu Shao'da yok; VGG [13]'ünki alındı (Ego 23.11). RTL'de FC/pooling yok (D39, karar 1a).
+            return L + [("fc", 4096, True), ("fc", 4096, True), ("fc", 10)]
         if ad == "vgg16like_d87":
             # D87 (eski): son max-pool kalır + FC 512 -> 10 (Fig. 8'in Pooling birimi). [Çıkarım]
             return L + [("fc", 10)]
@@ -98,7 +103,8 @@ def int_ag_kur(ad, tohum):
         else:
             Wf = torch.empty(t[1], cin * hw * hw)
             nn.init.xavier_uniform_(Wf)
-            k = H.Katman("fc", cin * hw * hw, t[1], relu=False)
+            k = H.Katman("fc", cin * hw * hw, t[1], relu=len(t) > 2 and t[2])
+            cin, hw = t[1], 1
         W8, sw = weight_quant(Wf)
         k.W, k.sw = W8.to(H.DEV), sw
         katmanlar.append(k)
@@ -121,7 +127,12 @@ class FloatAg(nn.Module):
                     L.append(nn.ReLU())
                 cin = t[1]; hw = (hw + 2 - 3) // t[2] + 1
             else:
-                L += [nn.Flatten(), nn.Linear(cin * hw * hw, t[1], bias=False)]
+                if not any(isinstance(m, nn.Flatten) for m in L):
+                    L.append(nn.Flatten())
+                L.append(nn.Linear(cin * hw * hw, t[1], bias=False))
+                if len(t) > 2 and t[2]:
+                    L.append(nn.ReLU())
+                cin, hw = t[1], 1
         if not isinstance(L[-1], nn.Linear):            # tamamen konvolüsyonel (D101): (N, 10, 1, 1) -> (N, 10)
             L.append(nn.Flatten())
         self.ag = nn.Sequential(*L)
