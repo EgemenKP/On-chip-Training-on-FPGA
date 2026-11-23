@@ -191,7 +191,7 @@ def main():
                     help="karma: int ileri + float geri/güncelleme (öğrenme etabı teşhisi, karma.py)")
     ap.add_argument("--bp_int", action="store_true", help="karma: geri geçişin hatası da int8 (T2)")
     ap.add_argument("--gms_yok", action="store_true", help="karma: SRU ortak G yok, grup başına ölçek (GMS teşhisi)")
-    ap.add_argument("--goruntu_G", action="store_true", help="karma: GMS ortak G görüntü başına (batch boyunca değil)")
+    ap.add_argument("--goruntu_G", action="store_true", help="karma/int: GMS ortak G görüntü başına (batch boyunca değil)")
     ap.add_argument("--epoch", type=int, default=200)
     ap.add_argument("--batch", type=int, default=256)
     ap.add_argument("--tohum", type=int, default=1)
@@ -216,6 +216,7 @@ def main():
         sys.stdout = sys.stderr = open(a.log, "a", buffering=1, encoding="utf-8")
     H.GRUP, H.DOYMA, H.YUVARLAMA_AE, H.ALT_YARI = a.grup, a.doyma, a.ae, a.alt
     H.GUNCELLEME, H.KESIR = a.guncelleme, a.kesir
+    H.GORUNTU_G = a.goruntu_G and a.mod == "int"   # tam int: görüntü başına G (24.11, teşhis)
     torch.backends.cudnn.allow_tf32 = False
     torch.backends.cuda.matmul.allow_tf32 = False
     os.makedirs(a.cikti, exist_ok=True)
