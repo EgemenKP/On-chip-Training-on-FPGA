@@ -1445,6 +1445,17 @@ eğitimin FPGA'da mı yazılım modelinde mi yapıldığı metinde yazmıyor. NI
   - **Öğrenme etabı özeti (22–23.11, 7 koşu):** ileri geçişteki tıkanmanın birincil nedeni SRU'nun ortak G'si (kaldırınca
     %46,50, float %48,50) `[Ölçüldü]`; geri geçiş ayrıca çöküyor, nedeni açık. Yuvarlama yönü (A1/A2) ve D59 sarması
     birincil neden değil. Tam int8 ve RTL'de denenmedi.
+  - **23.11 kaynak düzeltmesi (Ego'nun sorusuyla):** Shao IV (s. 258): VGG16-like, VGG [13]'ten türetilmiş; Fig. 9'daki
+    eğriler "bizim eğitimimiz ve orijinal NITI baseline'ı" → Fig. 9'un **VGG16 eğrisi büyük ihtimalle NITI'nin kendi
+    sonucu**, Shao'nun ayrıca int8 eğittiği bir referans değil `[Çıkarım]`. NITI'nin yazarının doktora tezi
+    (M. Wang, HKU 2020, `materyal/makaleler/Efficient_Training_and_Inference_of_Deep_Neural_Networks_NITI.pdf`,
+    Table 3.5, PDF s. 55): CIFAR-10 int8 **VGG16 %87,94** (fp32 %91,41), VGG13 %88,24, VGG11 %87,57; BN yok `[PDF tam]`.
+    Bu, Fig. 9'daki VGG16 eğrisinin ~%12 hatasıyla uyumlu. **Sonuç:** tensör başına ortak ölçekli int8 eğitim (NITI)
+    16 katmanlı VGG'yi eğitebiliyor; bizim `--grup 0` (NITI tarzı) ablasyonumuz öğrenmedi → çerçevemiz NITI'nin VGG16
+    kurulumundan bir yerde ayrılıyor. Yukarıdaki "ortak G Shao'nun tasarımı gereği derinlikte bozuyor" yorumu bu yüzden
+    zayıfladı: ortak G'yi kaldırmak karma modda işe yarıyor, ama NITI ortak ölçekle de başarıyor. Bu tez D102'de
+    kullanılmamıştı (yalnızca NITI makalesinin vggsmall7'si). Sıradaki iş (koşusuz): tezin 3. bölümündeki VGG16
+    kurulumunu (m_u, başlatma, ölçek başlatma, yuvarlama, ağ yapısı) bizim çerçeveyle madde madde karşılaştırmak.
 
 ### D108 — Table II'nin GOPS'u: RTL'in komut başına çevrim modeli, tepe ve etkin GOPS (Faz 5)
 - **Ne:** `final/models/sistem/gops_modeli.py`. Bir eğitim adımının çevrimi = FSM'in komut listesi (golden'ın
