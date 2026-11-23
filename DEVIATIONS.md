@@ -1524,7 +1524,12 @@ eğitimin FPGA'da mı yazılım modelinde mi yapıldığı metinde yazmıyor. NI
     artıyor). Karşılaştırma (10. epoch test / eğitim): taban 26,17; A2 (batch G + RTN) 32,90 / 29,4, yavaş başlıyor
     (ilk 4 epoch ~%12); görüntü G + Alg. 1 30,53 / 28,6, ~%30'da düzleşiyor. → İki düzeltme birbirini tamamlıyor:
     görüntü başına G hızlı başlangıç, e/a RTN düzleşmeyi kaldırıyor `[Ölçüldü]`. Eşiğin (%41) 1 puan altında,
-    koşular arası gürültü ~4 puan. Doyma (D59) bu koşuda yok. Kaynak denetimi: `docs/denetim/2026-11-24-kaynak-denetimi.md`.
+    koşular arası gürültü ~4 puan. Doyma (D59) bayrağı kapalı (ama bkz. sonraki madde). Kaynak denetimi: `docs/denetim/2026-11-24-kaynak-denetimi.md`.
+  - **Düzeltme: RTN ayarında doyma zaten var (24.11)** `[Ölçüldü]`: `round_shift` kendi içinde ±127'ye kırpıyor; GMS
+    aşaması int8'i Δ ≥ 1 sağa kaydırdığı için 128 üretemiyor; g m_u hedefli. 10. epoch ağırlıklarıyla (`durum_ep10_yedek.pt`)
+    bir adım, 8 görüntü, CPU: `DOYMA` False/True aktivasyon, hata ve güncel ağırlıklar bit bit aynı, hiçbir a/e'de −128 yok.
+    → `--goruntu_G --ae round` koşularında (ve A2'de) sarma zaten yok; `--doyma` bu ayarda etkisiz. Başlatılıp
+    durdurulan doyma koşusu bilgi vermeyecekti. RTL'e RTN taşınırsa kırpma onun parçası olur.
 
 ### D108 — Table II'nin GOPS'u: RTL'in komut başına çevrim modeli, tepe ve etkin GOPS (Faz 5)
 - **Ne:** `final/models/sistem/gops_modeli.py`. Bir eğitim adımının çevrimi = FSM'in komut listesi (golden'ın
