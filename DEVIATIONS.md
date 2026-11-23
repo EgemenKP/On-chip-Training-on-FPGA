@@ -1436,6 +1436,15 @@ eğitimin FPGA'da mı yazılım modelinde mi yapıldığı metinde yazmıyor. NI
     (tek sınıf) çöktü. Eşik tutmadı → geri geçişte ortak G dışında bir sorun daha var. Ölçülmemiş aday `[Çıkarım]`:
     D59 sarması — grup maksimumu yukarı yuvarlanınca 128 → −128; hatada bu, grubun en büyük gradyanının işaretini
     çeviriyor (ileri geçişte ReLU sarmış değeri sıfırladığı için etkisi daha küçük). Ego'nun kararına bırakıldı.
+  - **23.11 sarma testi (Ego onayı, son koşu)** `[Ölçüldü]`: T2 + `--gms_yok` + `--doyma` (sarma yerine ±127 kırpma).
+    10. epoch test **%10,88**; 6. epoch'ta %29,20'ye çıkıp 7. epoch'ta %10,00'a çöktü. → D59 sarması geri geçişteki
+    çöküşün nedeni değil. Geri geçişin ikinci nedeni bulunamadı; öğrenme etabı burada durduruldu (Ego ile 23.11 anlaşması:
+    bu son koşu). Açık adaylar `[Çıkarım]`, ölçülmedi: (a) `karma.py`'nin geri geçişinde hata (geri geçiş için bağımsız
+    test yok; ileri geçiş bit bit testli), (b) logits gradyanının 8 bite nicemlenmesi (CLU'nun yerinde), (c) float SGD
+    + momentumun nicemlenmiş hatayla kararsızlaşması (çöküş ani: bir epoch'ta %29 → %10).
+  - **Öğrenme etabı özeti (22–23.11, 7 koşu):** ileri geçişteki tıkanmanın birincil nedeni SRU'nun ortak G'si (kaldırınca
+    %46,50, float %48,50) `[Ölçüldü]`; geri geçiş ayrıca çöküyor, nedeni açık. Yuvarlama yönü (A1/A2) ve D59 sarması
+    birincil neden değil. Tam int8 ve RTL'de denenmedi.
 
 ### D108 — Table II'nin GOPS'u: RTL'in komut başına çevrim modeli, tepe ve etkin GOPS (Faz 5)
 - **Ne:** `final/models/sistem/gops_modeli.py`. Bir eğitim adımının çevrimi = FSM'in komut listesi (golden'ın
