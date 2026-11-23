@@ -1535,6 +1535,19 @@ eğitimin FPGA'da mı yazılım modelinde mi yapıldığı metinde yazmıyor. NI
     Float (vgg16like_float30) 20. epoch 62,8, 30. epoch **64,10** (eğitim 66,2). → Tam int8 ~%41–43'te düzleşiyor;
     eğitim doğruluğu da düz (ağ eğitim verisine bile uymuyor). Float'la ~21 puan fark kalıyor. Öğrenme etabı bitmedi.
     Kalan aday: int ağırlık güncellemesi (int8 W − g8, m_u 2, alt bit birikimi yok) `[Çıkarım]`; ayrılmadı.
+  - **Güncellemeyi ayırma: karma, FP + BP int8 (görüntü G + RTN), güncelleme float (Ego onayı, 24.11)** `[Ölçüldü]`:
+    `--mod karma --bp_int --goruntu_G --ae round --epoch 30 --dur 20` (float30 ile aynı lr takvimi, 15. epoch'ta düşüş).
+    Test (eğitim), epoch 10 / 15 / 20:
+
+    | koşu | 10 | 15 | 20 |
+    |---|---|---|---|
+    | tam int8 (görüntü G + RTN) | 40,0 (37,2) | 40,2 (39,8) | 41,1 (40,5), düz |
+    | **karma, güncelleme float** | 42,3 (39,6) | 49,1 (49,5) | **54,0 (55,7)**, yükseliyor |
+    | float | 48,5 (44,5) | 54,6 (56,7) | 62,8 (64,2) |
+
+    → 20. epoch'taki 21,7 puanlık farkın ~12,9 puanı int güncellemeden, ~8,8 puanı int8 FP + BP'den `[Ölçüldü]`. lr
+    düşüşünden önce (15. epoch) bile güncelleme farkı ~9 puan; yalnızca takvim farkı değil. Tam int8'in düzleşmesi
+    güncellemeden; karma düzleşmiyor. Önceki ölçüm (yukarıda, 10.11): int adım büyüklüğü ||ΔW||/||W|| float'ın 30–200 katı.
 
 ### D108 — Table II'nin GOPS'u: RTL'in komut başına çevrim modeli, tepe ve etkin GOPS (Faz 5)
 - **Ne:** `final/models/sistem/gops_modeli.py`. Bir eğitim adımının çevrimi = FSM'in komut listesi (golden'ın
