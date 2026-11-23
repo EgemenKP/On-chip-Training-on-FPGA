@@ -1478,6 +1478,15 @@ eğitimin FPGA'da mı yazılım modelinde mi yapıldığı metinde yazmıyor. NI
   - Bu noktada ölçülenler: ileri geçişteki kayıp, G'nin batch boyunca ortak olmasından; görüntü başına G bunu büyük ölçüde
     gideriyor (karma, güncelleme float). Tam int8'de (görüntü başına G hem ileri hem geri geçişte, int güncelleme) ve
     RTL'de denenmedi. Sıradaki adım Ego'nun kararına bırakıldı.
+  - **Tam int8, görüntü başına G (Ego onayı)** `[Ölçüldü]`: `hizli_model.GORUNTU_G` (ileri ve geri geçişte görüntü başına
+    G; WG batch boyunca topladığı için görüntü katkıları ortak üsse kaydırılarak hizalanır — donanımda WG birikiminde
+    görüntü başına kaydırma demek, yani "int8 PE olduğu gibi kalır" yalnızca FP/BP için doğru; CLU görüntü başına s_a ile).
+    `kontrol_goruntu_int.py` 5/5 (her görüntü tek başına standart yolla bit bit aynı; WG hizalı toplam; 14/15 katmanda
+    üsler farklı). `--mod int --goruntu_G --mu 2 --epoch 200 --dur 10`: 10. epoch test **%30,53** (eğri 30,7 31,5 29,3
+    34,5 34,2 32,4 29,3 30,4 33,4 30,5; taban aynı epoch'larda 23,4–29,4, 10. epoch %26,17). Eşik tutmadı. Her epoch
+    tabanın üstünde (+3…+15 puan), ama ~%30–34'te düzleşiyor. → Tam int8'de görüntü başına G tek başına yetmiyor;
+    karma'daki %41,96 güncelleme/geri geçiş float iken alınmıştı. Kalan kayıp geri geçiş hatası nicemlemesinde (T2
+    çöküşleri) ve/veya int güncellemede `[Çıkarım]`; ayrılmadı.
 
 ### D108 — Table II'nin GOPS'u: RTL'in komut başına çevrim modeli, tepe ve etkin GOPS (Faz 5)
 - **Ne:** `final/models/sistem/gops_modeli.py`. Bir eğitim adımının çevrimi = FSM'in komut listesi (golden'ın
