@@ -1556,6 +1556,16 @@ eğitimin FPGA'da mı yazılım modelinde mi yapıldığı metinde yazmıyor. NI
     2⁷ = 128 kat küçüldü; kesir yolunda momentum yok (float tarafında 0,9 etkin adımı ~10 kat büyütüyor), adım float'ın
     etkin adımının altında kalıyor olabilir `[Çıkarım]`. "Kesir işe yaramıyor" sonucu çıkmaz; yalnızca 7 fazla. Ara
     değer (4–5) denenmedi. Not: `Wk` durum.pt'ye yazılmıyor; `--devam` alt bitleri kaybeder.
+  - **Kesir N ölçümle (25.11, `olc_kesir_N.py`, eğitim koşusu değil)** `[Ölçüldü]`: ölçüt, kesirli int adımı
+    g8·2^(sw−N) = karma koşusunun float SGD adımı (lr 0,01, momentum 0,9). Tohum 1 başlangıcı, katman başına N = log2(int/float).
+    Yol 1, tek nokta (4 batch, momentumsuz float): medyan 6,46, aralık 4,82–8,17, toplam norm 5,86; momentum ×10 varsayılırsa
+    ~2,5. Yol 2, aynı başlangıç ve aynı batch sırasıyla 196 adımlık gerçek yörünge (int kesir 7, float SGD + momentum): adım
+    başı ||Δ|| medyan 1,29 (aralık 0,63–2,47, toplam 1,54); net yer değiştirme ||ΣΔ|| medyan 1,13 (0,35–2,09, toplam 1,30).
+    Tutarlılık |ΣΔ|/Σ|Δ|: int 0,23–0,30, float 0,28–0,40. → Doğrudan ölçen iki Yol 2 ölçütü N ≈ 1–1,5'te birleşiyor; Yol 1
+    başlangıç noktasında ve momentumsuz olduğu için daha yüksek (ilk epoch'ta float gradyanı büyüyor `[Çıkarım]`). **Kesir 7
+    erken evrede ~2^5,7 ≈ 50 kat küçük adımdı**; yavaşlığı açıklıyor. Kesirsiz (N = 0) ilk epoch'ta float'tan yalnızca ~2,5 kat
+    büyük (10.11'deki 30–200 kat başka evre ve m_u'daydı). Sınırlar: katmanlar arası ~2 bit fark; float'ın lr düşüşü (×0,1)
+    sonrası eşdeğer N ~3,3 bit artar; ölçüm yalnızca ilk epoch.
 
 ### D108 — Table II'nin GOPS'u: RTL'in komut başına çevrim modeli, tepe ve etkin GOPS (Faz 5)
 - **Ne:** `final/models/sistem/gops_modeli.py`. Bir eğitim adımının çevrimi = FSM'in komut listesi (golden'ın
