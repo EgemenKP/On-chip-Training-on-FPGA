@@ -1465,6 +1465,19 @@ eğitimin FPGA'da mı yazılım modelinde mi yapıldığı metinde yazmıyor. NI
     standart autograd + kancalarla kurulan ikinci uygulamayla aynı (göreli fark 0) → T2 çöküşleri araç hatası değil.
     (ii) `kontrol_vgg_olcek.py`: hizli_model ↔ dizi golden, vgg16like'ın kanal genişlikleri (64…512, 14 katman, 8×8 giriş,
     batch 2) bir eğitim adımında bit bit aynı (118 s). Kalan gece işleri `final/models/cifar/gece_kuyrugu.sh`.
+  - **24.11 gece kuyruğu sonuçları** `[Ölçüldü]` (`sonuc/gece/OZET.txt`):
+    - **Görüntü başına G** (karma, T1 ayarı + `--goruntu_G`: LMS grup başına, GMS'in ortak G'si batch boyunca değil
+      görüntü başına; int8 PE ile uyumlu, `test_goruntu_G` bit bit): 10. epoch **%41,96** (9. epoch %37,01). Eşik
+      (≥ %41) **tuttu, ama sınırda** (gürültü ~4 puan). Shao III-B'nin "katmanın bütün çıkışları" ifadesinin görüntü
+      başına okunması `[Çıkarım]`; makaleyle çelişmeyen, donanımda uygulanabilir tek aday. Ortak G'siz %46,50, T1 %28,24.
+    - **Tek yuvarlama** (karma T1 + `--grup 0`: LMS grubu = tensör, l = G): %34,93 < %41 → çift yuvarlama birincil
+      neden değil (A1/A2 ile aynı bantta).
+    - **WG int32 taşması yok:** batch 256'da en büyük |G| 1,87·10^6 (başlangıç ve 200. epoch, 14 katman, 2 batch);
+      sınır 2,1·10^9, sarmış eleman 0 → aday elendi.
+    - `kontrol_vgg_olcek.py --h0 32`: gerçek 32×32 girişte de hizli_model ↔ golden bit bit aynı (350 s).
+  - Bu noktada ölçülenler: ileri geçişteki kayıp, G'nin batch boyunca ortak olmasından; görüntü başına G bunu büyük ölçüde
+    gideriyor (karma, güncelleme float). Tam int8'de (görüntü başına G hem ileri hem geri geçişte, int güncelleme) ve
+    RTL'de denenmedi. Sıradaki adım Ego'nun kararına bırakıldı.
 
 ### D108 — Table II'nin GOPS'u: RTL'in komut başına çevrim modeli, tepe ve etkin GOPS (Faz 5)
 - **Ne:** `final/models/sistem/gops_modeli.py`. Bir eğitim adımının çevrimi = FSM'in komut listesi (golden'ın
