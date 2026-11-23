@@ -1504,6 +1504,21 @@ eğitimin FPGA'da mı yazılım modelinde mi yapıldığı metinde yazmıyor. NI
     dW'si görüntüler arası büyük ölçüde birbirini götürüyor; nicemleme hatası ise götürmüyor (deterministik yuvarlama
     hatası görüntüler arasında ilişkili olabilir) ve dW'ye 1,4–2,4 kat fazla, yanlış yönde enerji ekliyor `[Çıkarım]`.
     Erken epoch'larda ilk katmanlar fazla ve gürültülü güncelleniyor; ağırlık patlamasıyla uyumlu `[Çıkarım]`.
+  - **Kaynak okuması: a/e yuvarlaması (24.11)** `[Makale]`: Shao II-B-1 (PDF s. 2) Alg. 1'i (pseudo stochastic, PDF s. 3)
+    aktivasyon ve hatalara bağlıyor (Background, NITI özeti). NITI (TPDS 2022) Alg. 3 (PDF s. 6) aynı algoritma, satır
+    6 `f[bp/2 − 1, 0]`; ama NITI'nin CIFAR deneyleri **a ve e için round-to-nearest**, yalnızca g için (pseudo)
+    stochastic kullanıyor (Tablo 3 notu PDF s. 7; Tablo 4 ve §4.3 PDF s. 8; Tablo 4 yalnızca g'nin yuvarlamasını
+    karşılaştırıyor: RTN 89,5 / stochastic 90,8 / pseudo 90,7). D33 (a, e için Alg. 1) Shao'nun metnine uygun; NITI'nin
+    deney ayarından farklı.
+  - **BP gradyan ölçümü, yuvarlamaya göre (Ego onayı, 24.11)** `[Ölçüldü]`: `olc_bp_gradyan.py --goruntu_G` başlangıçta,
+    katman 1 dW kosinüsü / |q|/|f| (gelen hata kosinüsü):
+    - Alg. 1, Shao yazımı (D33): 0,43 / 2,37 (0,957)
+    - Alg. 1, NITI yazımı (`--alt niti`, sapmasız; |q|/|f| hata ≈ 1,03): 0,40 / 2,49 (0,957)
+    - RoundShift 1. aşama, GMS Alg. 1 (`--ae round`, A2 ile aynı): **0,996 / 0,87** (0,996)
+    - RoundShift iki aşama (NITI ayarı): **0,998 / 1,10** (0,998)
+    → dW bozulmasının kaynağı Shao yazımının sapması değil, e'nin pseudo stochastic yuvarlanması (her elemana RTN'den
+    büyük gürültü; ilk katmanlarda batch toplamında baskın). e için RTN bozulmayı gideriyor `[Ölçüldü]`. Eğitimde
+    (çöküşü önlüyor mu) henüz denenmedi. D33 değişmedi.
 
 ### D108 — Table II'nin GOPS'u: RTL'in komut başına çevrim modeli, tepe ve etkin GOPS (Faz 5)
 - **Ne:** `final/models/sistem/gops_modeli.py`. Bir eğitim adımının çevrimi = FSM'in komut listesi (golden'ın

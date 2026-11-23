@@ -2,7 +2,7 @@
 #  olc_bp_gradyan.py — int8 BP hata nicemlemesi gradyanı nasıl bozuyor? (teşhis, 24.11; eğitim yok)
 #  Aynı ağırlık + aynı batch: karma bp_int=False (float BP) ile bp_int=True (int8 BP) karşılaştırılır.
 #  Katman başına: dW yönü (kosinüs), dW büyüklük oranı |q|/|f|, gelen hatanın sıfır oranı ve norm oranı.
-#  Kullanım: python olc_bp_gradyan.py [--goruntu_G] [--gms_yok] [--durum sonuc/l_goruntu_G/durum.pt] [--batch_say 4]
+#  Kullanım: python olc_bp_gradyan.py [--goruntu_G] [--gms_yok] [--ae alg1|round|round_hepsi] [--durum sonuc/l_goruntu_G/durum.pt] [--batch_say 4]
 # =============================================================================
 import argparse
 
@@ -34,7 +34,16 @@ def main():
     ap.add_argument("--durum", default=None, help="karma durum.pt (yoksa tohum 1 başlangıcı)")
     ap.add_argument("--batch", type=int, default=256)
     ap.add_argument("--batch_say", type=int, default=4)
+    ap.add_argument("--ae", choices=["alg1", "round", "round_hepsi"], default="alg1",
+                    help="a ve e yuvarlaması: alg1 (D33) | round: 1. aşama (LMS) RoundShift, GMS Alg. 1 (A2 ile aynı) | "
+                         "round_hepsi: iki aşama da RoundShift (NITI ayarı; yalnızca bu ölçümde, modüle dokunmadan)")
+    ap.add_argument("--alt", choices=["shao", "niti"], default="shao", help="Alg. 1 satır 6 alt yarı: shao (D33) | niti (Alg. 3)")
     a = ap.parse_args()
+    H.ALT_YARI = a.alt
+    if a.ae != "alg1":
+        H.YUVARLAMA_AE = "round"
+    if a.ae == "round_hepsi":
+        H.sru_yuvarla = H.round_shift
     torch.manual_seed(1)
     mf = KarmaAg(a.ag, False, gms=not a.gms_yok, goruntu=a.goruntu_G).to(H.DEV)
     mq = KarmaAg(a.ag, True, gms=not a.gms_yok, goruntu=a.goruntu_G).to(H.DEV)
@@ -62,7 +71,7 @@ def main():
                 top["hata_oran"][i] += (hq.norm() / hf.norm().clamp(min=1e-300)).item()
                 top["hata_cos"][i] += F.cosine_similarity(hf, hq, dim=0).item()
     n = min(a.batch_say, b + 1)
-    print(f"== {a.durum or 'başlangıç (tohum 1)'}; goruntu_G={a.goruntu_G} gms_yok={a.gms_yok}; {n} batch × {a.batch}")
+    print(f"== {a.durum or 'başlangıç (tohum 1)'}; goruntu_G={a.goruntu_G} gms_yok={a.gms_yok} ae={a.ae} alt={a.alt}; {n} batch × {a.batch}")
     print("katman  dW_cos   dW_|q|/|f|   gelen hata: cos   |q|/|f|   sıfır_f  sıfır_q   (gelen hata = katman çıkışına gelen)")
     for i in range(L):
         print(f"{i + 1:6d}  {top['cos'][i] / n:7.4f}  {top['oran'][i] / n:10.4f}   {top['hata_cos'][i] / n:13.4f}  "
