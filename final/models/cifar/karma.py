@@ -17,9 +17,19 @@ import hizli_model as H
 from egit import FloatAg, ag_tanimi, float_to_int8
 
 
-def hata_nicemle(g, gms=True):
+def hata_nicemle(g, gms=True, goruntu=False):
     """float hata -> SRU ile 8 bit (grup 16, ortak G) -> aynı ölçekte float. Sıfır tensör sıfır döner.
-    gms=False: ortak G yok, her grup kendi l'siyle 7 bit (GMS teşhisi, 23.11)."""
+    gms=False: ortak G yok, her grup kendi l'siyle 7 bit (GMS teşhisi, 23.11).
+    goruntu=True: ortak G görüntü başına (batch boyunca değil); her görüntü tek başına standart yoldan geçmiş gibi (24.11)."""
+    if goruntu:
+        m = g.detach().abs().flatten(1).amax(1).double()
+        k = torch.where(m > 0, 30 - torch.ceil(torch.log2(m.clamp(min=1e-300))), torch.zeros_like(m))
+        sek = [-1] + [1] * (g.dim() - 1)
+        Y = torch.round(g.double() * torch.pow(2.0, k).view(sek)).long()
+        c8, l = grup_olcekli(Y)
+        Gn = l.flatten(1).amax(1)
+        E8 = H.sru_yuvarla(c8, Gn.view(sek) - l)
+        return (E8.double() * torch.pow(2.0, (Gn.double() - k)).view(sek)).to(g.dtype)
     m = g.abs().max().item()
     if m == 0:
         return torch.zeros_like(g)
@@ -54,13 +64,13 @@ def grup_olcekli(Y):
 class HataNicemle(torch.autograd.Function):
     """İleri: kimlik. Geri: gelen gradyanı nicemle (logits'te CLU'nun yerinde)."""
     @staticmethod
-    def forward(ctx, x, gms=True):
-        ctx.gms = gms
+    def forward(ctx, x, gms=True, goruntu=False):
+        ctx.gms, ctx.goruntu = gms, goruntu
         return x.view_as(x)
 
     @staticmethod
     def backward(ctx, g):
-        return hata_nicemle(g, ctx.gms), None
+        return hata_nicemle(g, ctx.gms, ctx.goruntu), None, None
 
 
 class KarmaKatman(torch.autograd.Function):
@@ -99,13 +109,13 @@ class KarmaKatman(torch.autograd.Function):
             s_y = s_x + sw + int(l.min().item())
         kayit.append(s_y)
         ctx.save_for_backward(x, W8, out)
-        ctx.ayar = (sw, s, p, relu, bp_int, ilk, gms)
+        ctx.ayar = (sw, s, p, relu, bp_int, ilk, gms, goruntu)
         return out
 
     @staticmethod
     def backward(ctx, g):
         x, W8, out = ctx.saved_tensors
-        sw, s, p, relu, bp_int, ilk, gms = ctx.ayar
+        sw, s, p, relu, bp_int, ilk, gms, goruntu = ctx.ayar
         if relu:
             g = g * (out > 0).to(g.dtype)                     # ReLU-geri (D86 ile aynı yer)
         Wd = W8.to(g.dtype) * 2.0 ** sw
@@ -114,7 +124,7 @@ class KarmaKatman(torch.autograd.Function):
         if not ilk:                                           # 1. katmanda BP yok (D46)
             dx = conv2d_input(x.shape, Wd, g, stride=s, padding=p)
             if bp_int:
-                dx = hata_nicemle(dx, gms)
+                dx = hata_nicemle(dx, gms, goruntu)
         return dx, None, dW, None, None, None, None, None, None, None, None
 
 
@@ -137,4 +147,4 @@ class KarmaAg(nn.Module):
             if ara is not None:
                 ara.append((h, kayit[-1]))
         h = h.flatten(1)
-        return HataNicemle.apply(h, self.gms) if self.bp_int else h
+        return HataNicemle.apply(h, self.gms, self.goruntu) if self.bp_int else h

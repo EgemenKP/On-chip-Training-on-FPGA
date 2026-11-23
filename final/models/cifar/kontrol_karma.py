@@ -186,6 +186,20 @@ def test_goruntu_G():
     rapor("test_goruntu_G", bool(ok))
 
 
+def test_hata_nicemle_goruntu():
+    """BP hatası, görüntü başına G: her görüntü tek başına standart hata_nicemle'den geçmiş hâliyle bit bit aynı."""
+    torch.manual_seed(13)
+    ok = True
+    for sekil in ((5, 40, 6, 6), (5, 10)):
+        g = torch.randn(*sekil, device=DEV) * 1e-6
+        g[1] *= 1e-3                                          # görüntü üsleri belirgin farklı
+        g[3] = 0                                              # sıfır görüntü sıfır kalmalı
+        q = hata_nicemle(g, goruntu=True)
+        ok &= all(torch.equal(q[n:n + 1], hata_nicemle(g[n:n + 1])) for n in range(g.shape[0]))
+        ok &= not torch.equal(q, hata_nicemle(g))             # batch ortak G'den farklı olmalı
+    rapor("test_hata_nicemle_goruntu", bool(ok))
+
+
 if __name__ == "__main__":
     assert [t[0] for t in ag_tanimi("vgg16like")] == ["conv"] * 14
     test_ileri_bit_bit(8)
@@ -197,5 +211,6 @@ if __name__ == "__main__":
     test_hata_nicemle_gms_yok()
     test_bp_int_bagimsiz()
     test_goruntu_G()
+    test_hata_nicemle_goruntu()
     print(f"OZET: {sum(SONUC)}/{len(SONUC)} PASS")
     sys.exit(0 if all(SONUC) else 1)
