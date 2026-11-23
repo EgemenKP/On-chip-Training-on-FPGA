@@ -1519,6 +1519,12 @@ eğitimin FPGA'da mı yazılım modelinde mi yapıldığı metinde yazmıyor. NI
     → dW bozulmasının kaynağı Shao yazımının sapması değil, e'nin pseudo stochastic yuvarlanması (her elemana RTN'den
     büyük gürültü; ilk katmanlarda batch toplamında baskın). e için RTN bozulmayı gideriyor `[Ölçüldü]`. Eğitimde
     (çöküşü önlüyor mu) henüz denenmedi. D33 değişmedi.
+  - **Tam int8 + görüntü başına G + a/e RTN (Ego onayı, 24.11)** `[Ölçüldü]`: `--mod int --goruntu_G --ae round --mu 2
+    --epoch 200 --dur 10`: test 28,2 32,7 29,8 35,6 38,2 36,0 37,3 35,4 39,3 **40,03** (eğitim 22,9 → 37,2, her epoch
+    artıyor). Karşılaştırma (10. epoch test / eğitim): taban 26,17; A2 (batch G + RTN) 32,90 / 29,4, yavaş başlıyor
+    (ilk 4 epoch ~%12); görüntü G + Alg. 1 30,53 / 28,6, ~%30'da düzleşiyor. → İki düzeltme birbirini tamamlıyor:
+    görüntü başına G hızlı başlangıç, e/a RTN düzleşmeyi kaldırıyor `[Ölçüldü]`. Eşiğin (%41) 1 puan altında,
+    koşular arası gürültü ~4 puan. Doyma (D59) bu koşuda yok. Kaynak denetimi: `docs/denetim/2026-11-24-kaynak-denetimi.md`.
 
 ### D108 — Table II'nin GOPS'u: RTL'in komut başına çevrim modeli, tepe ve etkin GOPS (Faz 5)
 - **Ne:** `final/models/sistem/gops_modeli.py`. Bir eğitim adımının çevrimi = FSM'in komut listesi (golden'ın
