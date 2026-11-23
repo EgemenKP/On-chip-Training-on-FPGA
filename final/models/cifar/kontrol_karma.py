@@ -140,6 +140,52 @@ def test_hata_nicemle_gms_yok():
     rapor("test_hata_nicemle_gms_yok", bool(ok))
 
 
+def test_bp_int_bagimsiz():
+    """T2 (bp_int) geri geçişi, standart autograd + kancalarla kurulan ikinci bir uygulamayla aynı mı (aday 5)."""
+    torch.manual_seed(10)
+    m = KarmaAg("vgg16like", bp_int=True).to(DEV)
+    x = torch.randn(16, 3, 32, 32, device=DEV)
+    y = torch.randint(0, 10, (16,), device=DEV)
+    ara = []
+    F.cross_entropy(m(x, ara=ara), y).backward()
+    dW_karma = [W.grad.clone() for W in m.W]
+    A0, s0 = float_to_int8(x)
+    h = A0.float() * 2.0 ** s0
+    Wl = [W.detach().clone().requires_grad_(True) for W in m.W]
+    for i, (Wf, (s, p, relu), (o, _)) in enumerate(zip(Wl, m.ayar, ara)):
+        W8, sw = float_to_int8(Wf.detach())
+        Wd = Wf + (W8.float() * 2.0 ** sw - Wf).detach()
+        yv = F.conv2d(h, Wd, stride=s, padding=p)
+        h = yv + (o - yv).detach()
+        if relu:
+            h = h * (o > 0).float()
+        if i < len(Wl) - 1:
+            h.register_hook(hata_nicemle)                     # bir sonraki katmanın dx'i nicemlenir
+    lg = h.flatten(1)
+    lg.register_hook(hata_nicemle)                            # logits (CLU'nun yeri)
+    F.cross_entropy(lg, y).backward()
+    hata = max(((a - W.grad).abs().max() / W.grad.abs().max().clamp(min=1e-30)).item() for a, W in zip(dW_karma, Wl))
+    rapor("test_bp_int_bagimsiz", hata < 1e-3, f"(en büyük göreli fark {hata:.2e})")
+
+
+def test_goruntu_G():
+    """Görüntü başına G: batch'teki her görüntü, tek başına standart yoldan geçmiş hâliyle bit bit aynı."""
+    torch.manual_seed(11)
+    m0 = KarmaAg("vgg16like", bp_int=False).to(DEV)
+    m = KarmaAg("vgg16like", bp_int=False, goruntu=True).to(DEV)
+    m.load_state_dict(m0.state_dict())
+    x = torch.randn(4, 3, 32, 32, device=DEV)
+    A0, s0 = float_to_int8(x)                                 # aynı giriş ölçeği (batch başına) her ikisinde de
+    x = A0.float() * 2.0 ** s0
+    ok = True
+    with torch.no_grad():
+        hep = m(x)
+        for n in range(4):
+            tek = m0(x[n:n + 1])
+            ok &= torch.equal(hep[n:n + 1], tek)
+    rapor("test_goruntu_G", bool(ok))
+
+
 if __name__ == "__main__":
     assert [t[0] for t in ag_tanimi("vgg16like")] == ["conv"] * 14
     test_ileri_bit_bit(8)
@@ -149,5 +195,7 @@ if __name__ == "__main__":
     test_s2_boyut()
     test_gms_yok()
     test_hata_nicemle_gms_yok()
+    test_bp_int_bagimsiz()
+    test_goruntu_G()
     print(f"OZET: {sum(SONUC)}/{len(SONUC)} PASS")
     sys.exit(0 if all(SONUC) else 1)

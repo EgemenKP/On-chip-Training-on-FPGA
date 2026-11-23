@@ -66,9 +66,21 @@ class HataNicemle(torch.autograd.Function):
 class KarmaKatman(torch.autograd.Function):
     """x = A8 * 2^s_x (float32'de tam). İleri: int conv + SRU (hizli_model). Geri: STE, float32 conv gradyanları."""
     @staticmethod
-    def forward(ctx, x, s_x, Wf, s, p, relu, bp_int, ilk, kayit, gms=True):
+    def forward(ctx, x, s_x, Wf, s, p, relu, bp_int, ilk, kayit, gms=True, goruntu=False):
         W8, sw = float_to_int8(Wf.detach())
-        if gms:
+        if goruntu:
+            # Görüntü başına G (aday 2, 23.11): s_x (N,) tensör; her görüntünün conv'u yalnızca kendi kanallarını
+            # topladığı için int8 PE ile uyumlu. LMS grup başına, GMS'in ortak G'si görüntü başına.
+            olcek = torch.pow(2.0, -s_x.double()).view(-1, *[1] * (x.dim() - 1))
+            A8 = torch.round(x.double() * olcek).long()
+            c8, l = grup_olcekli(H.conv_fp(A8, W8, s, p))
+            Gn = l.flatten(1).amax(1)
+            Y8 = H.sru_yuvarla(c8, Gn.view(-1, 1, 1, 1) - l)
+            if relu:
+                Y8 = Y8.clamp(min=0)
+            s_y = s_x + sw + Gn
+            out = (Y8.double() * torch.pow(2.0, s_y.double()).view(-1, 1, 1, 1)).float()
+        elif gms:
             A8 = torch.round(x.double() * 2.0 ** (-s_x)).long()
             Y8, G = H.sru_katman(H.conv_fp(A8, W8, s, p), 7)
             if relu:
@@ -103,25 +115,25 @@ class KarmaKatman(torch.autograd.Function):
             dx = conv2d_input(x.shape, Wd, g, stride=s, padding=p)
             if bp_int:
                 dx = hata_nicemle(dx, gms)
-        return dx, None, dW, None, None, None, None, None, None, None
+        return dx, None, dW, None, None, None, None, None, None, None, None
 
 
 class KarmaAg(nn.Module):
     """Ana ağırlıklar float (FloatAg ile aynı başlatma); her adımda float_to_int8 ile nicemlenip int ileri geçişte."""
-    def __init__(self, ad, bp_int, gms=True):
+    def __init__(self, ad, bp_int, gms=True, goruntu=False):
         super().__init__()
         tanim = ag_tanimi(ad)
         assert all(t[0] == "conv" for t in tanim), "karma yalnızca tamamen konvolüsyonel ağlar için"
         convlar = [m for m in FloatAg(ad).modules() if isinstance(m, nn.Conv2d)]
         self.W = nn.ParameterList([nn.Parameter(c.weight.detach().clone()) for c in convlar])
         self.ayar = [(t[2], 1, t[3] if len(t) > 3 else True) for t in tanim]
-        self.bp_int, self.gms = bp_int, gms
+        self.bp_int, self.gms, self.goruntu = bp_int, gms, goruntu
 
     def forward(self, x, ara=None):
         A8, s = float_to_int8(x)
-        h, kayit = A8.float() * 2.0 ** s, [s]
+        h, kayit = A8.float() * 2.0 ** s, [torch.full((x.shape[0],), s, device=x.device) if self.goruntu else s]
         for i, (Wf, (st, p, relu)) in enumerate(zip(self.W, self.ayar)):
-            h = KarmaKatman.apply(h, kayit[-1], Wf, st, p, relu, self.bp_int, i == 0, kayit, self.gms)
+            h = KarmaKatman.apply(h, kayit[-1], Wf, st, p, relu, self.bp_int, i == 0, kayit, self.gms, self.goruntu)
             if ara is not None:
                 ara.append((h, kayit[-1]))
         h = h.flatten(1)
