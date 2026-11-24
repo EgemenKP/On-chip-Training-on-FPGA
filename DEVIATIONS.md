@@ -1580,6 +1580,11 @@ eğitimin FPGA'da mı yazılım modelinde mi yapıldığı metinde yazmıyor. NI
     0,28–0,40: int adımları birbirini daha çok götürüyor (momentum yok) `[Çıkarım]`. → Adım boyu ölçütüyle N ≈ 5, net ilerleme
     ölçütüyle N ≈ 4. Gereken kesir m_u'ya bağlı: m_u 2'de ~1, m_u 5'te 4–5. D102'nin m_u'yu 2'ye indirmesi kesirsiz int8
     ağırlıkta adımı küçültmek içindi; kesir adım boyunu m_u'dan ayırıyor.
+  - **m_u 5 + kesir 4 koşusu (tam int8, görüntü G + RTN, 25.11 gece)** `[Ölçüldü]`: `--mod int --goruntu_G --ae round
+    --guncelleme kesir --kesir 4 --mu 5 --epoch 200 --dur 20`. Test (eğitim) 5 / 10 / 15 / 20: 44,1 (42,6) / 49,6 (48,5) /
+    49,0 (49,8) / **52,0 (52,4)**; kesirsiz m_u 2: 38,2 / 40,0 / 40,2 / 41,1 (düz); karma 15 / 20: 49,1 / 54,0. → m_u 2
+    yuvarlaması tam int8'in ~%41 tavanının ana nedeniydi; 15. epoch'ta tam int8 karmaya eşit. 20. epoch'taki 2 puanlık fark
+    karmanın 15. epoch lr düşüşüyle açıklanabilir `[Çıkarım]`. Ayrıntı: `docs/denetim/2026-11-25-gece-logu.md`.
 
 ### D108 — Table II'nin GOPS'u: RTL'in komut başına çevrim modeli, tepe ve etkin GOPS (Faz 5)
 - **Ne:** `final/models/sistem/gops_modeli.py`. Bir eğitim adımının çevrimi = FSM'in komut listesi (golden'ın
