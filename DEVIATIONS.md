@@ -1588,6 +1588,9 @@ eğitimin FPGA'da mı yazılım modelinde mi yapıldığı metinde yazmıyor. NI
   - **Batch G + RTN + m_u 5 + kesir 4 (25.11 gece; yukarıdakinden tek fark `--goruntu_G` yok)** `[Ölçüldü]`: test (eğitim)
     4 / 10 / 20: 31,1 (27,6) / 26,0 (25,6) / **18,1 (19,1)**; 4. epochtan sonra eğitim doğruluğu da düşüyor. → Bu ayarda görüntü
     başına G gerekli. Batch G için ayrı adım boyu denenmedi; gerileme nedeni ölçülmedi.
+  - **Görüntü G + RTN + m_u 5 + kesir 5 (25.11 gece)** `[Ölçüldü]`: test (eğitim) 5 / 10 / 15 / 20: 41,5 (37,8) / 45,8 (45,0) /
+    48,5 (48,8) / 49,7 (48,9); eğitim 16. epochtan sonra ~49,5'te düz. Kesir 4 (52,0 / 52,4) daha iyi. BP'de GMS'i de RTN yapmak
+    (`olc_bp_gradyan --ae round_hepsi`) dW kosinüsünü 0,997 → 0,998 değiştirdi; gereksiz. Gece özeti: `docs/denetim/2026-11-25-gece-logu.md`.
 
 ### D108 — Table II'nin GOPS'u: RTL'in komut başına çevrim modeli, tepe ve etkin GOPS (Faz 5)
 - **Ne:** `final/models/sistem/gops_modeli.py`. Bir eğitim adımının çevrimi = FSM'in komut listesi (golden'ın
