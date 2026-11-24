@@ -1585,6 +1585,9 @@ eğitimin FPGA'da mı yazılım modelinde mi yapıldığı metinde yazmıyor. NI
     49,0 (49,8) / **52,0 (52,4)**; kesirsiz m_u 2: 38,2 / 40,0 / 40,2 / 41,1 (düz); karma 15 / 20: 49,1 / 54,0. → m_u 2
     yuvarlaması tam int8'in ~%41 tavanının ana nedeniydi; 15. epoch'ta tam int8 karmaya eşit. 20. epoch'taki 2 puanlık fark
     karmanın 15. epoch lr düşüşüyle açıklanabilir `[Çıkarım]`. Ayrıntı: `docs/denetim/2026-11-25-gece-logu.md`.
+  - **Batch G + RTN + m_u 5 + kesir 4 (25.11 gece; yukarıdakinden tek fark `--goruntu_G` yok)** `[Ölçüldü]`: test (eğitim)
+    4 / 10 / 20: 31,1 (27,6) / 26,0 (25,6) / **18,1 (19,1)**; 4. epochtan sonra eğitim doğruluğu da düşüyor. → Bu ayarda görüntü
+    başına G gerekli. Batch G için ayrı adım boyu denenmedi; gerileme nedeni ölçülmedi.
 
 ### D108 — Table II'nin GOPS'u: RTL'in komut başına çevrim modeli, tepe ve etkin GOPS (Faz 5)
 - **Ne:** `final/models/sistem/gops_modeli.py`. Bir eğitim adımının çevrimi = FSM'in komut listesi (golden'ın
