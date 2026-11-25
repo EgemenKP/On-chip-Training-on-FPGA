@@ -312,6 +312,7 @@ def main():
             dogru += (tahmin == y).sum().item(); n += len(y)
         if a.mod == "int":
             td = int_test(K, test_y)
+            torch.cuda.empty_cache()     # testin bellek bloklarını bırak (6 GB'ta önbellek şişmesi → taşma, 25.11)
         else:
             sched.step(); m.eval(); td_d = td_n = 0
             with torch.no_grad():

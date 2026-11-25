@@ -106,7 +106,17 @@ def conv_fp(X, Wt, s, p):
 
 
 def conv_bp(E, Wt, s, p, H, W):
-    """dX: E (N, Cout, Ho, Wo), W (Cout, Cin, 3, 3) -> (N, Cin, H, W) (ref_bp)."""
+    """dX: E (N, Cout, Ho, Wo), W (Cout, Cin, 3, 3) -> (N, Cin, H, W) (ref_bp).
+    Batch, ara tensör (N*Ho*Wo, Cin*9) ~2^25 elemanı geçmeyecek parçalara bölünür: görüntüler bağımsız, sonuç aynı;
+    yalnızca GPU bellek tepesi düşer (6 GB'ta taşma → 25.11 yavaşlaması)."""
+    N, Co, Ho, Wo = E.shape
+    adim = max(1, (1 << 25) // (Ho * Wo * Wt.shape[1] * 9))
+    if N > adim:
+        return torch.cat([_conv_bp(E[i:i + adim], Wt, s, p, H, W) for i in range(0, N, adim)])
+    return _conv_bp(E, Wt, s, p, H, W)
+
+
+def _conv_bp(E, Wt, s, p, H, W):
     N, Co, Ho, Wo = E.shape
     Ecol = E.permute(0, 2, 3, 1).reshape(N * Ho * Wo, Co)
     Ci = Wt.shape[1]
