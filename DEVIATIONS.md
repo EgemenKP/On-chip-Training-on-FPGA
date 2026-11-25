@@ -1591,6 +1591,14 @@ eğitimin FPGA'da mı yazılım modelinde mi yapıldığı metinde yazmıyor. NI
   - **Görüntü G + RTN + m_u 5 + kesir 5 (25.11 gece)** `[Ölçüldü]`: test (eğitim) 5 / 10 / 15 / 20: 41,5 (37,8) / 45,8 (45,0) /
     48,5 (48,8) / 49,7 (48,9); eğitim 16. epochtan sonra ~49,5'te düz. Kesir 4 (52,0 / 52,4) daha iyi. BP'de GMS'i de RTN yapmak
     (`olc_bp_gradyan --ae round_hepsi`) dW kosinüsünü 0,997 → 0,998 değiştirdi; gereksiz. Gece özeti: `docs/denetim/2026-11-25-gece-logu.md`.
+  - **Float tavanı, 200 epoch (25.11, Ego ile plan: önce iskelet, sonra int8)** `[Ölçüldü]`: `egit.py --mod float --epoch 200`
+    (vgg16like, Xavier, SGD 0,01 + momentum 0,9, lr ×0,1 100. ve 150. epoch'ta; D88), 40 s/epoch, 2 sa 11 dk. Test 20 / 30 / 100 /
+    200: 62,5 / 72,2 / 82,2 / **83,9** (en iyi 84,1, 122. epoch); eğitim 200. epoch'ta **99,7**. → İskelet öğreniyor (eğitim
+    verisine oturuyor); önceki float30'un %64'ü sıkıştırılmış lr takvimindendi. Ön karar kuralı (Claude'un seçtiği eşikler:
+    ≥ 85 iskelet sağlam, < 75 önce iskelet) "arada"ya düştü: int8'in ulaşabileceği tavan bu kurulumda ~%84; NITI tezinin fp32
+    VGG16'sı %91,4, int8 %87,9, Shao Fig. 9 ~%88 (göz kararı). Kalan ~7 puanlık iskelet farkının kaynağı ölçülmedi; adaylar
+    `[Çıkarım]`: dropout yok (D87), weight decay yok, D101 ağ sonu. Eğitim–test arası 16 puan → ezberleme (düzenlileştirme eksik).
+    Aynı epoch'ta tam int8 (m_u 5 + kesir 4) 52,0 → int8 farkı 20. epoch'ta ~10,5 puan.
 
 ### D108 — Table II'nin GOPS'u: RTL'in komut başına çevrim modeli, tepe ve etkin GOPS (Faz 5)
 - **Ne:** `final/models/sistem/gops_modeli.py`. Bir eğitim adımının çevrimi = FSM'in komut listesi (golden'ın
