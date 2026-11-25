@@ -109,13 +109,18 @@ def conv_bp(E, Wt, s, p, H, W):
     """dX: E (N, Cout, Ho, Wo), W (Cout, Cin, 3, 3) -> (N, Cin, H, W) (ref_bp)."""
     N, Co, Ho, Wo = E.shape
     Ecol = E.permute(0, 2, 3, 1).reshape(N * Ho * Wo, Co)
-    cols = int_mm(Ecol, Wt.reshape(Co, -1))                              # (N*Ho*Wo, Cin*9)
-    cols = cols.view(N, Ho * Wo, -1).transpose(1, 2).to(torch.float64)
+    Ci = Wt.shape[1]
+    cols = int_mm(Ecol, Wt.reshape(Co, -1)).view(N, Ho, Wo, Ci, 3, 3)    # (N*Ho*Wo, Cin*9), sıra (c, ki, kj)
+    # col2im: 9 çekirdek konumunun kaydırılmış toplamı, int64'te (tam; 25.11'e kadar float64 F.fold'du, aynı sonuç,
+    # ~10x yavaş — hız profili docs/denetim/2026-11-25-int8-av.md)
     Hp, Wp = (Ho - 1) * s + 3, (Wo - 1) * s + 3
-    dXp = F.fold(cols, output_size=(Hp, Wp), kernel_size=3, stride=s)
-    dX = torch.zeros((N, Wt.shape[1], H + 2 * p, W + 2 * p), dtype=torch.float64, device=E.device)
+    dXp = torch.zeros((N, Ci, Hp, Wp), dtype=torch.int64, device=E.device)
+    for ki in range(3):
+        for kj in range(3):
+            dXp[:, :, ki:ki + (Ho - 1) * s + 1:s, kj:kj + (Wo - 1) * s + 1:s] += cols[..., ki, kj].permute(0, 3, 1, 2)
+    dX = torch.zeros((N, Ci, H + 2 * p, W + 2 * p), dtype=torch.int64, device=E.device)
     dX[:, :, :Hp, :Wp] = dXp[:, :, :H + 2 * p, :W + 2 * p]
-    return dX[:, :, p:p + H, p:p + W].round().long()
+    return dX[:, :, p:p + H, p:p + W].contiguous()
 
 
 def conv_wg(X, E, s, p):
