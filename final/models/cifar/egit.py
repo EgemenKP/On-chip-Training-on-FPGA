@@ -264,6 +264,17 @@ def main():
             for k, (W, sw) in zip(K, d["agirlik"]):
                 if W is not None:
                     k.W, k.sw = W.to(H.DEV), sw
+            # Kesir bitli ağırlık (H._guncelle'nin Wk'si; 25.11'den önceki durum.pt'lerde yok → kesir bitleri bir kez
+            # sıfırlanır, ağırlık başına ≤ ±0,5 LSB). Kayıttaki kesir farklıysa ölçek tutmaz, yüklenmez.
+            if d.get("Wk") is not None and d.get("kesir") == H.KESIR and H.GUNCELLEME == "kesir":
+                for k, Wk in zip(K, d["Wk"]):
+                    if Wk is not None:
+                        k.Wk = Wk.to(H.DEV)
+                        assert torch.equal(((k.Wk + (1 << (H.KESIR - 1))) >> H.KESIR).clamp(-127, 127), k.W), \
+                            "Wk ile W tutarsız"
+                print("DEVAM: Wk (kesir bitleri) yüklendi", flush=True)
+            else:
+                print("DEVAM: Wk yok veya kesir farklı → kesir bitleri sıfırdan", flush=True)
         else:
             m.load_state_dict(d["model"]); opt.load_state_dict(d["opt"]); sched.load_state_dict(d["sched"])
         torch.set_rng_state(d["rng"])
@@ -314,6 +325,8 @@ def main():
                  rng_cuda=torch.cuda.get_rng_state() if torch.cuda.is_available() else None)
         if a.mod == "int":
             d["agirlik"] = [(k.W.cpu() if k.W is not None else None, k.sw if k.W is not None else None) for k in K]
+            d["Wk"] = [(k.Wk.cpu() if getattr(k, "Wk", None) is not None else None) for k in K]
+            d["kesir"] = H.KESIR
         else:
             d.update(model=m.state_dict(), opt=opt.state_dict(), sched=sched.state_dict())
         torch.save(d, durum_yolu + ".gecici")
