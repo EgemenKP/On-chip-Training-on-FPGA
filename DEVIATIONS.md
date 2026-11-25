@@ -1599,6 +1599,15 @@ eğitimin FPGA'da mı yazılım modelinde mi yapıldığı metinde yazmıyor. NI
     VGG16'sı %91,4, int8 %87,9, Shao Fig. 9 ~%88 (göz kararı). Kalan ~7 puanlık iskelet farkının kaynağı ölçülmedi; adaylar
     `[Çıkarım]`: dropout yok (D87), weight decay yok, D101 ağ sonu. Eğitim–test arası 16 puan → ezberleme (düzenlileştirme eksik).
     Aynı epoch'ta tam int8 (m_u 5 + kesir 4) 52,0 → int8 farkı 20. epoch'ta ~10,5 puan.
+  - **Int8 adım küçültme denemeleri (25.11)** `[Ölçüldü]`: plan ve kurallar sonuçlardan önce `docs/denetim/2026-11-25-int8-av.md`.
+    Koşu 1'in 20. epoch noktasından 4 kol × 5 epoch; ölçüt 23–25. epoch ortalaması (test / eğitim): A m_u 5 + kesir 4 (taban)
+    51,2 / 53,1; B m_u 4 + kesir 4 53,3 / 55,3; C m_u 5 + kesir 5 53,6 / 55,4; D m_u 5 + kesir 7 **55,2 / 56,6**. Hiçbir kol
+    kararsız değil. Kural 3 tetiklendi (D, B'yi 1,85 puan geçti) → kesir takvimi aday; D109 taslağı + Ego kararı bekliyor.
+    `[Çıkarım]` Aynı adım küçültmede (½) B ≈ C: m_u 4'ün yön kaybı (kos 0,91) bu adımda fark yaratmıyor; D'nin üstünlüğü
+    adımın daha çok (~1/8) küçülmesinden. Taban A'nın eğitimi 20. epoch'ta ~53'te düz → sabit adımda int8 erken tıkanıyor
+    (float aynı epoch'ta eğitimde ilerliyordu). Sınır: adım 20. epoch'ta küçültüldü; 100. epoch'taki etkiyi birebir söylemez.
+  - **Hız profili (25.11)** `[Ölçüldü]`: adım 1472 ms (≈ 289 s/epoch). conv_bp %50 (içinde float64 fold ~860 ms, int_mm ~77 ms),
+    sru_goruntu %25, conv_wg %10, conv_fp %5,5, sru_wg %4,4, güncelleme %0,4. Hızlandırma yapılmadı.
 
 ### D108 — Table II'nin GOPS'u: RTL'in komut başına çevrim modeli, tepe ve etkin GOPS (Faz 5)
 - **Ne:** `final/models/sistem/gops_modeli.py`. Bir eğitim adımının çevrimi = FSM'in komut listesi (golden'ın
