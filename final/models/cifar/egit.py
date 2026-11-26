@@ -176,6 +176,70 @@ def int_test(katmanlar, yukleyici):
     return 100.0 * dogru / n
 
 
+class Saglik:
+    """Koşu sağlığı (26.11, denetim): aritmetiğe dokunmaz, yalnızca ölçer. Epoch başına katman katman: ölü çıkış kanalı
+    (sabit 500 test görüntüsünde hiç > 0 olmayan; ReLU'lu katmanlar), değişen ağırlık oranı, g8 != 0 oranı, en büyük
+    B(|Gw|); koşu boyunca en küçük s_a[-1] ve ölü görüntü (son katman E tümden 0) oranı. Alarm eşikleri önceden yazıldı:
+    ölü kanal > %10, değişen ağırlık < %0,1 (epoch başına; 26.11 sakat 8. katman %0,04), B(|Gw|) > 54 (int64 sınırına 8 bit), s_a[-1] <= -20 (CLU'da
+    g << 11 taşması -26'da). Art arda `dur` epoch alarm → koşu kendini durdurur (13 saati sessiz bir hataya yedirmemek)."""
+
+    def __init__(self, K, test_y, yol, dur):
+        self.K, self.dur, self.ust_uste = K, dur, 0
+        self.x = next(iter(test_y))[0]                      # test yükleyicisi karıştırmasız → hep aynı 500 görüntü
+        self.idx = {id(k): i for i, k in enumerate(K)}
+        self._sifirla()
+        orj = H._guncelle
+
+        def sar(k, Gw, g8, m_u):
+            i = self.idx[id(k)]
+            self.nz[i] += int((g8 != 0).sum().item()); self.say[i] += g8.numel()
+            self.Bmax[i] = max(self.Bmax[i], int(H.B(Gw.abs().max().view(1)).item()))
+            orj(k, Gw, g8, m_u)
+
+        H._guncelle = sar
+        yeni = not os.path.exists(yol)
+        self.f = open(yol, "a", newline="")
+        self.w = csv.writer(self.f)
+        if yeni:
+            self.w.writerow(["epoch", "olu_kanal_yuzde", "degisen_agirlik_yuzde", "g8_sifirdan_farkli_yuzde", "Bmax_Gw",
+                             "s_a_son_min", "olu_goruntu_yuzde", "alarm"])
+
+    def _sifirla(self):
+        L = len(self.K)
+        self.W0 = [k.W.clone() if k.W is not None else None for k in self.K]
+        self.nz, self.say, self.Bmax = [0] * L, [0] * L, [0] * L
+        self.s_min, self.olu_g, self.n_g = 10 ** 9, 0, 0
+
+    def adim(self, r, N):
+        self.s_min = min(self.s_min, int(torch.as_tensor(r["s_a"][-1]).min().item()))
+        Es = r["E"][len(self.K)].reshape(N, -1)
+        self.olu_g += int((~Es.ne(0).any(1)).sum().item()); self.n_g += N
+
+    def epoch_sonu(self, ep):
+        with torch.no_grad():
+            A0, s0 = float_to_int8(self.x.to(H.DEV))
+            A, _, _, _ = H.ileri(self.K, A0, s0)
+        L = len(self.K)
+        olu = [100 * (A[i + 1].amax((0, 2, 3)) == 0).float().mean().item() if self.K[i].relu else 0.0 for i in range(L)]
+        deg = [100 * (k.W != w0).float().mean().item() if w0 is not None else 100.0 for k, w0 in zip(self.K, self.W0)]
+        nz = [100 * a / max(1, b) for a, b in zip(self.nz, self.say)]
+        alarm = [f"k{i + 1} ölü kanal %{olu[i]:.0f}" for i in range(L) if olu[i] > 10]
+        alarm += [f"k{i + 1} değişen ağırlık %{deg[i]:.2f}" for i in range(L) if deg[i] < 0.1]
+        alarm += [f"k{i + 1} B(|Gw|) {self.Bmax[i]}" for i in range(L) if self.Bmax[i] > 54]
+        if self.s_min <= -20:
+            alarm.append(f"s_a[-1] {self.s_min}")
+        yuv = lambda v: " ".join(f"{x:.1f}" for x in v)
+        self.w.writerow([ep, yuv(olu), yuv(deg), yuv(nz), " ".join(map(str, self.Bmax)), self.s_min,
+                         f"{100 * self.olu_g / max(1, self.n_g):.1f}", "; ".join(alarm)])
+        self.f.flush()
+        print(f"SAGLIK epoch {ep}: " + ("ALARM " + "; ".join(alarm) if alarm else "temiz") +
+              f" | ölü kanal max %{max(olu):.0f}, değişen min %{min(deg):.1f}, B max {max(self.Bmax)}, "
+              f"s_a[-1] min {self.s_min}, ölü görüntü %{100 * self.olu_g / max(1, self.n_g):.1f}", flush=True)
+        self.ust_uste = self.ust_uste + 1 if alarm else 0
+        self._sifirla()
+        return self.dur > 0 and self.ust_uste >= self.dur
+
+
 def model_kur(a):
     """float: FloatAg; karma: aynı başlatmayla KarmaAg (aynı tohumda float koşuyla birebir aynı ana ağırlıklar)."""
     if a.mod == "karma":
@@ -210,6 +274,8 @@ def main():
                     help="ağırlık güncellemesi (hizli_model._guncelle); sr/kesir yalnızca teşhis deneyi (10.11)")
     ap.add_argument("--kesir", type=int, default=3, help="--guncelleme kesir: ağırlığın ek alt bit sayısı")
     ap.add_argument("--dur", type=int, default=0, help=">0: takvim --epoch'a göre kalır, bu kadar epoch sonra durur")
+    ap.add_argument("--saglik_dur", type=int, default=2,
+                    help="int: <cikti>/saglik.csv her epoch yazılır; art arda bu kadar epoch alarm → dur (0: durma)")
     a = ap.parse_args()
     if a.log:     # konsolsuz (pythonw) koşu için: çıktı ve hatalar dosyaya
         import sys
@@ -295,6 +361,7 @@ def main():
     yaz = csv.writer(kayit)
     yaz.writerow(["epoch", "egitim_dogruluk", "test_dogruluk", "test_hata", "sure_s", "m_u"])
     yaz.writerows(eski)
+    saglik = Saglik(K, test_y, os.path.join(a.cikti, "saglik.csv"), a.saglik_dur) if a.mod == "int" else None
     for ep in range(ilk_ep, a.epoch):
         t0 = time.time()
         dogru = n = 0
@@ -305,6 +372,7 @@ def main():
                 A0, s0 = float_to_int8(x)
                 r = H.egitim_adimi(K, A0, s0, y, mu)
                 tahmin = r["A"][-1].reshape(len(y), -1).argmax(1)
+                saglik.adim(r, len(y))
             else:
                 m.train(); opt.zero_grad()
                 out = m(x); F.cross_entropy(out, y).backward(); opt.step()
@@ -333,6 +401,9 @@ def main():
         torch.save(d, durum_yolu + ".gecici")
         os.replace(durum_yolu + ".gecici", durum_yolu)
         print(f"epoch {ep + 1}/{a.epoch}: eğitim {100.0 * dogru / n:.2f}%, test {td:.2f}%, {sure:.0f} s, m_u {mu}", flush=True)
+        if saglik is not None and saglik.epoch_sonu(ep + 1):
+            print(f"SAGLIK DUR: art arda {a.saglik_dur} epoch alarm, koşu durduruldu (durum.pt {ep + 1}. epoch)", flush=True)
+            break
         if a.dur and ep + 1 >= a.dur:
             break
     kayit.close()
