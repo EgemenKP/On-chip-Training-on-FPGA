@@ -206,7 +206,7 @@ class Saglik:
 
     def _sifirla(self):
         L = len(self.K)
-        self.W0 = [k.W.clone() if k.W is not None else None for k in self.K]
+        self.W0 = [k.W.to(torch.int8) if k.W is not None else None for k in self.K]   # ±127: int8 yeter (int64 kopya ~120 MB VRAM)
         self.nz, self.say, self.Bmax = [0] * L, [0] * L, [0] * L
         self.s_min, self.olu_g, self.n_g = 10 ** 9, 0, 0
 
@@ -220,8 +220,11 @@ class Saglik:
             A0, s0 = float_to_int8(self.x.to(H.DEV))
             A, _, _, _ = H.ileri(self.K, A0, s0)
         L = len(self.K)
-        olu = [100 * (A[i + 1].amax((0, 2, 3)) == 0).float().mean().item() if self.K[i].relu else 0.0 for i in range(L)]
-        deg = [100 * (k.W != w0).float().mean().item() if w0 is not None else 100.0 for k, w0 in zip(self.K, self.W0)]
+        olu_kanal = [(A[i + 1].amax((0, 2, 3)) == 0).float().mean().item() if self.K[i].relu else 0.0 for i in range(L)]
+        del A, A0
+        torch.cuda.empty_cache()   # 26.11: bu ileri geçişin önbelleği eğitimi 6 GB'ı aşırdı (964 MB paylaşımlı belleğe taşma, 3. epoch >600 s)
+        olu = [100 * v for v in olu_kanal]
+        deg = [100 * (k.W.to(torch.int8) != w0).float().mean().item() if w0 is not None else 100.0 for k, w0 in zip(self.K, self.W0)]
         nz = [100 * a / max(1, b) for a, b in zip(self.nz, self.say)]
         alarm = [f"k{i + 1} ölü kanal %{olu[i]:.0f}" for i in range(L) if olu[i] > 10]
         alarm += [f"k{i + 1} değişen ağırlık %{deg[i]:.2f}" for i in range(L) if deg[i] < 0.1]
