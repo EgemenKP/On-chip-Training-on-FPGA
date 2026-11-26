@@ -374,12 +374,20 @@ def _goruntu_adim(katmanlar, A0, s_a0, y, m_u):
             E[li] = dX8
             s_e[li] = s_e[li + 1] + k.sw + Gn
         t = s_a[li] + s_e[li + 1]
-        tmin = int(t.min().item())
+        # 26.11: hatası tümden 0 görüntünün WG katkısı 0, üssü (Gn=0 → s_e katman başına ~11 geride) anlamsız; tmin'e
+        # katılırsa << (tv - tmin) 63'ü aşıyor, int64 taşıyor (alt katmanlarda Gw=0/çöp; 200 epoch çöküşü).
+        canli = El.reshape(N, -1).ne(0).any(1)
         Gw = None
-        for tv in torch.unique(t).tolist():
-            idx = (t == tv).nonzero().flatten()
-            parca = conv_wg(X[idx], El[idx], k.s, k.p) << (tv - tmin)
-            Gw = parca if Gw is None else Gw + parca
+        if bool(canli.any()):
+            tmin = int(t[canli].min().item())
+            for tv in torch.unique(t[canli]).tolist():
+                idx = ((t == tv) & canli).nonzero().flatten()
+                parca = conv_wg(X[idx], El[idx], k.s, k.p)
+                assert tv - tmin + int(B(parca.abs().max().view(1)).item()) + 8 < 63, "WG hizalaması int64'ü taşırır"
+                parca = parca << (tv - tmin)
+                Gw = parca if Gw is None else Gw + parca
+        else:
+            Gw = torch.zeros_like(k.W, dtype=torch.long)
         g8, G = sru_wg(Gw, m_u)
         G_geri[("WG", li + 1)] = G
         if _GW_KAYIT is not None:

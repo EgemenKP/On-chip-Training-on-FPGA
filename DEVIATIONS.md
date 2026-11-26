@@ -1610,6 +1610,20 @@ eğitimin FPGA'da mı yazılım modelinde mi yapıldığı metinde yazmıyor. NI
     sru_goruntu %25, conv_wg %10, conv_fp %5,5, sru_wg %4,4, güncelleme %0,4. Ardından (Ego onayı) conv_bp col2im'i float64
     fold'dan int64 dilim toplamına alındı; aritmetik aynı, `kontrol_hizli` ve `kontrol_vgg_olcek` bit bit PASS. Adım 878 ms
     (≈ 172 s/epoch, test hariç).
+  - **200 epoch tam int8, NITI takvimi (25–26.11)** `[Ölçüldü]`: m_u 5→4→3 (100./150. epoch), kesir 4, görüntü G, RTN;
+    20. epoch noktasından. Test 30 / 100 / 150 / 200: 52,6 / 54,0 / 50,2 / 52,5; en iyi 59,6 (108. epoch). m_u 4'e geçiş
+    +4 puan; ardından eğitim 111–120 ort. 61,0 → 141–150 ort. 54,8 (m_u 3'ten ÖNCE çöküş). Önceden yazılan 150. epoch kuralı
+    biçimsel olarak tetiklendi (151–160 eğitim 54,18 < 141–150 54,84) ama öncülü (kayıp m_u 3'ten) veriyle çelişiyor; Y'ye
+    geçilmedi.
+  - **Çöküşün nedeni: `_goruntu_adim` WG hizalama taşması (26.11, hata, D numarası değil)** `[Ölçüldü]`: ağ bir görüntüyü
+    kusursuz bilince CLU hatası tümden 0 → o görüntünün Gn'si 0, s_e'si canlı görüntülerden katman başına ~11 geride
+    (200. epoch ağırlıkları: t aralığı 12. katmanda 20, 1. katmanda 145; canlılar arasında 7–9). WG toplamındaki
+    `<< (tv - tmin)` 63'ü aşınca int64 taşıyor: 8–9. katman Gw'si çöp, 1–7. katmanda g8 %100 sıfır (donma). Sıfır hatalı
+    görüntü içeren batch: 20. epoch 2/20, 25. epoch 8/20, 200. epoch 20/20 → hata erkenden beri aktif, ağ öğrendikçe büyüyor.
+    Düzeltme: sıfır hatalı görüntüler tmin'den (ve toplamdan; katkıları zaten 0) çıkarıldı + taşma assert'i; yeni
+    `kontrol_goruntu_int.test_sifir_hata` eski kodda FAIL (1–13. katman), yenide 6/6 PASS; `kontrol_hizli`, `kontrol_karma`,
+    `kontrol_maxpool_fc`, `kontrol_vgg_olcek` PASS. Yalnızca GORUNTU_G teşhis yolu; golden/RTL etkilenmez. `[Çıkarım]` A–D kolları
+    ve yukarıdaki 200 epoch sonuçları bu hatayla alındı; adım/takvim yorumları düzeltilmiş kodla yeniden sınanmalı.
 
 ### D108 — Table II'nin GOPS'u: RTL'in komut başına çevrim modeli, tepe ve etkin GOPS (Faz 5)
 - **Ne:** `final/models/sistem/gops_modeli.py`. Bir eğitim adımının çevrimi = FSM'in komut listesi (golden'ın
