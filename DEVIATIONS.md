@@ -1624,6 +1624,11 @@ eğitimin FPGA'da mı yazılım modelinde mi yapıldığı metinde yazmıyor. NI
     `kontrol_goruntu_int.test_sifir_hata` eski kodda FAIL (1–13. katman), yenide 6/6 PASS; `kontrol_hizli`, `kontrol_karma`,
     `kontrol_maxpool_fc`, `kontrol_vgg_olcek` PASS. Yalnızca GORUNTU_G teşhis yolu; golden/RTL etkilenmez. `[Çıkarım]` A–D kolları
     ve yukarıdaki 200 epoch sonuçları bu hatayla alındı; adım/takvim yorumları düzeltilmiş kodla yeniden sınanmalı.
+  - **Düzeltme doğrulaması (26.11)** `[Ölçüldü]`: aynı 20. epoch noktası ve RNG, tek fark düzeltme; m_u 5, kesir 4, 20 epoch
+    (`sonuc/v_duzeltme_mu5_k4`). Eğitim / test ort. 21–30: hatalı 53,2 / 51,5 → düzeltilmiş 56,8 / 55,1; 31–40: 54,7 / 53,3 →
+    **62,3 / 59,9**; 40. epoch 64,4 / 62,0 (hatalı koşunun 200 epoch boyunca en iyisi 59,6'ydı). Eğitim epoch başına ~0,5 puan
+    artıyor, düz değil. Önceden yazılan kural (≥ 1 puan → hata tıkanmaya da katkı yapıyordu) tetiklendi: "sabit adımda int8
+    erken tıkanıyor" yorumunun önemli bir kısmı bu hataydı. Float aynı (30.) epoch'ta 72,2; açık ~15 puana indi, kapanmadı.
 
 ### D108 — Table II'nin GOPS'u: RTL'in komut başına çevrim modeli, tepe ve etkin GOPS (Faz 5)
 - **Ne:** `final/models/sistem/gops_modeli.py`. Bir eğitim adımının çevrimi = FSM'in komut listesi (golden'ın
