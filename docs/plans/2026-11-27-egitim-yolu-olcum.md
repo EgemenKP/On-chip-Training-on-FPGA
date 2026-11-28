@@ -88,7 +88,8 @@ Süre özeti (tahmin): Faz 1 ~40 dk · Faz 2 ~3 sa GPU (iki arm sıralı) · Faz
 
 Kuralların uygulanışı (30. epoch değerleriyle, kuralların yazıldığı ölçüt): K0 66,4 ≤ 68 → **int8 forward ile eğitmek (STE)
 maliyetli**; Faz 3'ten önce STE incelemesi. K0 − K1 = 1,0 (ep30) / 2,0 (ep25–30 ort.): iki ölçüt zıt yönde. K1 − tam int =
-1,9 (ep30) / 0,5 (ort.). Gerçek süre (K2'de ölçülen) ~277–286 s/epoch, yani arm başına ~2,4 sa (tahmin 1,4 sa idi).
+1,9 (ep30) / 0,5 (ort.). Gerçek süre: K0 118 s/epoch, K1 171 s/epoch (tahmin içinde); sonraki K2 (ortak G'siz, float64 conv) ~277–286 s/epoch,
+yani ~2,4 sa.
 
 ## Sonradan ne öğrendik
 
