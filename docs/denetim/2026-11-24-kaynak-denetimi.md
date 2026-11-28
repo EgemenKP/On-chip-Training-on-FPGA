@@ -1,7 +1,7 @@
 # Kaynak denetimi: training aritmetiğimiz Shao ve NITI'yle nerede ayrılıyor? (24.11.2026)
 
 > **Durum:** ⚠️ Karşılaştırma tablosu geçerli (kaynak okumasına dayanıyor). Bazı öneriler ve açık sorular sonradan
-> cevaplandı: görüntü başına G'nin RTN'den bağımsız kazanç sağladığı ölçüldü; m_u 2 önerisi m_u 5 + kesir 4 ile aşıldı;
+> cevaplandı: görüntü başına G'nin RTN'in üstüne kazanç sağladığı güçlü biçimde desteklendi; m_u 2 önerisi m_u 5 + kesir 4 ile aşıldı;
 > ReLU-backward mask'in "aynı sonuç" notu bizim iki aşamalı SRU'muz için tam doğru değil. Ayrıntı: "Sonradan ne öğrendik".
 > **Soru:** Training aritmetiğindeki her seçim Shao'da, NITI makalesinde, NITI tezinde ve NITI kodunda nasıl? Makaleden
 > bağımsız aldığımız kararlar (D numaraları) bu karşılaştırmada hâlâ savunulabilir mi?
@@ -106,9 +106,11 @@ arası ölçekleme aşamaları, **m_u** = güncellemenin bit genişliği.
 
 ## Sonradan ne öğrendik
 
-1. **Görüntü başına G, RTN'den bağımsız kazanç sağlıyor (24.11, D102 eki):** tam int8 + görüntü başına G + a/e RTN 10. epoch
-   %40,03; batch G + RTN (A2) %32,90, görüntü G + Alg. 1 %30,53. İki düzeltme birbirini tamamlıyor: görüntü başına G hızlı
-   başlangıç, RTN düzleşmeyi kaldırıyor. Bulgu 3'teki açık soru böylece kapandı.
+1. **Görüntü başına G, RTN'in üstüne kazanç sağlıyor (güçlü destek):** o gün çalışan run (tam int8 + görüntü başına G + a/e RTN)
+   10. epoch'ta %40,03 verdi (eşiğin 1 puan altında, gürültü ~4); A2 ile kıyası ise farklı modlardan (bkz. 6). Daha temiz kanıt
+   25.11 gece run'ları: ikisi de tam int8 + RTN + m_u 5 + kesir 4, tek fark G'nin türü; 20. epoch görüntü G %52,0, batch G
+   %18,1. Bu fark büyük ve WG hatası yalnız görüntü G tarafını kötüleştirebileceği için yön korunaklı. Bkz.
+   [gece logu](2026-11-25-gece-logu.md).
 2. **D59 sarması RTN ayarında zaten devre dışı (24.11):** `round_shift` kendi içinde ±127'ye kırpıyor; `--goruntu_G --ae round`
    run'larında sarma yok. Doyma önerisi bu ayarda konu dışı kaldı. D33 ve D59 için yeni D kararı alınmadı; RTN yalnızca
    teşhis bayrağı (`--ae round`) olarak kullanılıyor.
@@ -119,8 +121,11 @@ arası ölçekleme aşamaları, **m_u** = güncellemenin bit genişliği.
    aktivasyon aynı. Bizde GMS ikinci bir kaydırma yapıyor; t200 ağırlıklarında pozitif değerlerin %4,5'i GMS'te 0'a düşüyor ve
    gradient'i kesiliyor. Karma modda mask'i GMS öncesi değerden almak tek seed'de +3,6 puan verdi, full int8'de iki seed'de
    kazanç gösterilemedi. Bkz. [ölçüm defteri](2026-11-28-olcum-defteri.md).
-5. **Tablodaki run sonuçlarının bir kısmı 26.11'de bulunan WG hizalama hatasından önce alındı.** Hata yalnız tam int8 +
-   görüntü başına G yolunu etkiliyor; bu belgedeki karşılaştırmalar kaynak okumasına dayandığı için etkilenmiyor.
+5. **WG hizalama hatası (26.11):** hata yalnız tam int8 + görüntü başına G yolunu etkiliyor. Bu belgenin kaynak karşılaştırması
+   (tablo) etkilenmiyor; ama yukarıdaki 1. ve 3. maddelerin dayandığı tam int8 run'ları (%40,03, %30,53, %52,0, %41) bu yoldan
+   geçti, mutlak sayıları bu nitelikle okunmalı.
+6. **A2'nin modu düzeltmesi:** Bulgu 3'te A2 "tam int8 + batch G + RTN" diye anılıyor. A2 aslında **karma** run'dı (float update,
+   m_u yok; D102, 22.11 öğrenme etabı eki). Bu yüzden A2 ile tam int8 run'larının kıyası farklı modları karşılaştırıyor.
 
 ## Kim / ne zaman
 24.11: Claude kaynakları okuyup tabloyu çıkardı (Ego'nun isteğiyle); run yok. Kanonik kayıt: `DEVIATIONS.md` D102 ekleri.

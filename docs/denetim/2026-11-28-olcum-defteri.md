@@ -27,7 +27,7 @@ değil.
 | K2 | K0 ama ortak G yok (`--gms_yok`, her 16'lık grup kendi ölçeğinde) | `sonuc/f2_K2_karma_gmsyok` |
 | K3 | K0 ama ReLU-backward mask GMS öncesi LMS değerinden | `sonuc/f2_K3_maske` |
 | K4 | tam int8 (t200 ayarı) ama mask LMS'ten | `sonuc/f2_K4_tam_maske`, `..._tohum2` |
-| t200 | tam int8 referansı (sıfırdan 200 epoch run'ının ilk 30 epoch'u) | `sonuc/t200_sifirdan_mu5_k4`, `f2_t200_tohum2` |
+| t200 | tam int8 referansı: seed 1 = sıfırdan 200 epoch run'ının ilk 30 epoch'u; seed 2 = aynı ayarla ayrı 30 epoch run'ı | `sonuc/t200_sifirdan_mu5_k4`, `f2_t200_tohum2` |
 
 Betikler: `final/models/cifar/teshis/` (çalışma dizini `final/models/cifar`, örnek: `python teshis/maske_kolu.py test`). Defterin
 ilk hâlinde betikler geçici klasördeydi; 28.11 akşamı repo'ya taşındı.
@@ -42,7 +42,7 @@ yeterli olduğu için ayrı bir test altyapısı kurulmadı.
 
 **Sonuç (katman ortalaması cosine):**
 - Başlangıç: S2 1,000 · S3 (birikimli) 0,998 · S4 0,997 · S5 g3/g4/g5 0,771/0,912/0,969
-- t200 son: S2 0,993 (ölü görüntü %73,7) · S3 (birikimli) 0,992 (yalnız BP 0,999, CLU yayılımı 0,994) · S4 0,992 · S5 g3/g4/g5
+- t200 son: S2 0,993 (ölü görüntü %73,7: CLU hatası tümden 0 olan, yani ağın kusursuz bildiği görüntülerin oranı) · S3 (birikimli) 0,992 (yalnız BP 0,999, CLU yayılımı 0,994) · S4 0,992 · S5 g3/g4/g5
   0,763/0,912/0,968
 
 **Değerlendirme:** "≥ 0,2 düşen aşama" kuralı yalnız m_u 3'te S5'te tetiklendi (0,992 → 0,763, düşüş 0,23); m_u 4'te 0,08, m_u
@@ -174,11 +174,12 @@ sonucu seed gürültüsü içinde.
 ## Güncel değerlendirme (seed tekrarından sonra)
 
 - **Seed variance:** t200'ün iki seed'i arası 2,26 puan (K4'te 0,61). Önceki 1,5'lik gürültü sınırı küçük kalmış.
-- **Bu yüzden tek seed'le verilen Faz 2 kararları bu ölçekte yeniden okunmalı:** K2 − K0 (4,4) ve K3 − K0 (3,6) 2,26'dan büyük ama
-  tek seed; K0 → K1 (2,0) ve K1 → tam int (0,5) gürültü içinde.
-- **Değişmeyen:** forward pass temsilde kayıpsız; kayıp training yolunda; tek adımda yönü bozan aşama yok (Faz 1).
+- **Bu yüzden tek seed'le verilen Faz 2 kararları (K0, K1, K2, K3 farkları) bu ölçekte yeniden okunmalı:** K2 − K0 (4,4) ve
+  K3 − K0 (3,6) 2,26'dan büyük ama tek seed; K0 → K1 (2,0) ve K1 → tam int (0,5) gürültü içinde. Float − K0 (5,0) da tek seed.
+- **Değişmeyen:** forward pass temsilde kayıpsız; kayıp training yolunda; açığın oluştuğu ilk 30 epoch'ta (m_u 5) tek adımda
+  yönü bozan aşama yok (Faz 1).
 - **Açık:** K2/K3'ün ikinci seed'le doğrulanması ve neden karma kazancının tam int8'e taşınmadığı. Hangi yöne gidileceği danışmana
-  soruldu. D86 değişmedi; yeni D kararı yok.
+  sorulacak. D86 değişmedi; yeni D kararı yok.
 
 ## Kim / ne zaman
 27–28.11: deney tasarımı, karar kuralları, betikler ve run'ların yürütülmesi Claude; her run'ın onayı ve seed tekrarı kararı Ego.

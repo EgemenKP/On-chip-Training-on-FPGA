@@ -4,7 +4,8 @@
 > 1,5 puanlık gürültü sınırına dayanıyordu; 28.11'deki seed tekrarı seed variance'ın ~2,3 puan olduğunu gösterdi. Bu yüzden
 > K0 → K1 (−2,0) ve K1 → tam int (−0,5) farkları artık gürültü içinde sayılmalı. Faz 3 yapılmadı.
 > **Soru:** int8 training ile float training arasındaki ~9–10 puanlık test açığı training adımının hangi aşamasında doğuyor?
-> **Kısa sonuç:** Tek adımda gradient yönünü bozan aşama yok (Faz 1). 30 epoch'luk karma arm'lar en büyük payı int8 forward ile
+> **Kısa sonuç:** Açığın oluştuğu ilk 30 epoch'ta (m_u 5) tek adımda gradient yönünü bozan aşama yok; yalnız m_u 3'te (son
+> çeyrek) g8 güncellemesi eşiği aşıyor (Faz 1). 30 epoch'luk karma arm'lar en büyük payı int8 forward ile
 > eğitmeye (STE) verdi: K0 65,4 (float 70,4). Bu bulgu STE incelemesine götürdü.
 > **Önceki / sonraki:** önce: [int8 adım denemeleri](../denetim/2026-11-25-int8-av.md) · sonra: [ölçüm defteri](../denetim/2026-11-28-olcum-defteri.md)
 
@@ -75,7 +76,9 @@ Süre özeti (tahmin): Faz 1 ~40 dk · Faz 2 ~3 sa GPU (iki arm sıralı) · Faz
 
 **Faz 1 (27.11):** sağlamalar: argmax uyumu 1,0000; int E'den hesaplanan float dW ↔ int Gw cosine 1,0000. m_u 5'te CLU, BP ve WG
 çıktılarının float gradient'le cosine'i ≥ 0,99, g8 güncellemesinin 0,97; g8 yalnız m_u 3'te 0,77'ye düşüyor (training'in son
-çeyreği). Hiçbir aşama ≥ 0,2 düşmüyor → tek adım yönü sorun değil.
+çeyreği). Kural yalnız m_u 3'te S5'te tetiklendi (t200 son ağırlıklarında 0,992 → 0,763, düşüş 0,23); m_u 4'te 0,08, m_u 5'te
+0,02. Açık ilk 30 epoch'ta, yani m_u 5 döneminde oluştuğu için o dönemde tek adım yönü sorun değil; geç dönem (m_u 3) için g8
+yuvarlaması şüpheli kalıyor.
 
 **Faz 2 (27–28.11), ep25–30 ortalama test / 30. epoch:**
 
@@ -94,11 +97,11 @@ yani ~2,4 sa.
 ## Sonradan ne öğrendik
 
 1. **STE incelemesi (28.11):** karma'da ortak G'yi kaldırmak (K2) +4,4, ReLU-backward mask'i GMS öncesi değerden almak (K3) +3,6
-   puan verdi. Tam int8'de mask değişikliği (K4) iki seed'de kazanç göstermedi. Ayrıntı: [ölçüm defteri](../denetim/2026-11-28-olcum-defteri.md).
+   puan verdi (ikisi de tek seed; K3'ün +3,6'sı K2'nin +4,4'ünün içinde, toplanmaz). Tam int8'de mask değişikliği (K4) iki seed'de kazanç göstermedi. Ayrıntı: [ölçüm defteri](../denetim/2026-11-28-olcum-defteri.md).
 2. **Gürültü sınırı küçükmüş:** aynı kod, yalnız seed değişince t200'ün ep25–30 ortalaması 62,9 → 65,2 (2,3 puan). Bu plandaki
    "1,5 puan altı gürültü" kuralı bu ölçümden önce yazılmıştı. K0 → K1 ve K1 → tam int farkları gürültü içinde; K0'ın float'tan
    5 puan geride olması gürültüden büyük ama tek seed.
-3. **Faz 3 yapılmadı:** sonraki adım danışmana soruldu (arm başına 2–3 seed ile sürdürmek mi, burada durmak mı).
+3. **Faz 3 yapılmadı:** sonraki adım danışmana sorulacak (arm başına 2–3 seed ile sürdürmek mi, burada durmak mı).
 4. **Ölçüm betikleri repo'da:** `final/models/cifar/teshis/` (README'si arm ↔ betik eşleşmesini veriyor).
 
 ## Kim / ne zaman

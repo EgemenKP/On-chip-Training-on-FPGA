@@ -3,7 +3,7 @@
 > **Durum:** ⚠️ Tarihsel plan. Uygulandı ve kendi durdurma kuralıyla 23.11'de kapandı; sonra Ego'nun onayıyla plan dışı
 > run'larla sürdü. Bu planın kendi run'ları (T1, T2, A1, A2) karma modda olduğu için 26.11'de bulunan WG hizalama
 > hatasından etkilenmedi; sayıları geçerli. "Tıkanma forward pass'te" yorumu sonradan inceltildi (aşağıda).
-> **Soru:** VGG16-like int8 training 10. epoch'ta ~%26'da takılıyor (float %48,5). Kayıp hangi aşamada doğuyor:
+> **Soru:** VGG16-like int8 training ~%22'de takılıyor (200 epoch run'ı; 10. epoch'ta %26,17, float %48,5). Kayıp hangi aşamada doğuyor:
 > forward pass, backward pass mi, weight update mi?
 > **Kısa sonuç:** T1 %28,24, T2 %11,33 → sorun int8 forward pass ile eğitmekte (satır A). Satır A'nın iki düzeltmesi
 > (A1 %34,58, A2 %32,90) eşiği geçmedi → plan durdu. Plan dışı GMS testi (%46,50) ana nedenin SRU'nun ortak G'si
@@ -129,11 +129,14 @@ forward pass `kontrol_karma.py` 5/5 ile bit-exact doğrulandı.
 
 1. **Plan dışı GMS testi (23.11, Ego onayı):** T1 + `--gms_yok` (her 16'lık kanal grubu kendi ölçeğinde, ortak G yok)
    10. epoch **%46,50**; eşik tuttu. Forward'daki kaybın ana nedeni SRU'nun katman başına **ortak G**'si (GMS).
-   Ardından **görüntü başına G** (Shao'yla çelişmeyen, donanımda uygulanabilir okuma) karma'da %41,96 verdi.
+   Ardından **görüntü başına G** karma'da %41,96 verdi: eşik tuttu ama sınırda (gürültü ~4 puan). Görüntü başına G, Shao III-B'nin
+   "katmanın bütün çıkışları" ifadesinin görüntü başına okunması; makaleyle çelişmeyen, donanımda uygulanabilir bir okuma `[Çıkarım]`.
    → Devamı: [kaynak denetimi](../denetim/2026-11-24-kaynak-denetimi.md) ve [gece logu](../denetim/2026-11-25-gece-logu.md).
 2. **Backward çöküşleri (T2) G'den bağımsız çıktı:** ortak G'siz T2 %14,59, ek olarak doyma ile %10,88; ikisi de çöktü.
-   24.11 ölçümü nedeni gösterdi: hatanın pseudo-stochastic yuvarlanması ilk katmanların dW'sini bozuyor; RTN (`--ae round`)
-   gideriyor.
+   24.11'deki tek adımlık ölçüm dW bozulmasının kaynağını gösterdi: hatanın pseudo-stochastic yuvarlanması ilk katmanların
+   dW'sini bozuyor (1. katman cosine 0,43), RTN (`--ae round`) gideriyor (0,996). Bunun çöküşün nedeni olduğu `[Çıkarım]`; tek
+   başına eğitimde denenmedi. Sonraki karma run'ı (backward int8 + görüntü başına G + RTN) çökmedi (20. epoch 54,0), ama RTN
+   orada görüntü başına G ile birlikteydi.
 3. **"Sorun forward pass'te" yorumu inceltildi (27.11):** forward pass temsilde kayıpsız (float eğitilmiş ağ int8
    forward'dan 83,5 / float 83,9). Kayıp, **int8 forward ile eğitilebilirlikte** (STE). Bkz.
    [training yolu ölçüm planı](2026-11-27-egitim-yolu-olcum.md).
