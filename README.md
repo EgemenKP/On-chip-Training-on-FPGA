@@ -1,5 +1,15 @@
 # On-Chip-Training
-## Güncel durum (06.11.2026)
+## Güncel durum (28.11.2026)
+- **CIFAR-10 int8 training (`final/models/cifar/`):** 07.11'deki 200 epoch sonucu (%21,6) öğrenme etabında (22–26.11)
+  aşıldı: görüntü başına GMS ortak G'si, a/e için RTN, kesir bitli weight update (kesir 4), WG hizalama taşması düzeltmesi.
+  Sıfırdan 200 epoch full int8 VGG16-like test **%73,9**; aynı iskeletin float training'i %83,9. Bu ayarlar `hizli_model`'in
+  teşhis bayrakları (`--goruntu_G`, `--guncelleme kesir`); golden/RTL'e henüz taşınmadı. Ayrıntı: DEVIATIONS D102 ekleri.
+- **Açığın teşhisi (27–28.11):** kayıp forward pass'te değil, training yolunda. Karma arm'larda common G (GMS) ile STE en
+  güçlü sinyal, ama seed variance ~2,3 puan çıktı; LMS mask full int8'de iki seed'de kazanç göstermedi. Danışmana götürülecek
+  özet: `docs/denetim/2026-11-28-danisman-notu-egitim-acigi.md`; defter `docs/denetim/2026-11-28-olcum-defteri.md`;
+  betikler `final/models/cifar/teshis/`.
+
+## Donanım durumu (06.11.2026)
 - **Donanım (`final/rtl/dizi/`):** Shao'nun 16×16 dizili sistemi; 6 test ağında (ag1–ag6) golden'la bit bit aynı
   (`tb_sistem_dizi` 65.142/65.142, 419.000 çevrim). VGG ölçeği parametreler (512 kanal, batch 256, 15 katman, D103).
 - **Donanımlaştırma (Adım 5c, D94–D107):** döngü sırası, register'lı komut sabitleri, sayaçlı adresler, satır başına
@@ -9,9 +19,11 @@
   2.354 (Shao 2.324). WNS −11,85 ns (~59 MHz; en kötü yol CLU → bölücü). Güç ≈ 24,3 W (vektörsüz tahmin; Shao 16,27).
   Etkin 54,4 GOPS (D108; Shao 771). Ayrıntı: DEVIATIONS D107 "Faz 4 ölçümü", `final/SONUCLAR.md`.
 - **CIFAR-10 (Fig. 9, `final/models/cifar/`):** çerçeve NITI'nin kendi ağında doğrulandı (vggsmall7, 30 epoch test
-  %76,5). VGG16-like (D101, tamamen konvolüsyonel) 200 epoch: test %21,6 (Shao ~%88); VGG16 referansı koşulmadı.
+  %76,5). VGG16-like (D101, tamamen konvolüsyonel) 200 epoch: test %21,6 (Shao ~%88; 28.11 durumu yukarıda); VGG16
+  referansı koşulmadı.
 - **Testler:** `final/rtl/dizi/run_sim.tcl` (6 test), `final/rtl/sistem/run_sim.tcl` (Adım 4, 6 test),
-  `final/rtl/pe/run_sim.tcl`. Simülasyonda DSP için davranışsal model (`SIM_DAVRANISSAL`, D105).
+  `final/rtl/pe/run_sim.tcl`. Simülasyonda DSP için davranışsal model (`SIM_DAVRANISSAL`, D105). Python:
+  `final/models/cifar/kontrol_*.py` (`kontrol_hizli`: hizli_model ↔ golden bit bit).
 
 ## Önceki durum (03.11.2026)
 - **Hazır ve Vivado'da doğrulandı:** PE (6 mod), SRU, CLU, ReLU, Weight Update, fonksiyon motoru (ReLU + WU + CLU), Master Controller (FSM) ve tam sistem entegrasyonu.
@@ -43,6 +55,10 @@ Kararlar ve makaleden sapmalar: `DEVIATIONS.md`
 ## Klasörler
 | Klasör | İçerik |
 |---|---|
+| `final/rtl/dizi/` | Güncel donanım: 16×16 dizili tam sistem (Adım 5b–5c), `run_sim.tcl` |
+| `final/models/sistem/` | Güncel golden modeller ve test vektörleri |
+| `final/models/cifar/` | CIFAR-10 training (`egit.py`, `hizli_model.py`, `karma.py`), `teshis/` ölçüm betikleri, atıf yapılan run'ların `sonuc/*/egri.csv` dosyaları |
+| `docs/` | Planlar (`plans/`) ve denetim/ölçüm notları (`denetim/`) |
 | `rtl/pe/`, `rtl/sru/`, `rtl/clu/` | PE, SRU, CLU (CLU'nun bölücü IP'si `rtl/clu/ip/`) |
 | `rtl/fe/` | Fonksiyon motoru: ReLU, Weight Update, `fe_top` (Adım 3) |
 | `rtl/sru_hedefli/`, `rtl/sru_64/` | SRU'nun hedef girişli (D61) ve 64 gruplu (D63) kopyaları |
