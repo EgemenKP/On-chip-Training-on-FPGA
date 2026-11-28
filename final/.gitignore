@@ -5,3 +5,4 @@ vivado_sim*/
 *.str
 xsim.dir/
 project_*.gen/
+__pycache__/
