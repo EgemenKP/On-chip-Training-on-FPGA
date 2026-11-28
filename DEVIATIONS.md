@@ -52,7 +52,7 @@ tercihi), `[Varsayım]` (geçici, netleşmemiş).
 | **Adım 5a: 16×16 PE dizisi (D72–D75)** | Tamamlandı; D104/D105 ile güncellendi | `tb_pe_dizi` 2.363.392/2.363.392 (XSIM CLI, D105 sonrası davranışsal DSP modeliyle), 7 mutasyonun 7'si yakalandı | `final/rtl/dizi/pe_dizi.v` |
 | **Adım 5b: 16×16 dizili tam sistem (D76–D93)** | Tamamlandı | ag1–ag4 golden'la bit bit (04.11); bugün ag1–ag6 için aşağıdaki satır geçerli. Vivado'da (`dizi/run_sim.tcl`, Ego, 07.11) gerçek bölücü IP'siyle altı test de PASS: `tb_dizi_motoru` 57.957, `tb_fsm_dizi` 80.832, `tb_sistem_dizi` 65.142 (419.000 çevrim); `tb_pe_dizi` 2.363.392, `tb_grup_kurucu` 664, `tb_on_getirme` 25.054.785 ilk koşuda (simset tuzağı yüzünden gerçek DSP48E1 primitifiyle, araç tuzakları sonu) | `final/rtl/dizi/`, `final/models/sistem/` |
 | **Adım 5c: donanımlaştırma (D94–D100) + Faz 2–4 (D103–D107)** | Tamamlandı | XSIM CLI, ag1–ag6: `tb_dizi_motoru` 57.957/57.957, `tb_sistem_dizi` 65.142/65.142 (419.000 çevrim); Egemen'in PE testleri DSP modeliyle PASS; Adım 4'ün 6 testi PASS (D107 kaydı). Sentez (`flatten none`, zamanlamaya duyarlı, D107 dahil): LUT 436.340 (%100,7), RAMB36 824, DSP 2.354, WNS −11,85 ns (~59 MHz; en kötü yol CLU → bölücü), güç ≈ 24,3 W (vektörsüz) | `final/rtl/dizi/`, `final/rtl/pe/mac_dsp.v` |
-| **Adım 6: CIFAR-10 (Fig. 9) (D87–D89, D101, D102)** | Sürüyor | `kontrol_hizli.py` 6/6 (hizli_model golden'la bit bit); çerçeve NITI'nin vggsmall7'siyle doğrulandı (30 epoch test %76,45); VGG16-like 200 epoch bitti (test hatası %78,4; `final/SONUCLAR.md`); VGG16 referansı koşulmadı (Ego kararı, 07.11) | `final/models/cifar/` |
+| **Adım 6: CIFAR-10 (Fig. 9) (D87–D89, D101, D102)** | Sürüyor | `kontrol_hizli.py` 6/6 (hizli_model golden'la bit bit); çerçeve NITI'nin vggsmall7'siyle doğrulandı (30 epoch test %76,45); VGG16-like 200 epoch bitti (test hatası %78,4; `final/SONUCLAR.md`); VGG16 referansı koşulmadı (Ego kararı, 07.11); öğrenme etabı sonrası (28.11) sıfırdan 200 epoch full int8 test %73,9 (float %83,9), teşhis D102 ekinde | `final/models/cifar/` |
 
 ---
 
@@ -1629,6 +1629,26 @@ eğitimin FPGA'da mı yazılım modelinde mi yapıldığı metinde yazmıyor. NI
     **62,3 / 59,9**; 40. epoch 64,4 / 62,0 (hatalı koşunun 200 epoch boyunca en iyisi 59,6'ydı). Eğitim epoch başına ~0,5 puan
     artıyor, düz değil. Önceden yazılan kural (≥ 1 puan → hata tıkanmaya da katkı yapıyordu) tetiklendi: "sabit adımda int8
     erken tıkanıyor" yorumunun önemli bir kısmı bu hataydı. Float aynı (30.) epoch'ta 72,2; açık ~15 puana indi, kapanmadı.
+  - **Sıfırdan 200 epoch, düzeltilmiş kod (26–27.11, Ego "Sıfırdan başlat")** `[Ölçüldü]`: görüntü G, RTN, m_u 5→4→3, kesir 4,
+    tohum 1 (`sonuc/t200_sifirdan_mu5_k4`, kod dc7a0e8/3864d86). Test 30 / 100 / 150 / 200: 63,5 / 73,4 / 74,2 / **73,9**
+    (en iyi 74,6, 157. epoch); eğitim 200. epoch'ta 97,5. Float tavanı 83,9 → açık ~10 puan; açığın büyük kısmı ilk 30
+    epoch'ta (30. epoch: float 72,2 / int 63,5).
+  - **Forward pass elendi (27.11)** `[Ölçüldü]`: float200 ağırlıkları full int8 forward pass'ten 83,5 (float 83,9); t200
+    ağırlıkları float forward pass'ten ~73,8. Kayıp temsilde değil, training yolunda. Betikler `final/models/cifar/teshis/ileri_yol_*.py`.
+  - **Faz 1, tek adım gradient fidelity (27.11)** `[Ölçüldü]`: m_u 5'te CLU, BP, WG çıktılarının float STE gradient'iyle
+    cosine'i ≥ 0,99, g8 0,97; g8 m_u 3'te 0,77. İlk 30 epoch'ta tek adımda yönü bozan aşama yok (`teshis/faz1_sadakat.py`).
+  - **Faz 2, karma arm'lar, 30 epoch, tohum 1 (27–28.11)** `[Ölçüldü]`: forward int8 (hizli_model ile bit-exact), backward ve
+    update float (SGD 0,01 + momentum). Ölçüt ep25–30 ort. test; kurallar run'lardan önce `docs/denetim/2026-11-28-olcum-defteri.md`.
+    Float 70,4 · K2 (common G yok, `--gms_yok`) 69,8 · K3 (K0 + ReLU-backward mask GMS öncesi LMS'ten, `teshis/maske_kolu.py`)
+    69,0 · K0 (görüntü G) 65,4 · K1 (K0 + BP int8) 63,4 · full int8 62,9. Mekanizma ölçümü (`teshis/gms_mekanizma.py`):
+    GMS'in kestiği pozitif activation oranı K0 ağırlıklarında %7,9, common G'siz %1,3. Hiçbiri yeni karar değil; K2 Shao'dan
+    sapma, K3 D86'nın alternatifi (D86 `[Çıkarım]`).
+  - **K4: full int8 + LMS mask, iki tohum (28.11)** `[Ölçüldü]`: `teshis/tam_maske.py` (H._goruntu_adim monkeypatch, bit-exact
+    sağlama PASS; t200 ağırlıklarında GMS'in kestiği pozitif oranı %4,5). ep25–30 ort., t200 / K4: tohum 1 62,9 / 64,5;
+    tohum 2 65,2 / 65,1. Fark +1,6 / −0,1 → önceden yazılan kural "tutarsız": LMS mask'in full int8 kazancı **gösterilemedi**.
+    Aynı kodda iki tohum arası 2,3 puan (seed variance): tek tohumla ölçülen Faz 2 farklarından K0→K1 (2,0) ve K1→full int8
+    (0,5) noise içinde, K2/K3 farkları (4,4 / 3,6) noise'dan büyük ama tek tohum. K4 tohum 2 elektrik kesintisinde 28. epoch'ta
+    durdu, checkpoint'ten sürdürüldü. D86 değişmedi; sonraki adım danışmanla (`docs/denetim/2026-11-28-danisman-notu-egitim-acigi.md`).
 
 ### D108 — Table II'nin GOPS'u: RTL'in komut başına çevrim modeli, tepe ve etkin GOPS (Faz 5)
 - **Ne:** `final/models/sistem/gops_modeli.py`. Bir eğitim adımının çevrimi = FSM'in komut listesi (golden'ın
