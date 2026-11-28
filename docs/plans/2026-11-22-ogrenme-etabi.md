@@ -1,132 +1,145 @@
-# Öğrenme etabı (int8 tıkanma) — teşhis ve düzeltme planı
+# Öğrenme etabı planı: int8 training neden takılıyor? (22.11.2026)
 
-> Yürütme: superpowers:executing-plans (bu oturumda, görev görev). Adımlar `- [ ]` ile işaretlenir.
+> **Durum:** ⚠️ Tarihsel plan. Uygulandı ve kendi durdurma kuralıyla 23.11'de kapandı; sonra Ego'nun onayıyla plan dışı
+> run'larla sürdü. Bu planın kendi run'ları (T1, T2, A1, A2) karma modda olduğu için 26.11'de bulunan WG hizalama
+> hatasından etkilenmedi; sayıları geçerli. "Tıkanma forward pass'te" yorumu sonradan inceltildi (aşağıda).
+> **Soru:** VGG16-like int8 training 10. epoch'ta ~%26'da takılıyor (float %48,5). Kayıp hangi aşamada doğuyor:
+> forward pass, backward pass mi, weight update mi?
+> **Kısa sonuç:** T1 %28,24, T2 %11,33 → sorun int8 forward pass ile eğitmekte (satır A). Satır A'nın iki düzeltmesi
+> (A1 %34,58, A2 %32,90) eşiği geçmedi → plan durdu. Plan dışı GMS testi (%46,50) ana nedenin SRU'nun ortak G'si
+> olduğunu gösterdi.
+> **Önceki / sonraki:** önce: `DEVIATIONS.md` D102'nin 10.11 teşhisi · sonra: [kaynak denetimi](../denetim/2026-11-24-kaynak-denetimi.md)
 
-**Hedef:** VGG16-like int8 eğitiminin %22'de tıkanmasının hangi aşamada (ileri / geri / güncelleme) doğduğunu bulmak ve
-o aşamada en çok 2 düzeltme denemek. **Sınır: en çok 5 eğitim koşusu.** Bu sayı plan boyunca artmaz.
+## Neden yapıldı
 
-**Yaklaşım:** Çalışan uç (float, 10. epoch %48,5) ile bozuk uç (tam int8, 10. epoch %26,17) arasında aşamaları birer birer
-int8'e çeviren "karma" mod. İleri geçiş bit bit hizli_model ile aynı (int), geri geçiş float32 autograd, hata nicemleme
-ve güncelleme anahtarla seçilir. Golden/RTL yolu (`GUNCELLEME="shao"`, `kontrol_hizli.py`) değişmez.
+Shao'nun int8 training aritmetiğiyle (`hizli_model.py`, golden ve RTL ile bit-exact) VGG16-like ağ öğrenmiyordu:
+tam int8 10. epoch test %26,17, aynı ağın float training'i %48,5. Daha önceki tek adımlık ölçümler (D102, 10.11)
+güncellemeyi şüpheli gösteriyordu, ama hangi aşamanın asıl neden olduğu ayrılmamıştı. Bu plan, aşamaları teker teker
+int8'e çevirerek kaybın yerini bulmak ve o aşamada en çok 2 düzeltme denemek için yazıldı. **Bütçe: en çok 5 eğitim
+run'ı**, plan boyunca artmaz.
 
-**Teknoloji:** PyTorch (CUDA, RTX 3060 Laptop 6 GB), mevcut `hizli_model.py` / `egit.py`.
+## Yöntem: "karma" mod
 
-## Sabitler (her görev için geçerli)
-- Ağ `vgg16like`, tohum 1, batch 256, `--isci 2`. Kısa koşu = 10 epoch.
-- Karma koşular float30 ile aynı öğrenme ayarı: SGD lr 0,01, momentum 0,9, `--epoch 30 --dur 10` (lr düşüşü 15/22,
+İki uç arasında bir ara mod kuruldu (`final/models/cifar/karma.py`):
+
+- **Forward pass:** int8, `hizli_model` ile bit-exact (int8 ağırlık, SRU ile 8 bit aktivasyon).
+- **Backward pass:** float32 autograd. Yuvarlamalar geri geçişte "yokmuş gibi" davranır (STE, straight-through estimator).
+- **Weight update:** float SGD.
+- Anahtarlar: backward error'ı da int8'e nicemle (`--bp_int`), güncelleme türü.
+
+Böylece aşamalar birer birer int8'e çevrilir: **T1** = yalnız forward int8; **T2** = forward + backward error int8.
+Golden/RTL yolu (`GUNCELLEME="shao"`, `kontrol_hizli.py`) değişmez.
+
+Donanım: PyTorch (CUDA, RTX 3060 Laptop 6 GB), mevcut `hizli_model.py` / `egit.py`.
+
+### Sabitler (her run için)
+- Ağ `vgg16like`, seed 1, batch 256, `--isci 2`. Kısa run = 10 epoch.
+- Karma run'lar float30 ile aynı öğrenme ayarı: SGD lr 0,01, momentum 0,9, `--epoch 30 --dur 10` (lr düşüşü 15/22,
   yani ilk 10 epoch'ta lr sabit; float30'un ilk 10 epoch'uyla birebir kıyaslanır).
-- Tam int koşular (düzeltme C): `--epoch 200 --dur 10` (m_u 10 epoch boyunca sabit).
-- **Eşik (önceden, değişmez):** 10. epoch test doğruluğu **≥ %41** → "çalışıyor"; < %41 → "bozuk".
+- Tam int run'lar (düzeltme C): `--epoch 200 --dur 10` (m_u 10 epoch boyunca sabit).
+- **Eşik (önceden yazıldı, değişmez):** 10. epoch test doğruluğu **≥ %41** → "çalışıyor"; < %41 → "bozuk".
   Taban: tam int %26,17, float %48,5. Epoch'lar arası gürültü ~4 puan (D102 06.11 eki).
-- Koşular arka planda, konsolsuz: `pythonw egit.py ... --log sonuc/<ad>.log` (Invoke-CimMethod Win32_Process Create).
-- Her sonuç DEVIATIONS D102 ekine `[Ölçüldü]` ile; benimsenen düzeltme yeni madde **D109**.
-- Push: her seferinde Ego'ya sorulur.
+- Run'lar arka planda, konsolsuz: `pythonw egit.py ... --log sonuc/<ad>.log` (Invoke-CimMethod Win32_Process Create).
+- Her sonuç DEVIATIONS D102 ekine `[Ölçüldü]` etiketiyle yazılır; benimsenen düzeltme yeni madde **D109** olur.
+- Push her seferinde Ego'ya sorulur.
 
-## Karar ağacı (koşular başlamadan sabit)
-| Sonuç | Yorum | Düzeltme koşuları (en çok 2) |
+### Karar ağacı (run'lar başlamadan sabitlendi)
+
+| Sonuç | Yorum | Düzeltme run'ları (en çok 2) |
 |---|---|---|
-| T1 < %41 | Sorun **ileri geçişte** (int8 ağırlık + SRU aktivasyon) | A1: T1 + `--alt niti` (yansız yuvarlama). A2: T1 + `--ae round` |
-| T1 ≥ %41, T2 < %41 | Sorun **geri geçişte** (hata nicemleme) | B1: T2 + `--alt niti`. B2: T2 + `--ae round` |
+| T1 < %41 | Sorun **forward pass'te** (int8 ağırlık + SRU aktivasyon) | A1: T1 + `--alt niti` (yansız yuvarlama). A2: T1 + `--ae round` |
+| T1 ≥ %41, T2 < %41 | Sorun **backward pass'te** (hata nicemleme) | B1: T2 + `--alt niti`. B2: T2 + `--ae round` |
 | T2 ≥ %41 | Sorun **güncellemede** (m_u nicemleme, lr/momentum yok, int8 saklama) veya CLU | C1: tam int `--guncelleme kesir --kesir 7 --mu 5`. C2: aynısı `--mu 3` |
 
-- A/B'deki gerekçe: Shao Alg. 1'in yazımı her yuvarlamada sıfıra doğru −0,26..−0,38 LSB sapıyor (D102 06.11 eki,
-  ölçülmüş); 14 katman boyunca birikip sinyali/hatayı küçültebilir. A/B düzeltmeleri karma modda denenir; tutarsa
-  tam int'te de aynı bayrakla doğrulama koşusu yapılır (Görev 4).
+- A/B düzeltmelerinin gerekçesi: Shao Alg. 1'in yazımı her yuvarlamada sıfıra doğru −0,26..−0,38 LSB sapıyor (D102
+  06.11 eki, ölçüldü); 14 katman boyunca birikip sinyali/hatayı küçültebilir. A/B karma modda denenir; tutarsa tam
+  int'te aynı bayrakla doğrulanır (Görev 4).
 - **Durdurma kuralı:** seçilen satırın iki düzeltmesi de < %41 ise durulur. Sonuç "sorun X aşamasında, A1/A2 (veya
-  B, C) işe yaramadı" diye D102'ye yazılır, fiziksel etaba geçilir. Plana koşu eklenmez.
+  B, C) işe yaramadı" diye D102'ye yazılır, fiziksel etaba geçilir. Plana run eklenmez.
 - Bir düzeltme ≥ %41 → diğeri koşulmaz, doğrudan Görev 4.
 
-## Baştan bilinen riskler (çıkarsa sürpriz sayılmaz)
-1. T1 ve T2 de < %41 olabilir; bu durumda satır A geçerli, B'ye bakılmaz.
-2. Karma ile tam int arasında CLU farkı var (karma float CE kullanır). Satır C'de kesir tutmazsa CLU şüphelisi kalır;
-   durdurma kuralı yine işler, ek koşu yok.
-3. Düzeltme Shao'dan sapmadır (yuvarlama veya ağırlık genişliği). RTL'e taşıma bu planın dışında; ayrı plan (Görev 5).
-4. Karma koşunun süresi bilinmiyor; Görev 1'de `--olcum` ile ölçülür. Epoch > 10 dk ise Ego'ya söylenir.
+### Baştan bilinen riskler
+1. T1 ve T2 de < %41 olabilir; o durumda satır A geçerli, B'ye bakılmaz.
+2. Karma ile tam int arasında CLU farkı var (karma float cross-entropy kullanır). Satır C'de kesir tutmazsa CLU şüphesi
+   kalır; durdurma kuralı yine işler.
+3. Her düzeltme Shao'dan sapmadır (yuvarlama veya ağırlık genişliği). RTL'e taşıma bu planın dışında (Görev 5).
+4. Karma run süresi bilinmiyordu; Görev 1'de `--olcum` ile ölçülecekti. Epoch > 10 dk ise Ego'ya söylenecekti.
 
----
+## Görevler (planlandığı gibi)
 
-### Görev 1: Karma mod (`karma.py`) ve doğruluk testi
+**Görev 1: Karma mod ve doğruluk testi.** Dosyalar: `karma.py`, `kontrol_karma.py` (yeni), `egit.py` (`--mod karma`,
+`--bp_int`).
+- `hata_nicemle(g)`: float hatayı SRU ile 8 bite nicemler, aynı ölçekte geri verir. g, `2^k` ile tamsayıya çevrilir
+  (k: en büyük |g| ≈ 2^30, int64), `H.sru_katman(Y, 7)` → `(E8, G)`, dönüş `E8 · 2^(G − k)` (float32). Tamamen sıfır
+  tensör/grup 0 döner (NaN yok).
+- `KarmaKatman` (autograd Function): forward'da `W8, sw = weight_quant(Wf)`, `Y = H.conv_fp(x_int, W8, s, p)`,
+  `Y8, G = H.sru_katman(Y, 7)`, ReLU, dönüş `Y8 · 2^(s_x + sw + G)`. Backward'da `dW = conv2d_weight(x_deq, Wf.shape, g)`,
+  `dx = conv2d_input(x_deq.shape, W8·2^sw, g)`; `bp_int` ise `dx = hata_nicemle(dx)`. ReLU mask'i katmanın kendi
+  çıkışından (`çıkış > 0`, D86 ile aynı yer); son katmanda (relu=False) mask yok.
+- `KarmaAg`: ağırlıklar `FloatAg` ile aynı başlatma (aynı seed'le float30'la birebir). `bp_int` ise logits'e de
+  `hata_nicemle` (CLU'nun yerinde).
+- `egit.py --mod karma`: float dalıyla aynı döngü (SGD, MultiStepLR, `durum.pt`'de model + optimizer); `--devam` karma'da
+  desteklenmez.
+- Testler (`python kontrol_karma.py`): `test_ileri_bit_bit` (8 görüntü, her katmanda `H.ileri` ile `torch.equal`),
+  `test_ste_float_esit` (`bp_int=False`, elle kurulan float32 autograd dW'siyle `allclose(rtol=1e-4)`),
+  `test_hata_nicemle` (zaten 8 bitlik tensör değişmez; sıfır → sıfır; 16 kanallık grupta `|E8| ≤ 127`), `test_s2_boyut`
+  (s2 katmanında 32→16 ve 2→1, `dx.shape == x.shape`). Önce FAIL (`ModuleNotFoundError: karma`), sonra 4/4 PASS;
+  `kontrol_hizli.py` 6/6 PASS. Süre: `python egit.py --mod karma --olcum 20` (ve `--bp_int`).
+- Commit: "Ogrenme etabi: karma mod (int ileri, float/int8 geri), kontrol_karma 4/4, kontrol_hizli 6/6".
 
-**Dosyalar:**
-- Oluştur: `final/models/cifar/karma.py`
-- Oluştur: `final/models/cifar/kontrol_karma.py`
-- Değiştir: `final/models/cifar/egit.py` (`--mod karma`, `--bp_int`; `main()` içindeki float dalının yanına)
+**Görev 2: Yer bulma run'ları (sırayla; GPU belleği iki run'a yetmez).**
+`pythonw egit.py --mod karma --epoch 30 --dur 10 --cikti sonuc/l_t1 --log sonuc/l_t1.log` (T1), ardından aynısı
+`--bp_int` ile `sonuc/l_t2` (T2). 10. epoch değerleri karar ağacına konur; D102'ye "T1 x%, T2 y% → satır Z" eki.
 
-**Arayüzler:**
-- `hata_nicemle(g: Tensor) -> Tensor`: float hata tensörünü SRU ile 8 bite nicemler ve aynı ölçekte geri verir.
-  Yöntem: g'yi `2^k` ile tamsayıya çevir (k: en büyük |g| ≈ 2^30 olacak şekilde, int64), `H.sru_katman(Y, 7)` →
-  `(E8, G)`, dönüş `E8 · 2^(G − k)` (float32). Bütün değerleri 0 olan tensör/grup 0 döner (NaN yok).
-- `class KarmaKatman(torch.autograd.Function)`: `forward(ctx, x_deq, s_x, Wf, s, p, relu, bp_int)` →
-  `(çıkış_deq)`; ileri: `W8, sw = weight_quant(Wf)`, `Y = H.conv_fp(x_int, W8, s, p)`, `Y8, G = H.sru_katman(Y, 7)`,
-  ReLU, dönüş `Y8 · 2^(s_x + sw + G)`. Geri: gelen `g` ile `dW = conv2d_weight(x_deq, Wf.shape, g)`,
-  `dx = conv2d_input(x_deq.shape, W8·2^sw, g)`; `bp_int` ise `dx = hata_nicemle(dx)`; ReLU maskesi kendi çıkışına
-  (`çıkış > 0`) göre gelen `g`'ye uygulanır (D86 ile aynı yer). Son katmanda (relu=False) maske yok.
-- `class KarmaAg(nn.Module)`: `__init__(ad: str, bp_int: bool)`; ağırlıklar `FloatAg(ad)` ile aynı başlatma
-  (aynı tohumla float30'la birebir). `forward(x)`: `float_to_int8(x)` → katmanlar → logits (N, 10).
-  `bp_int` ise logits'e de `hata_nicemle` (CLU'nun yerinde) uygulanır.
-- `egit.py`: `--mod karma` float dalıyla aynı döngü (SGD, MultiStepLR, `durum.pt`'de model+opt); test, karma'nın
-  ileri geçişiyle (`torch.no_grad`). `--devam` karma'da desteklenmez (assert).
+**Görev 3: Düzeltme run'ları (en çok 2).** `--alt` / `--ae` bayrakları karma'da da `sru_katman` üzerinden etkili
+(`H.ALT_YARI`, `H.YUVARLAMA_AE`; `test_hata_nicemle` bunu `ALT_YARI="niti"` için de koşar). ≥ %41 → Görev 4. İkisi de
+< %41 → durdurma kuralı.
 
-- [ ] **Adım 1: Testleri yaz** (`kontrol_karma.py`, proje stili: `python kontrol_karma.py` → her test PASS/FAIL)
-  - `test_ileri_bit_bit`: vgg16like, tohum 1, 8 görüntü; `KarmaAg` ileri çıktısı / `2^s` ile `H.ileri` (aynı int8
-    ağırlıklarla kurulmuş) her katmanda `torch.equal`.
-  - `test_ste_float_esit`: `bp_int=False`, nicemleme etkisini kaldırmak için `KarmaKatman`'ın geri geçişi, aynı
-    nicemlenmiş ileri değerlerle elle kurulan float32 autograd grafiğinin dW'siyle `allclose(rtol=1e-4)`.
-  - `test_hata_nicemle`: rastgele int8-katı tensör (değerler zaten 8 bit) → değişmeden döner; tamamen sıfır → sıfır;
-    16 kanallık grupta en büyük eleman `|E8| ≤ 127`.
-  - `test_s2_boyut`: s2 katmanında (32→16 ve 2→1) `dx.shape == x.shape`.
-- [ ] **Adım 2: Çalıştır, FAIL gör** — `python kontrol_karma.py` → `ModuleNotFoundError: karma`.
-- [ ] **Adım 3: `karma.py`'yi ve `egit.py` değişikliğini yaz.**
-- [ ] **Adım 4: Çalıştır, 4/4 PASS** — ayrıca `python kontrol_hizli.py` → 6/6 PASS (golden yolu bozulmadı).
-- [ ] **Adım 5: Süre ölç** — `python egit.py --mod karma --olcum 20` ve `--bp_int` ile; adım süresi not edilir.
-- [ ] **Adım 6: Commit** — `git add final/models/cifar/karma.py final/models/cifar/kontrol_karma.py final/models/cifar/egit.py`
-  `git commit -m "Ogrenme etabi: karma mod (int ileri, float/int8 geri), kontrol_karma 4/4, kontrol_hizli 6/6"`
+**Görev 4: Doğrulama, tam int 30 epoch (5 run sınırının son hakkı).** A/B satırı:
+`pythonw egit.py --mod int --mu 2 --epoch 200 --dur 30 <bayrak> --cikti sonuc/l_dogrulama --log sonuc/l_dogrulama.log`.
+C satırı: kazanan kesir run'ı aynı klasörden `--devam --dur 30` ile sürer (yeni run sayılmaz). Eşikler: 10. epoch ≥ %41
+**ve** 30. epoch ≥ %54 (float30 %64,10 − 10). A/B'de 10. epoch < %41 ise "düzeltme yalnız float güncellemeyle çalışıyor"
+diye yazılır. Geçerse D109 (Shao'dan sapma etiketiyle) ve `final/SONUCLAR.md` Fig. 9 satırı güncellenir.
 
-### Görev 2: Yer bulma koşuları T1, T2 (2 koşu, sırayla)
+**Görev 5: RTL'e taşıma kararı (run yok).** Düzeltme tam int'te çalışırsa golden + RTL + vektör + 6 XSIM testi kapsamı
+Ego'ya sunulur, ayrı plan yazılır. 25.11 sunumunda hedeflenen durum: "neden bulundu, düzeltme modelde çalışıyor".
 
-- [ ] **T1:** `pythonw egit.py --mod karma --epoch 30 --dur 10 --cikti sonuc/l_t1 --log sonuc/l_t1.log`
-- [ ] **T2:** `pythonw egit.py --mod karma --bp_int --epoch 30 --dur 10 --cikti sonuc/l_t2 --log sonuc/l_t2.log`
-  (T1 bitince; GPU belleği iki koşuya yetmez.)
-- [ ] **Karar:** 10. epoch test değerleri karar ağacına konur, satır seçilir. Ego'ya tek satırlık sonuç + seçilen satır.
-- [ ] **Kayıt:** D102'ye "Öğrenme etabı 22.11: T1 x%, T2 y% → satır Z" eki; commit.
+**Run bütçesi (en kötü durum):** T1, T2 (2) + düzeltme (en çok 2) + doğrulama (1) = **en çok 5**. Süre: kısa run ~1 sa
+(int 5,5 dk/epoch), 30 epoch ~3 sa, kod ~3 sa; toplam ~1,5 gün.
 
-### Görev 3: Düzeltme koşuları (en çok 2)
+**Testlerin kapsamadığı, önceden yazılan 5 risk:** (1) karma forward'un 500'lük test batch'inde de bit-exact olması
+(giriş ölçeği batch başına, D23); (2) `weight_quant` her adımda dinamik ölçek kullanır, tam int'te sw sabittir (bilinçli
+fark); (3) `hata_nicemle`'de |g| çok küçükse (1e-12) int64 taşmaması / sıfıra düşmemesi; (4) GPU belleği (6 GB): >
+5,5 GB ise batch 128 gerekir, float30 kıyası bozulur; (5) logits'e `hata_nicemle` CE gradient'ini 8 bite indirir,
+CLU'nun `(e+8)>>4` ölçeğiyle aynı değil (bilinçli fark).
 
-- [ ] Karar ağacındaki satırın 1. koşusu (karma satırlar için `egit.py`'ye `--alt`/`--ae` zaten var; `H.ALT_YARI`,
-  `H.YUVARLAMA_AE` karma'da da `sru_katman` üzerinden etkili — Görev 1 Adım 4'te `test_hata_nicemle` bunu
-  `ALT_YARI="niti"` için de koşar).
-- [ ] ≥ %41 → Görev 4'e geç. < %41 → 2. koşu.
-- [ ] İkisi de < %41 → durdurma kuralı: D102 eki, commit, Ego'ya "öğrenme etabı kapandı (sınırlama olarak)".
+## Sonuçlar (D102 ekleri, 22–23.11)
 
-### Görev 4: Doğrulama — tam int, 30 epoch (tek koşu, 5 koşu sınırının son hakkı)
+| Run | Ayar | 10. epoch test | Karar |
+|---|---|---|---|
+| T1 | karma, yalnız forward int8 | **%28,24** | < %41 → **satır A** (sorun forward'da) |
+| T2 | T1 + backward error int8 | **%11,33** (şans düzeyine çöktü) | backward nicemleme ayrıca kötüleştiriyor |
+| A1 | T1 + `--alt niti` (yansız yuvarlama) | **%34,58** | < %41 |
+| A2 | T1 + `--ae round` (NITI RoundShift) | **%32,90** | < %41 → **durdurma kuralı, plan kapandı** |
 
-- [ ] **A/B satırı:** düzeltmenin bayrağıyla tam int:
-  `pythonw egit.py --mod int --mu 2 --epoch 200 --dur 30 <bayrak> --cikti sonuc/l_dogrulama --log sonuc/l_dogrulama.log`.
-  **C satırı:** kazanan kesir koşusu aynı klasörden sürdürülür (`--devam --dur 30`); yeni koşu sayılmaz.
-- [ ] Eşikler: 10. epoch ≥ %41 **ve** 30. epoch ≥ %54 (float30 %64,10 − 10).
-  A/B'de 10. epoch < %41 çıkarsa koşu orada durdurulur: "düzeltme yalnızca float güncellemeyle çalışıyor; tam int'te
-  güncelleme de bozuk" diye yazılır, durdurma kuralı.
-- [ ] Geçerse D109: düzeltme, gerekçe (hangi aşama, ölçümler), Shao'dan sapma olarak etiketli. `final/SONUCLAR.md`
-  Fig. 9 satırı güncellenir. Commit, push için Ego'ya sorulur.
+A1 ve A2, T1'den 5–6 puan iyi ama eşiğin altında: yuvarlama yönü (Shao yazımındaki sapma) ana neden değil. Karma
+forward pass `kontrol_karma.py` 5/5 ile bit-exact doğrulandı.
 
-### Görev 5: RTL'e taşıma kararı (koşu yok)
+## Sonradan ne öğrendik
 
-- [ ] Düzeltme tam int'te çalıştıysa: değişikliğin golden + RTL + vektör + 6 XSIM testi kapsamı tek paragrafla
-  Ego'ya sunulur; ayrı plan yazılır. Çarşamba (25.11) sunumunda durum: "neden bulundu, düzeltme modelde çalışıyor,
-  RTL'e taşınacak".
+1. **Plan dışı GMS testi (23.11, Ego onayı):** T1 + `--gms_yok` (her 16'lık kanal grubu kendi ölçeğinde, ortak G yok)
+   10. epoch **%46,50**; eşik tuttu. Forward'daki kaybın ana nedeni SRU'nun katman başına **ortak G**'si (GMS).
+   Ardından **görüntü başına G** (Shao'yla çelişmeyen, donanımda uygulanabilir okuma) karma'da %41,96 verdi.
+   → Devamı: [kaynak denetimi](../denetim/2026-11-24-kaynak-denetimi.md) ve [gece logu](../denetim/2026-11-25-gece-logu.md).
+2. **Backward çöküşleri (T2) G'den bağımsız çıktı:** ortak G'siz T2 %14,59, ek olarak doyma ile %10,88; ikisi de çöktü.
+   24.11 ölçümü nedeni gösterdi: hatanın pseudo-stochastic yuvarlanması ilk katmanların dW'sini bozuyor; RTN (`--ae round`)
+   gideriyor.
+3. **"Sorun forward pass'te" yorumu inceltildi (27.11):** forward pass temsilde kayıpsız (float eğitilmiş ağ int8
+   forward'dan 83,5 / float 83,9). Kayıp, **int8 forward ile eğitilebilirlikte** (STE). Bkz.
+   [training yolu ölçüm planı](2026-11-27-egitim-yolu-olcum.md).
+4. **Bütçe aşıldı:** 5 run sınırı plan kapandıktan sonra Ego'nun tek tek onaylarıyla aşıldı (22–23.11'de 7 run, sonra
+   devam). Her ek run D102'ye kaydedildi.
 
----
-
-## Koşu bütçesi (en kötü durum)
-T1, T2 (2) + düzeltme (en çok 2) + tam int 30 epoch doğrulama (1) = **en çok 5**. Süre: kısa koşu ~1 sa
-(int 5,5 dk/epoch; karma Görev 1'de ölçülür), 30 epoch ~3 sa. Kod (Görev 1) ~3 sa. En kötü durumda toplam
-~1,5 gün, salı öğlene kadar.
-
-## Gözden geçirme odağı (testlerin kapsamadığı, en olası 5 hata)
-1. Karma ileri geçişin test batch'inde de bit bit olması (test 500'lük batch; giriş ölçeği batch başına, D23) —
-   `test_ileri_bit_bit` 8 görüntüyle; Görev 1 Adım 4'te 500'lük bir batch ile bir kez daha.
-2. `weight_quant` her adımda dinamik ölçek kullanır (tam int'te sw sabit) — bilinçli fark, D102 ekinde yazılır.
-3. `hata_nicemle`'de k seçimi: |g| çok küçükse (1e-12) int64 taşmasın / sıfıra düşmesin — testte 1e-12 ölçekli girdi.
-4. GPU belleği (6 GB): karma geri geçiş float32 ara tensörleri tutar; `--olcum` sırasında `torch.cuda.max_memory_allocated`
-   yazdırılır, > 5,5 GB ise batch 128 (not edilir, float30 ile kıyas bozulur → Ego'ya sorulur).
-5. Logits'e `hata_nicemle` (bp_int) CE gradyanını 8 bite indirir; CLU'nun `(e+8)>>4` ölçeğiyle aynı değil — bilinçli fark.
+## Kim / ne zaman
+22.11: plan Claude tarafından yazıldı, Ego onayladı. Run'lar 22–23.11, Ego onayıyla Claude yürüttü. Kanonik kayıt:
+`DEVIATIONS.md` D102, "22.11 öğrenme etabı" ve sonraki ekler.
