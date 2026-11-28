@@ -1,0 +1,1 @@
+t200 tekrarı, tohum 2, 30 epoch (teşhis), kod HEAD 3864d86 değişmeden; Ego onayı 'Tohum tekrarı başlat', 28.11 04:58

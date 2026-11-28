@@ -1,0 +1,1 @@
+Faz 2 K0 (plan docs/plans/2026-11-27-egitim-yolu-olcum.md): karma T1, int8 ileri + float geri/SGD momentum; kod 3864d86; 27.11; Ego 'kontrol sende, devam et'

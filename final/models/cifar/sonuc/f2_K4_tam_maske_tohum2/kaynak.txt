@@ -1,0 +1,2 @@
+K4 tekrarı (tam int8 + LMS maskesi), tohum 2, scratchpad/tam_maske.py, kod HEAD 3864d86 değişmeden; f2_t200_tohum2'den sonra; Ego onayı 'Tohum tekrarı başlat', 28.11
+28. epoch satırı elektrik kesintisinde egri.csv'den kayboldu (durum.pt 28. epochta sağlam); log'dan geri yazıldı: 'epoch 28/200: eğitim 67.78%, test 65.66%, 305 s, m_u 5'. Yedek: sonuc/yedek_K4t2_elektrik/. 28.11 17:04

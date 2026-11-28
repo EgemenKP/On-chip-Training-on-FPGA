@@ -27,6 +27,8 @@ ALT_YARI = "shao"          # SRU-a1: Alg. 1 satır 6'nın alt yarısı. "shao" =
                            # | "niti" = f[bp/2-1, 0] (NITI Alg. 3; ablasyon, 06.11)
 GUNCELLEME = "shao"        # ağırlık güncellemesi: "shao" (golden/RTL) | "sr" | "kesir" (teşhis deneyi, 10.11; _guncelle)
 KESIR = 3                  # "kesir" için ağırlığın ek alt bit sayısı
+GORUNTU_G = False          # True: GMS'in ortak G'si görüntü başına (öğrenme etabı 24.11; golden/RTL DEĞİL). _goruntu_* bkz.
+_GW_KAYIT = None           # test için: liste verilirse egitim_adimi her katmanın Gw'sini (li, Gw) ekler
 
 _IKI_KUVVET = None
 
@@ -104,16 +106,31 @@ def conv_fp(X, Wt, s, p):
 
 
 def conv_bp(E, Wt, s, p, H, W):
-    """dX: E (N, Cout, Ho, Wo), W (Cout, Cin, 3, 3) -> (N, Cin, H, W) (ref_bp)."""
+    """dX: E (N, Cout, Ho, Wo), W (Cout, Cin, 3, 3) -> (N, Cin, H, W) (ref_bp).
+    Batch, ara tensör (N*Ho*Wo, Cin*9) ~2^25 elemanı geçmeyecek parçalara bölünür: görüntüler bağımsız, sonuç aynı;
+    yalnızca GPU bellek tepesi düşer (6 GB'ta taşma → 25.11 yavaşlaması)."""
+    N, Co, Ho, Wo = E.shape
+    adim = max(1, (1 << 25) // (Ho * Wo * Wt.shape[1] * 9))
+    if N > adim:
+        return torch.cat([_conv_bp(E[i:i + adim], Wt, s, p, H, W) for i in range(0, N, adim)])
+    return _conv_bp(E, Wt, s, p, H, W)
+
+
+def _conv_bp(E, Wt, s, p, H, W):
     N, Co, Ho, Wo = E.shape
     Ecol = E.permute(0, 2, 3, 1).reshape(N * Ho * Wo, Co)
-    cols = int_mm(Ecol, Wt.reshape(Co, -1))                              # (N*Ho*Wo, Cin*9)
-    cols = cols.view(N, Ho * Wo, -1).transpose(1, 2).to(torch.float64)
+    Ci = Wt.shape[1]
+    cols = int_mm(Ecol, Wt.reshape(Co, -1)).view(N, Ho, Wo, Ci, 3, 3)    # (N*Ho*Wo, Cin*9), sıra (c, ki, kj)
+    # col2im: 9 çekirdek konumunun kaydırılmış toplamı, int64'te (tam; 25.11'e kadar float64 F.fold'du, aynı sonuç,
+    # ~10x yavaş — hız profili docs/denetim/2026-11-25-int8-av.md)
     Hp, Wp = (Ho - 1) * s + 3, (Wo - 1) * s + 3
-    dXp = F.fold(cols, output_size=(Hp, Wp), kernel_size=3, stride=s)
-    dX = torch.zeros((N, Wt.shape[1], H + 2 * p, W + 2 * p), dtype=torch.float64, device=E.device)
+    dXp = torch.zeros((N, Ci, Hp, Wp), dtype=torch.int64, device=E.device)
+    for ki in range(3):
+        for kj in range(3):
+            dXp[:, :, ki:ki + (Ho - 1) * s + 1:s, kj:kj + (Wo - 1) * s + 1:s] += cols[..., ki, kj].permute(0, 3, 1, 2)
+    dX = torch.zeros((N, Ci, H + 2 * p, W + 2 * p), dtype=torch.int64, device=E.device)
     dX[:, :, :Hp, :Wp] = dXp[:, :, :H + 2 * p, :W + 2 * p]
-    return dX[:, :, p:p + H, p:p + W].round().long()
+    return dX[:, :, p:p + H, p:p + W].contiguous()
 
 
 def conv_wg(X, E, s, p):
@@ -188,6 +205,8 @@ class Katman:
 
 def ileri(katmanlar, A0, s_a0, kayit=None):
     """Dönüş: (aktivasyonlar listesi, s_a listesi, G listesi, maxpool indisleri)."""
+    if GORUNTU_G:
+        return _goruntu_ileri(katmanlar, A0, s_a0)
     A, s_a, Gs, idx = [A0], [s_a0], [], {}
     for li, k in enumerate(katmanlar):
         X = A[-1]
@@ -209,6 +228,8 @@ def ileri(katmanlar, A0, s_a0, kayit=None):
 
 def egitim_adimi(katmanlar, A0, s_a0, y, m_u):
     """Bir eğitim adımı; ağırlıkları yerinde günceller. Dönüş: dict(A, E, s_a, G)."""
+    if GORUNTU_G:
+        return _goruntu_adim(katmanlar, A0, s_a0, y, m_u)
     A, s_a, G_ileri, idx = ileri(katmanlar, A0, s_a0)
     L = len(katmanlar)
     son = A[-1].reshape(A[-1].shape[0], -1)
@@ -243,6 +264,8 @@ def egitim_adimi(katmanlar, A0, s_a0, y, m_u):
             Gw = conv_wg(X, El, k.s, k.p)
             g8, G = sru_wg(Gw, m_u)
         G_geri[("WG", li + 1)] = G
+        if _GW_KAYIT is not None:
+            _GW_KAYIT.append((li, Gw.clone()))
         _guncelle(k, Gw, g8, m_u)
     return dict(A=A, E=E, s_a=s_a, G_ileri=G_ileri, G_geri=G_geri)
 
@@ -278,3 +301,96 @@ def _relu_once(katmanlar, li):
     while li >= 0 and katmanlar[li].tur == "maxpool":
         li -= 1
     return li >= 0 and katmanlar[li].relu
+
+
+# ----------------------------------------------------------------------------
+# Görüntü başına G (öğrenme etabı, 24.11; teşhis — golden/RTL'de YOK). Shao III-B'nin "katmanın bütün çıkışları"
+# ifadesinin görüntü başına okunması: LMS aynı (16'lık grup), GMS'in ortak G'si her görüntü için ayrı. s_a ve hata
+# üsleri (N,) tensör. FP/BP görüntü başına bağımsız (int8 PE olduğu gibi). WG batch boyunca topladığı için
+# görüntülerin katkıları ortak üsse hizalanır: Gw = sum_n (X_n ⊗ E_n) << (t_n − t_min), t_n = s_a[n] + s_e[n]
+# (donanımda görüntü başına kaydırmalı birikim demek; int64'te, taşma yok). CLU görüntü başına s_a ile.
+# Yalnızca tamamen konvolüsyonel ağlar (vgg16like).
+# ----------------------------------------------------------------------------
+def sru_goruntu(Y, hedef):
+    """sru_katman'ın görüntü başına G'li hâli. Dönüş: (int8 değerler, Gn (N,))."""
+    N, C = Y.shape[0], Y.shape[1]
+    g = GRUP
+    T = -(-C // g)
+    pad = T * g - C
+    Yp = F.pad(Y, [0, 0] * (Y.dim() - 2) + [0, pad]) if pad else Y
+    Yg = Yp.view(N, T, g, *Y.shape[2:])
+    l = (B(Yg.abs().amax(2, keepdim=True)) - hedef).clamp(min=0)
+    yuv = sru_yuvarla if YUVARLAMA_AE == "alg1" or hedef != 7 else round_shift
+    c8 = yuv(Yg, l)
+    Gn = l.flatten(1).amax(1)
+    out = sru_yuvarla(c8, Gn.view(-1, *[1] * (c8.dim() - 1)) - l)
+    return out.view(N, T * g, *Y.shape[2:])[:, :C].contiguous(), Gn
+
+
+def clu_goruntu(a, s_a, y):
+    """clu'nun satır başına s_a (N,) ile hâli; her satır clu(a[n], s_a[n], y[n]) ile aynı."""
+    s = s_a.view(-1, 1)
+    t = (a * 184) >> 7
+    t = torch.where(s >= 0, t << s.clamp(min=0), t >> (-s).clamp(min=0))
+    ofset = t.max(1, keepdim=True).values - 10
+    g1 = (torch.ones_like(t) << (t - ofset).clamp(min=0)) - 1
+    sk = s.clamp(max=-7)                                         # ikinci dal yalnızca s <= -7 satırlarında geçerli
+    g2 = (torch.ones_like(t) << (1 - 2 * sk)) + a * (torch.ones_like(t) << (1 - sk)) + a * a
+    g = torch.where(s > -7, g1, g2)
+    toplam = g.sum(1, keepdim=True)
+    g2b = torch.div(g << 11, toplam, rounding_mode="floor")
+    toplam2 = g2b.sum(1, keepdim=True)
+    e = g2b - toplam2 * F.one_hot(y, a.shape[1]).long()
+    return ((e + 8) >> 4).clamp(-127, 127)
+
+
+def _goruntu_ileri(katmanlar, A0, s_a0):
+    assert all(k.tur == "conv" for k in katmanlar), "GORUNTU_G yalnızca tamamen konvolüsyonel ağlar için"
+    s0 = s_a0 if torch.is_tensor(s_a0) else torch.full((A0.shape[0],), s_a0, device=A0.device, dtype=torch.long)
+    A, s_a, Gs = [A0], [s0], []
+    for k in katmanlar:
+        Y8, Gn = sru_goruntu(conv_fp(A[-1], k.W, k.s, k.p), 7)
+        if k.relu:
+            Y8 = Y8.clamp(min=0)
+        A.append(Y8); s_a.append(s_a[-1] + k.sw + Gn); Gs.append(Gn)
+    return A, s_a, Gs, {}
+
+
+def _goruntu_adim(katmanlar, A0, s_a0, y, m_u):
+    A, s_a, G_ileri, _ = _goruntu_ileri(katmanlar, A0, s_a0)
+    L = len(katmanlar)
+    N = A0.shape[0]
+    E = {L: clu_goruntu(A[-1].reshape(N, -1), s_a[-1], y).view(A[-1].shape)}
+    s_e = {L: torch.zeros(N, device=A0.device, dtype=torch.long)}
+    G_geri = {}
+    for li in reversed(range(L)):
+        k = katmanlar[li]
+        El, X = E[li + 1], A[li]
+        if li > 0:                                               # 1. katmanda BP yok (D46)
+            dX8, Gn = sru_goruntu(conv_bp(El, k.W, k.s, k.p, X.shape[2], X.shape[3]), 7)
+            G_geri[("BP", li + 1)] = Gn
+            if _relu_once(katmanlar, li - 1):
+                dX8 = torch.where(X > 0, dX8, torch.zeros_like(dX8))
+            E[li] = dX8
+            s_e[li] = s_e[li + 1] + k.sw + Gn
+        t = s_a[li] + s_e[li + 1]
+        # 26.11: hatası tümden 0 görüntünün WG katkısı 0, üssü (Gn=0 → s_e katman başına ~11 geride) anlamsız; tmin'e
+        # katılırsa << (tv - tmin) 63'ü aşıyor, int64 taşıyor (alt katmanlarda Gw=0/çöp; 200 epoch çöküşü).
+        canli = El.reshape(N, -1).ne(0).any(1)
+        Gw = None
+        if bool(canli.any()):
+            tmin = int(t[canli].min().item())
+            for tv in torch.unique(t[canli]).tolist():
+                idx = ((t == tv) & canli).nonzero().flatten()
+                parca = conv_wg(X[idx], El[idx], k.s, k.p)
+                assert tv - tmin + int(B(parca.abs().max().view(1)).item()) + 8 < 63, "WG hizalaması int64'ü taşırır"
+                parca = parca << (tv - tmin)
+                Gw = parca if Gw is None else Gw + parca
+        else:
+            Gw = torch.zeros_like(k.W, dtype=torch.long)
+        g8, G = sru_wg(Gw, m_u)
+        G_geri[("WG", li + 1)] = G
+        if _GW_KAYIT is not None:
+            _GW_KAYIT.append((li, Gw.clone()))
+        _guncelle(k, Gw, g8, m_u)
+    return dict(A=A, E=E, s_a=s_a, s_e=s_e, G_ileri=G_ileri, G_geri=G_geri)

@@ -1,0 +1,1 @@
+STE incelemesi K2: karma T1 + gms_yok (grup başına ölçek, ortak G yok) + ae round; int8 ileri, float BP/WG/SGD momentum; kod 3864d86; 27.11; Ego 'Evet, başlat'. Kurallar: scratchpad olcum_defteri.md

@@ -52,7 +52,7 @@ tercihi), `[Varsayım]` (geçici, netleşmemiş).
 | **Adım 5a: 16×16 PE dizisi (D72–D75)** | Tamamlandı; D104/D105 ile güncellendi | `tb_pe_dizi` 2.363.392/2.363.392 (XSIM CLI, D105 sonrası davranışsal DSP modeliyle), 7 mutasyonun 7'si yakalandı | `final/rtl/dizi/pe_dizi.v` |
 | **Adım 5b: 16×16 dizili tam sistem (D76–D93)** | Tamamlandı | ag1–ag4 golden'la bit bit (04.11); bugün ag1–ag6 için aşağıdaki satır geçerli. Vivado'da (`dizi/run_sim.tcl`, Ego, 07.11) gerçek bölücü IP'siyle altı test de PASS: `tb_dizi_motoru` 57.957, `tb_fsm_dizi` 80.832, `tb_sistem_dizi` 65.142 (419.000 çevrim); `tb_pe_dizi` 2.363.392, `tb_grup_kurucu` 664, `tb_on_getirme` 25.054.785 ilk koşuda (simset tuzağı yüzünden gerçek DSP48E1 primitifiyle, araç tuzakları sonu) | `final/rtl/dizi/`, `final/models/sistem/` |
 | **Adım 5c: donanımlaştırma (D94–D100) + Faz 2–4 (D103–D107)** | Tamamlandı | XSIM CLI, ag1–ag6: `tb_dizi_motoru` 57.957/57.957, `tb_sistem_dizi` 65.142/65.142 (419.000 çevrim); Egemen'in PE testleri DSP modeliyle PASS; Adım 4'ün 6 testi PASS (D107 kaydı). Sentez (`flatten none`, zamanlamaya duyarlı, D107 dahil): LUT 436.340 (%100,7), RAMB36 824, DSP 2.354, WNS −11,85 ns (~59 MHz; en kötü yol CLU → bölücü), güç ≈ 24,3 W (vektörsüz) | `final/rtl/dizi/`, `final/rtl/pe/mac_dsp.v` |
-| **Adım 6: CIFAR-10 (Fig. 9) (D87–D89, D101, D102)** | Sürüyor | `kontrol_hizli.py` 6/6 (hizli_model golden'la bit bit); çerçeve NITI'nin vggsmall7'siyle doğrulandı (30 epoch test %76,45); VGG16-like 200 epoch bitti (test hatası %78,4; `final/SONUCLAR.md`); VGG16 referansı koşulmadı (Ego kararı, 07.11) | `final/models/cifar/` |
+| **Adım 6: CIFAR-10 (Fig. 9) (D87–D89, D101, D102)** | Sürüyor | `kontrol_hizli.py` 6/6 (hizli_model golden'la bit bit); çerçeve NITI'nin vggsmall7'siyle doğrulandı (30 epoch test %76,45); VGG16-like 200 epoch bitti (test hatası %78,4; `final/SONUCLAR.md`); VGG16 referansı koşulmadı (Ego kararı, 07.11); öğrenme etabı sonrası (28.11) sıfırdan 200 epoch full int8 test %73,9 (float %83,9), teşhis D102 ekinde | `final/models/cifar/` |
 
 ---
 
@@ -1409,6 +1409,246 @@ eğitimin FPGA'da mı yazılım modelinde mi yapıldığı metinde yazmıyor. NI
     yoğun varyantlar daha da büyük). vggsmall7 (öğreniyor): shao m_u 5 1,4e-2–1e-1, float 2,5e-4–3,5e-3 (oran 25–130
     kat). İki ağda int/float oranı benzer → tek başına ayırt edici değil; derin ağın aşırı büyük adıma daha duyarlı
     olması bir çıkarım, ölçülmedi. Sıradaki deney (adım küçültme, örn. `--kesir 7`) plan dışı, Ego'nun kararına bırakıldı.
+- **22.11 öğrenme etabı (Ego onaylı plan: `docs/plans/2026-11-22-ogrenme-etabi.md`; en çok 5 koşu, eşik 10. epoch ≥ %41):**
+  `final/models/cifar/karma.py` — ileri geçiş int (hizli_model ile bit bit, `kontrol_karma.py` 5/5), geri geçiş float32
+  autograd (STE), güncelleme float SGD (float30 ile aynı: lr 0,01, momentum 0,9, aynı başlatma). Ağırlıklar her adımda
+  `float_to_int8` ile (tam int'teki sabit sw'den farklı, bilinçli).
+  - Yer bulma `[Ölçüldü]`, 10. epoch test: **T1** (yalnızca ileri int8) **%28,24** (8. epoch'ta tepe %31,98; float aynı
+    noktada %48,50); **T2** (ileri + geri hatası int8) **%11,33** (şans düzeyine çöktü). Karar ağacı → **satır A: tıkanma
+    ileri geçişte** (int8 ağırlık + SRU aktivasyon nicemlemesi); geri geçişin nicemlemesi ayrıca kötüleştiriyor.
+    Not: T1 float'tan 2–3 epoch geç kalkıyor; "yalnızca gecikme" ihtimali dışlanmadı, karar önceden sabit eşiğe göre.
+  - Satır A düzeltmeleri (karma, T1 ayarı + tek bayrak) `[Ölçüldü]`, 10. epoch test: **A1** `--alt niti` (yansız
+    yuvarlama) **%34,58**; **A2** `--ae round` (NITI RoundShift) **%32,90**. İkisi de eşiğin altında → **durdurma
+    kuralı: öğrenme etabı burada kapandı (sınırlama).** İkisi de T1'den 5–6 puan iyi ve 10. epoch'a kadar düşmeden
+    çıkıyor (gürültü ~4 puan; Shao yazımındaki sıfıra doğru sapmanın katkısı olası ama tek başına açıklamıyor).
+  - Sonuç: tıkanmanın birincil kaynağı ileri geçişin int8 nicemlemesi; yuvarlama yönü değil. Plan dışı, ölçülmemiş
+    sıradaki aday `[Çıkarım]`: SRU'nun katman başına ortak G'si (GMS) — küçük değerli 16'lık kanal grupları en büyük
+    gruba göre kaydırılınca bitlerini kaybediyor. Yeni koşu Ego'nun kararına bırakıldı.
+  - **23.11 GMS testi (Ego onayı, 5. koşu)** `[Ölçüldü]`: T1 ayarı + `--gms_yok` (karma; her 16'lık grup kendi l'siyle
+    7 bit, ortak G yok; conv float64'te tam, `kontrol_karma.py` 6/6 — tek grupta eski yolla bit bit aynı). 10. epoch test
+    **%46,50** (float %48,50; T1 %28,24). Eşik ≥ %41 tuttu → **ileri geçişteki tıkanmanın birincil nedeni SRU'nun katman
+    başına ortak G'si (GMS).** Eğri float'la neredeyse üst üste (8. epoch %41,85 / float %43,14).
+  - Kapsam sınırı: bu yalnızca ileri geçişte gösterildi; geri geçişin hata nicemlemesi (T2'de çöküş) de aynı ortak G'yi
+    kullanıyor, orada ölçülmedi. Tam int (güncelleme dahil) ve RTL'de ortak G'siz çalışma denenmedi; donanım karşılığı
+    (grup başına üs saklama, GMS'in değişmesi) Shao'dan sapma olur. Sıradaki adım Ego'nun kararına bırakıldı.
+  - **23.11 T2 ortak G'siz (Ego onayı)** `[Ölçüldü]`: T2 + `--gms_yok` (ileri ve geri hatası grup başına ölçekli,
+    `kontrol_karma.py` 7/7). 10. epoch test **%14,59**; 4.–5. epoch'ta %20–22'ye çıkıp 6.–7. epoch'ta tam %10,00'a
+    (tek sınıf) çöktü. Eşik tutmadı → geri geçişte ortak G dışında bir sorun daha var. Ölçülmemiş aday `[Çıkarım]`:
+    D59 sarması — grup maksimumu yukarı yuvarlanınca 128 → −128; hatada bu, grubun en büyük gradyanının işaretini
+    çeviriyor (ileri geçişte ReLU sarmış değeri sıfırladığı için etkisi daha küçük). Ego'nun kararına bırakıldı.
+  - **23.11 sarma testi (Ego onayı, son koşu)** `[Ölçüldü]`: T2 + `--gms_yok` + `--doyma` (sarma yerine ±127 kırpma).
+    10. epoch test **%10,88**; 6. epoch'ta %29,20'ye çıkıp 7. epoch'ta %10,00'a çöktü. → D59 sarması geri geçişteki
+    çöküşün nedeni değil. Geri geçişin ikinci nedeni bulunamadı; öğrenme etabı burada durduruldu (Ego ile 23.11 anlaşması:
+    bu son koşu). Açık adaylar `[Çıkarım]`, ölçülmedi: (a) `karma.py`'nin geri geçişinde hata (geri geçiş için bağımsız
+    test yok; ileri geçiş bit bit testli), (b) logits gradyanının 8 bite nicemlenmesi (CLU'nun yerinde), (c) float SGD
+    + momentumun nicemlenmiş hatayla kararsızlaşması (çöküş ani: bir epoch'ta %29 → %10).
+  - **Öğrenme etabı özeti (22–23.11, 7 koşu):** ileri geçişteki tıkanmanın birincil nedeni SRU'nun ortak G'si (kaldırınca
+    %46,50, float %48,50) `[Ölçüldü]`; geri geçiş ayrıca çöküyor, nedeni açık. Yuvarlama yönü (A1/A2) ve D59 sarması
+    birincil neden değil. Tam int8 ve RTL'de denenmedi.
+  - **23.11 kaynak düzeltmesi (Ego'nun sorusuyla):** Shao IV (s. 258): VGG16-like, VGG [13]'ten türetilmiş; Fig. 9'daki
+    eğriler "bizim eğitimimiz ve orijinal NITI baseline'ı" → Fig. 9'un **VGG16 eğrisi büyük ihtimalle NITI'nin kendi
+    sonucu**, Shao'nun ayrıca int8 eğittiği bir referans değil `[Çıkarım]`. NITI'nin yazarının doktora tezi
+    (M. Wang, HKU 2020, `materyal/makaleler/Efficient_Training_and_Inference_of_Deep_Neural_Networks_NITI.pdf`,
+    Table 3.5, PDF s. 55): CIFAR-10 int8 **VGG16 %87,94** (fp32 %91,41), VGG13 %88,24, VGG11 %87,57; BN yok `[PDF tam]`.
+    Bu, Fig. 9'daki VGG16 eğrisinin ~%12 hatasıyla uyumlu. **Sonuç:** tensör başına ortak ölçekli int8 eğitim (NITI)
+    16 katmanlı VGG'yi eğitebiliyor; bizim `--grup 0` (NITI tarzı) ablasyonumuz öğrenmedi → çerçevemiz NITI'nin VGG16
+    kurulumundan bir yerde ayrılıyor. Yukarıdaki "ortak G Shao'nun tasarımı gereği derinlikte bozuyor" yorumu bu yüzden
+    zayıfladı: ortak G'yi kaldırmak karma modda işe yarıyor, ama NITI ortak ölçekle de başarıyor. Bu tez D102'de
+    kullanılmamıştı (yalnızca NITI makalesinin vggsmall7'si). Sıradaki iş (koşusuz): tezin 3. bölümündeki VGG16
+    kurulumunu (m_u, başlatma, ölçek başlatma, yuvarlama, ağ yapısı) bizim çerçeveyle madde madde karşılaştırmak.
+  - **23.11 Shao'nun birebir ağı (Ego onayı)** `[Ölçüldü]`: `vgg16like_shao` = Shao IV kuralı yalnızca ardında conv olan
+    4 max-pool'a; son max-pool + VGG [13]'ün FC'leri 4096-4096-10 (ilk ikisinde ReLU; FC boyu Shao'da yok, VGG'ninki,
+    Ego 23.11). 13 conv + 3 FC = 16 ağırlıklı katman (bizim D101'li ağ 14). Tam int, m_u 2 (tabanla aynı), 10 epoch:
+    test **%12,53** (bütün epoch'lar %11–12,5; taban D101'li ağ %26,17). → Ağın sonu (D101) tıkanmanın nedeni değil;
+    Shao'nun birebir ağı aynı aritmetikle daha da kötü (şans düzeyi). D101 sapması kayıtlı kalır, karar değişmedi.
+  - **23.11 gece kontrolleri** `[Ölçüldü]`: (i) `kontrol_karma.py` `test_bp_int_bagimsiz`: karma'nın bp_int geri geçişi,
+    standart autograd + kancalarla kurulan ikinci uygulamayla aynı (göreli fark 0) → T2 çöküşleri araç hatası değil.
+    (ii) `kontrol_vgg_olcek.py`: hizli_model ↔ dizi golden, vgg16like'ın kanal genişlikleri (64…512, 14 katman, 8×8 giriş,
+    batch 2) bir eğitim adımında bit bit aynı (118 s). Kalan gece işleri `final/models/cifar/gece_kuyrugu.sh`.
+  - **24.11 gece kuyruğu sonuçları** `[Ölçüldü]` (`sonuc/gece/OZET.txt`):
+    - **Görüntü başına G** (karma, T1 ayarı + `--goruntu_G`: LMS grup başına, GMS'in ortak G'si batch boyunca değil
+      görüntü başına; int8 PE ile uyumlu, `test_goruntu_G` bit bit): 10. epoch **%41,96** (9. epoch %37,01). Eşik
+      (≥ %41) **tuttu, ama sınırda** (gürültü ~4 puan). Shao III-B'nin "katmanın bütün çıkışları" ifadesinin görüntü
+      başına okunması `[Çıkarım]`; makaleyle çelişmeyen, donanımda uygulanabilir tek aday. Ortak G'siz %46,50, T1 %28,24.
+    - **Tek yuvarlama** (karma T1 + `--grup 0`: LMS grubu = tensör, l = G): %34,93 < %41 → çift yuvarlama birincil
+      neden değil (A1/A2 ile aynı bantta).
+    - **WG int32 taşması yok:** batch 256'da en büyük |G| 1,87·10^6 (başlangıç ve 200. epoch, 14 katman, 2 batch);
+      sınır 2,1·10^9, sarmış eleman 0 → aday elendi.
+    - `kontrol_vgg_olcek.py --h0 32`: gerçek 32×32 girişte de hizli_model ↔ golden bit bit aynı (350 s).
+  - Bu noktada ölçülenler: ileri geçişteki kayıp, G'nin batch boyunca ortak olmasından; görüntü başına G bunu büyük ölçüde
+    gideriyor (karma, güncelleme float). Tam int8'de (görüntü başına G hem ileri hem geri geçişte, int güncelleme) ve
+    RTL'de denenmedi. Sıradaki adım Ego'nun kararına bırakıldı.
+  - **Tam int8, görüntü başına G (Ego onayı)** `[Ölçüldü]`: `hizli_model.GORUNTU_G` (ileri ve geri geçişte görüntü başına
+    G; WG batch boyunca topladığı için görüntü katkıları ortak üsse kaydırılarak hizalanır — donanımda WG birikiminde
+    görüntü başına kaydırma demek, yani "int8 PE olduğu gibi kalır" yalnızca FP/BP için doğru; CLU görüntü başına s_a ile).
+    `kontrol_goruntu_int.py` 5/5 (her görüntü tek başına standart yolla bit bit aynı; WG hizalı toplam; 14/15 katmanda
+    üsler farklı). `--mod int --goruntu_G --mu 2 --epoch 200 --dur 10`: 10. epoch test **%30,53** (eğri 30,7 31,5 29,3
+    34,5 34,2 32,4 29,3 30,4 33,4 30,5; taban aynı epoch'larda 23,4–29,4, 10. epoch %26,17). Eşik tutmadı. Her epoch
+    tabanın üstünde (+3…+15 puan), ama ~%30–34'te düzleşiyor. → Tam int8'de görüntü başına G tek başına yetmiyor;
+    karma'daki %41,96 güncelleme/geri geçiş float iken alınmıştı. Kalan kayıp geri geçiş hatası nicemlemesinde (T2
+    çöküşleri) ve/veya int güncellemede `[Çıkarım]`; ayrılmadı.
+  - **Ayırma koşusu: karma T2 + görüntü başına G (Ego onayı, 24.11)** `[Ölçüldü]`: `hata_nicemle`'ye görüntü başına G
+    eklendi (BP hatası da görüntü başına; `test_hata_nicemle_goruntu`: her görüntü tek başına standart yolla bit bit
+    aynı; kontrol_karma 10/10). `--mod karma --bp_int --goruntu_G`, güncelleme float: test 12,2 13,0 16,0 22,6 22,0,
+    6. epoch'tan itibaren **%10,00** (çöküş; T2 GMS'siz de 6. epoch'ta çökmüştü). Ağırlıklar patlamış: en büyük |W|
+    4,7·10^11 (T1/karma görüntü başına G ~0,27–0,31; T2 33; T2 GMS'siz 12,6; T2 GMS'siz + doyma 0,22 ama o da çöktü).
+    → İnt8 BP hata nicemlemesi G'nin türünden (batch, görüntü, yok) bağımsız olarak eğitimi bozuyor; G dışında bir
+    neden var `[Ölçüldü]`. Nedeni (ağırlık büyümesi mekanizması) henüz bilinmiyor.
+  - **Katman katman BP gradyan ölçümü (Ego onayı, 24.11)** `[Ölçüldü]`: `olc_bp_gradyan.py`, aynı ağırlık + aynı batch
+    (4 × 256), karma float BP ile int8 BP karşılaştırması. Başlangıçta (tohum 1), katman 1 → 14:
+    - Katman çıkışına gelen hata iyi korunuyor: kosinüs 0,95–1,00 (batch G), 0,96–1,00 (görüntü G), 0,98–1,00 (GMS'siz).
+    - Ama dW ilk katmanlarda bozuk: katman 1'de kosinüs 0,39 / 0,43 / 0,69 ve büyüklük oranı |q|/|f| 2,04 / 2,37 / 1,37
+      (batch G / görüntü G / GMS'siz); katman 8'den sonra kosinüs > 0,95 ve oran ≈ 1.
+    - Sağlıklı 10. epoch ağırlıklarında (l_goruntu_G) bozulma çok daha az: dW kosinüs 0,94–1,00, oran 0,82–1,00.
+    → Hata tek tek iyi nicemleniyor; dW = Σ_n x_n ⊗ e_n batch toplamında bozuluyor. Başlangıçta ilk katmanların gerçek
+    dW'si görüntüler arası büyük ölçüde birbirini götürüyor; nicemleme hatası ise götürmüyor (deterministik yuvarlama
+    hatası görüntüler arasında ilişkili olabilir) ve dW'ye 1,4–2,4 kat fazla, yanlış yönde enerji ekliyor `[Çıkarım]`.
+    Erken epoch'larda ilk katmanlar fazla ve gürültülü güncelleniyor; ağırlık patlamasıyla uyumlu `[Çıkarım]`.
+  - **Kaynak okuması: a/e yuvarlaması (24.11)** `[Makale]`: Shao II-B-1 (PDF s. 2) Alg. 1'i (pseudo stochastic, PDF s. 3)
+    aktivasyon ve hatalara bağlıyor (Background, NITI özeti). NITI (TPDS 2022) Alg. 3 (PDF s. 6) aynı algoritma, satır
+    6 `f[bp/2 − 1, 0]`; ama NITI'nin CIFAR deneyleri **a ve e için round-to-nearest**, yalnızca g için (pseudo)
+    stochastic kullanıyor (Tablo 3 notu PDF s. 7; Tablo 4 ve §4.3 PDF s. 8; Tablo 4 yalnızca g'nin yuvarlamasını
+    karşılaştırıyor: RTN 89,5 / stochastic 90,8 / pseudo 90,7). D33 (a, e için Alg. 1) Shao'nun metnine uygun; NITI'nin
+    deney ayarından farklı.
+  - **BP gradyan ölçümü, yuvarlamaya göre (Ego onayı, 24.11)** `[Ölçüldü]`: `olc_bp_gradyan.py --goruntu_G` başlangıçta,
+    katman 1 dW kosinüsü / |q|/|f| (gelen hata kosinüsü):
+    - Alg. 1, Shao yazımı (D33): 0,43 / 2,37 (0,957)
+    - Alg. 1, NITI yazımı (`--alt niti`, sapmasız; |q|/|f| hata ≈ 1,03): 0,40 / 2,49 (0,957)
+    - RoundShift 1. aşama, GMS Alg. 1 (`--ae round`, A2 ile aynı): **0,996 / 0,87** (0,996)
+    - RoundShift iki aşama (NITI ayarı): **0,998 / 1,10** (0,998)
+    → dW bozulmasının kaynağı Shao yazımının sapması değil, e'nin pseudo stochastic yuvarlanması (her elemana RTN'den
+    büyük gürültü; ilk katmanlarda batch toplamında baskın). e için RTN bozulmayı gideriyor `[Ölçüldü]`. Eğitimde
+    (çöküşü önlüyor mu) henüz denenmedi. D33 değişmedi.
+  - **Tam int8 + görüntü başına G + a/e RTN (Ego onayı, 24.11)** `[Ölçüldü]`: `--mod int --goruntu_G --ae round --mu 2
+    --epoch 200 --dur 10`: test 28,2 32,7 29,8 35,6 38,2 36,0 37,3 35,4 39,3 **40,03** (eğitim 22,9 → 37,2, her epoch
+    artıyor). Karşılaştırma (10. epoch test / eğitim): taban 26,17; A2 (batch G + RTN) 32,90 / 29,4, yavaş başlıyor
+    (ilk 4 epoch ~%12); görüntü G + Alg. 1 30,53 / 28,6, ~%30'da düzleşiyor. → İki düzeltme birbirini tamamlıyor:
+    görüntü başına G hızlı başlangıç, e/a RTN düzleşmeyi kaldırıyor `[Ölçüldü]`. Eşiğin (%41) 1 puan altında,
+    koşular arası gürültü ~4 puan. Doyma (D59) bayrağı kapalı (ama bkz. sonraki madde). Kaynak denetimi: `docs/denetim/2026-11-24-kaynak-denetimi.md`.
+  - **Düzeltme: RTN ayarında doyma zaten var (24.11)** `[Ölçüldü]`: `round_shift` kendi içinde ±127'ye kırpıyor; GMS
+    aşaması int8'i Δ ≥ 1 sağa kaydırdığı için 128 üretemiyor; g m_u hedefli. 10. epoch ağırlıklarıyla (`durum_ep10_yedek.pt`)
+    bir adım, 8 görüntü, CPU: `DOYMA` False/True aktivasyon, hata ve güncel ağırlıklar bit bit aynı, hiçbir a/e'de −128 yok.
+    → `--goruntu_G --ae round` koşularında (ve A2'de) sarma zaten yok; `--doyma` bu ayarda etkisiz. Başlatılıp
+    durdurulan doyma koşusu bilgi vermeyecekti. RTL'e RTN taşınırsa kırpma onun parçası olur.
+  - **30 epoch (aynı koşu, 10. epoch'tan `--devam`, 24.11)** `[Ölçüldü]`: test 11–30: 40,3 38,9 40,6 41,6 40,2 39,3 43,4
+    43,3 42,4 41,1 43,1 41,9 43,0 40,2 42,1 40,1 41,2 41,7 40,8 **42,84**; eğitim 17. epoch'tan sonra %40,2–41,0'da düz.
+    Float (vgg16like_float30) 20. epoch 62,8, 30. epoch **64,10** (eğitim 66,2). → Tam int8 ~%41–43'te düzleşiyor;
+    eğitim doğruluğu da düz (ağ eğitim verisine bile uymuyor). Float'la ~21 puan fark kalıyor. Öğrenme etabı bitmedi.
+    Kalan aday: int ağırlık güncellemesi (int8 W − g8, m_u 2, alt bit birikimi yok) `[Çıkarım]`; ayrılmadı.
+  - **Güncellemeyi ayırma: karma, FP + BP int8 (görüntü G + RTN), güncelleme float (Ego onayı, 24.11)** `[Ölçüldü]`:
+    `--mod karma --bp_int --goruntu_G --ae round --epoch 30 --dur 20` (float30 ile aynı lr takvimi, 15. epoch'ta düşüş).
+    Test (eğitim), epoch 10 / 15 / 20:
+
+    | koşu | 10 | 15 | 20 |
+    |---|---|---|---|
+    | tam int8 (görüntü G + RTN) | 40,0 (37,2) | 40,2 (39,8) | 41,1 (40,5), düz |
+    | **karma, güncelleme float** | 42,3 (39,6) | 49,1 (49,5) | **54,0 (55,7)**, yükseliyor |
+    | float | 48,5 (44,5) | 54,6 (56,7) | 62,8 (64,2) |
+
+    → 20. epoch'taki 21,7 puanlık farkın ~12,9 puanı int güncellemeden, ~8,8 puanı int8 FP + BP'den `[Ölçüldü]`. lr
+    düşüşünden önce (15. epoch) bile güncelleme farkı ~9 puan; yalnızca takvim farkı değil. Tam int8'in düzleşmesi
+    güncellemeden; karma düzleşmiyor. Önceki ölçüm (yukarıda, 10.11): int adım büyüklüğü ||ΔW||/||W|| float'ın 30–200 katı.
+  - **Kesir 7: ağırlıkta 7 ek alt bit (tam int8, görüntü G + RTN, 24–25.11)** `[Ölçüldü]`: `--mod int --goruntu_G --ae round
+    --guncelleme kesir --kesir 7 --mu 2 --dur 20` (`Wk = W << 7`, `Wk −= g8`, `W = round(Wk >> 7)`). Test (eğitim), epoch
+    1 / 5 / 10 / 15 / 20: 11,7 (11,0) / 15,5 (15,2) / 21,1 (19,0) / 25,7 (23,3) / **27,3 (25,2)**; kesirsiz tam int8 aynı
+    epoch'larda 28,2 / 38,2 / 40,0 / 40,2 / 41,1. → Kesir 7 kesirsizden belirgin yavaş; 20. epoch'ta ~14 puan altında.
+    Eğri düzleşmedi (son 5 epoch ~0,3 puan/epoch), kesirsizin 17. epoch düzleşmesinden farklı `[Ölçüldü]`. Yorum: adım
+    2⁷ = 128 kat küçüldü; kesir yolunda momentum yok (float tarafında 0,9 etkin adımı ~10 kat büyütüyor), adım float'ın
+    etkin adımının altında kalıyor olabilir `[Çıkarım]`. "Kesir işe yaramıyor" sonucu çıkmaz; yalnızca 7 fazla. Ara
+    değer (4–5) denenmedi. Not: `Wk` durum.pt'ye yazılmıyor; `--devam` alt bitleri kaybeder.
+  - **Kesir N ölçümle (25.11, `olc_kesir_N.py`, eğitim koşusu değil)** `[Ölçüldü]`: ölçüt, kesirli int adımı
+    g8·2^(sw−N) = karma koşusunun float SGD adımı (lr 0,01, momentum 0,9). Tohum 1 başlangıcı, katman başına N = log2(int/float).
+    Yol 1, tek nokta (4 batch, momentumsuz float): medyan 6,46, aralık 4,82–8,17, toplam norm 5,86; momentum ×10 varsayılırsa
+    ~2,5. Yol 2, aynı başlangıç ve aynı batch sırasıyla 196 adımlık gerçek yörünge (int kesir 7, float SGD + momentum): adım
+    başı ||Δ|| medyan 1,29 (aralık 0,63–2,47, toplam 1,54); net yer değiştirme ||ΣΔ|| medyan 1,13 (0,35–2,09, toplam 1,30).
+    Tutarlılık |ΣΔ|/Σ|Δ|: int 0,23–0,30, float 0,28–0,40. → Doğrudan ölçen iki Yol 2 ölçütü N ≈ 1–1,5'te birleşiyor; Yol 1
+    başlangıç noktasında ve momentumsuz olduğu için daha yüksek (ilk epoch'ta float gradyanı büyüyor `[Çıkarım]`). **Kesir 7
+    erken evrede ~2^5,7 ≈ 50 kat küçük adımdı**; yavaşlığı açıklıyor. Kesirsiz (N = 0) ilk epoch'ta float'tan yalnızca ~2,5 kat
+    büyük (10.11'deki 30–200 kat başka evre ve m_u'daydı). Sınırlar: katmanlar arası ~2 bit fark; float'ın lr düşüşü (×0,1)
+    sonrası eşdeğer N ~3,3 bit artar; ölçüm yalnızca ilk epoch.
+  - **g8 yönü m_u'ya göre (25.11, `olc_g8_kosinus.py`, eğitim koşusu değil)** `[Ölçüldü]`: aynı ağırlık + aynı 4 batch;
+    tam int (görüntü G + RTN) WG'si ve ondan üretilen g8, karma koşusunun float dW'siyle (FP + BP nicemlemesi iki tarafta
+    aynı). Katman ortalaması, başlangıç / tam int 10. epoch / 30. epoch (düz bölge):
+    cos(Gw, dW) 1,000 / 0,995 / 0,993; cos(g8, dW) m_u 2: **0,52 / 0,53 / 0,55** (derin katmanlarda 0,26–0,40), m_u 3: 0,77 /
+    0,76 / 0,76, m_u 4: 0,91 / 0,90 / 0,89, m_u 5: **0,97 / 0,96 / 0,96**; g8 sıfır oranı m_u 2: %97–98 (adım başına
+    ağırlıkların ~%2–3'ü değişiyor), m_u 5: %65–84. → WG doğru hesaplanıyor; güncellemenin yönü m_u 2 yuvarlamasında
+    yarıya iniyor. Tek adımlık ölçüm; adımlar boyunca ortalamada ne kadar düzeldiği ayrıca ölçülmedi.
+    ||g8|| oranı m_u 5 / m_u 2 = 15,5–16,7 (+3,95…4,06 bit, katmanlarda 3,2–4,7).
+  - **m_u 5 ile gereken kesir N (25.11)** `[Ölçüldü]`: hesap 1 (türetme): m_u 2'deki N (1,3–1,5) + 4,0 bit = 5,3–5,5.
+    Hesap 2 (`olc_kesir_N.py --mu 5 --N0 5`, 196 adım gerçek yörünge): adım başı ||Δ|| medyan 5,19 (4,67–6,35, toplam 5,33);
+    net yer değiştirme ||ΣΔ|| medyan 3,88 (2,59–5,24, toplam 3,80). Tutarlılık int 0,07–0,19, float (momentumlu)
+    0,28–0,40: int adımları birbirini daha çok götürüyor (momentum yok) `[Çıkarım]`. → Adım boyu ölçütüyle N ≈ 5, net ilerleme
+    ölçütüyle N ≈ 4. Gereken kesir m_u'ya bağlı: m_u 2'de ~1, m_u 5'te 4–5. D102'nin m_u'yu 2'ye indirmesi kesirsiz int8
+    ağırlıkta adımı küçültmek içindi; kesir adım boyunu m_u'dan ayırıyor.
+  - **m_u 5 + kesir 4 koşusu (tam int8, görüntü G + RTN, 25.11 gece)** `[Ölçüldü]`: `--mod int --goruntu_G --ae round
+    --guncelleme kesir --kesir 4 --mu 5 --epoch 200 --dur 20`. Test (eğitim) 5 / 10 / 15 / 20: 44,1 (42,6) / 49,6 (48,5) /
+    49,0 (49,8) / **52,0 (52,4)**; kesirsiz m_u 2: 38,2 / 40,0 / 40,2 / 41,1 (düz); karma 15 / 20: 49,1 / 54,0. → m_u 2
+    yuvarlaması tam int8'in ~%41 tavanının ana nedeniydi; 15. epoch'ta tam int8 karmaya eşit. 20. epoch'taki 2 puanlık fark
+    karmanın 15. epoch lr düşüşüyle açıklanabilir `[Çıkarım]`. Ayrıntı: `docs/denetim/2026-11-25-gece-logu.md`.
+  - **Batch G + RTN + m_u 5 + kesir 4 (25.11 gece; yukarıdakinden tek fark `--goruntu_G` yok)** `[Ölçüldü]`: test (eğitim)
+    4 / 10 / 20: 31,1 (27,6) / 26,0 (25,6) / **18,1 (19,1)**; 4. epochtan sonra eğitim doğruluğu da düşüyor. → Bu ayarda görüntü
+    başına G gerekli. Batch G için ayrı adım boyu denenmedi; gerileme nedeni ölçülmedi.
+  - **Görüntü G + RTN + m_u 5 + kesir 5 (25.11 gece)** `[Ölçüldü]`: test (eğitim) 5 / 10 / 15 / 20: 41,5 (37,8) / 45,8 (45,0) /
+    48,5 (48,8) / 49,7 (48,9); eğitim 16. epochtan sonra ~49,5'te düz. Kesir 4 (52,0 / 52,4) daha iyi. BP'de GMS'i de RTN yapmak
+    (`olc_bp_gradyan --ae round_hepsi`) dW kosinüsünü 0,997 → 0,998 değiştirdi; gereksiz. Gece özeti: `docs/denetim/2026-11-25-gece-logu.md`.
+  - **Float tavanı, 200 epoch (25.11, Ego ile plan: önce iskelet, sonra int8)** `[Ölçüldü]`: `egit.py --mod float --epoch 200`
+    (vgg16like, Xavier, SGD 0,01 + momentum 0,9, lr ×0,1 100. ve 150. epoch'ta; D88), 40 s/epoch, 2 sa 11 dk. Test 20 / 30 / 100 /
+    200: 62,5 / 72,2 / 82,2 / **83,9** (en iyi 84,1, 122. epoch); eğitim 200. epoch'ta **99,7**. → İskelet öğreniyor (eğitim
+    verisine oturuyor); önceki float30'un %64'ü sıkıştırılmış lr takvimindendi. Ön karar kuralı (Claude'un seçtiği eşikler:
+    ≥ 85 iskelet sağlam, < 75 önce iskelet) "arada"ya düştü: int8'in ulaşabileceği tavan bu kurulumda ~%84; NITI tezinin fp32
+    VGG16'sı %91,4, int8 %87,9, Shao Fig. 9 ~%88 (göz kararı). Kalan ~7 puanlık iskelet farkının kaynağı ölçülmedi; adaylar
+    `[Çıkarım]`: dropout yok (D87), weight decay yok, D101 ağ sonu. Eğitim–test arası 16 puan → ezberleme (düzenlileştirme eksik).
+    Aynı epoch'ta tam int8 (m_u 5 + kesir 4) 52,0 → int8 farkı 20. epoch'ta ~10,5 puan.
+  - **Int8 adım küçültme denemeleri (25.11)** `[Ölçüldü]`: plan ve kurallar sonuçlardan önce `docs/denetim/2026-11-25-int8-av.md`.
+    Koşu 1'in 20. epoch noktasından 4 kol × 5 epoch; ölçüt 23–25. epoch ortalaması (test / eğitim): A m_u 5 + kesir 4 (taban)
+    51,2 / 53,1; B m_u 4 + kesir 4 53,3 / 55,3; C m_u 5 + kesir 5 53,6 / 55,4; D m_u 5 + kesir 7 **55,2 / 56,6**. Hiçbir kol
+    kararsız değil. Kural 3 tetiklendi (D, B'yi 1,85 puan geçti) → kesir takvimi aday; D109 taslağı + Ego kararı bekliyor.
+    `[Çıkarım]` Aynı adım küçültmede (½) B ≈ C: m_u 4'ün yön kaybı (kos 0,91) bu adımda fark yaratmıyor; D'nin üstünlüğü
+    adımın daha çok (~1/8) küçülmesinden. Taban A'nın eğitimi 20. epoch'ta ~53'te düz → sabit adımda int8 erken tıkanıyor
+    (float aynı epoch'ta eğitimde ilerliyordu). Sınır: adım 20. epoch'ta küçültüldü; 100. epoch'taki etkiyi birebir söylemez.
+  - **Hız profili (25.11)** `[Ölçüldü]`: adım 1472 ms (≈ 289 s/epoch). conv_bp %50 (içinde float64 fold ~860 ms, int_mm ~77 ms),
+    sru_goruntu %25, conv_wg %10, conv_fp %5,5, sru_wg %4,4, güncelleme %0,4. Ardından (Ego onayı) conv_bp col2im'i float64
+    fold'dan int64 dilim toplamına alındı; aritmetik aynı, `kontrol_hizli` ve `kontrol_vgg_olcek` bit bit PASS. Adım 878 ms
+    (≈ 172 s/epoch, test hariç).
+  - **200 epoch tam int8, NITI takvimi (25–26.11)** `[Ölçüldü]`: m_u 5→4→3 (100./150. epoch), kesir 4, görüntü G, RTN;
+    20. epoch noktasından. Test 30 / 100 / 150 / 200: 52,6 / 54,0 / 50,2 / 52,5; en iyi 59,6 (108. epoch). m_u 4'e geçiş
+    +4 puan; ardından eğitim 111–120 ort. 61,0 → 141–150 ort. 54,8 (m_u 3'ten ÖNCE çöküş). Önceden yazılan 150. epoch kuralı
+    biçimsel olarak tetiklendi (151–160 eğitim 54,18 < 141–150 54,84) ama öncülü (kayıp m_u 3'ten) veriyle çelişiyor; Y'ye
+    geçilmedi.
+  - **Çöküşün nedeni: `_goruntu_adim` WG hizalama taşması (26.11, hata, D numarası değil)** `[Ölçüldü]`: ağ bir görüntüyü
+    kusursuz bilince CLU hatası tümden 0 → o görüntünün Gn'si 0, s_e'si canlı görüntülerden katman başına ~11 geride
+    (200. epoch ağırlıkları: t aralığı 12. katmanda 20, 1. katmanda 145; canlılar arasında 7–9). WG toplamındaki
+    `<< (tv - tmin)` 63'ü aşınca int64 taşıyor: 8–9. katman Gw'si çöp, 1–7. katmanda g8 %100 sıfır (donma). Sıfır hatalı
+    görüntü içeren batch: 20. epoch 2/20, 25. epoch 8/20, 200. epoch 20/20 → hata erkenden beri aktif, ağ öğrendikçe büyüyor.
+    Düzeltme: sıfır hatalı görüntüler tmin'den (ve toplamdan; katkıları zaten 0) çıkarıldı + taşma assert'i; yeni
+    `kontrol_goruntu_int.test_sifir_hata` eski kodda FAIL (1–13. katman), yenide 6/6 PASS; `kontrol_hizli`, `kontrol_karma`,
+    `kontrol_maxpool_fc`, `kontrol_vgg_olcek` PASS. Yalnızca GORUNTU_G teşhis yolu; golden/RTL etkilenmez. `[Çıkarım]` A–D kolları
+    ve yukarıdaki 200 epoch sonuçları bu hatayla alındı; adım/takvim yorumları düzeltilmiş kodla yeniden sınanmalı.
+  - **Düzeltme doğrulaması (26.11)** `[Ölçüldü]`: aynı 20. epoch noktası ve RNG, tek fark düzeltme; m_u 5, kesir 4, 20 epoch
+    (`sonuc/v_duzeltme_mu5_k4`). Eğitim / test ort. 21–30: hatalı 53,2 / 51,5 → düzeltilmiş 56,8 / 55,1; 31–40: 54,7 / 53,3 →
+    **62,3 / 59,9**; 40. epoch 64,4 / 62,0 (hatalı koşunun 200 epoch boyunca en iyisi 59,6'ydı). Eğitim epoch başına ~0,5 puan
+    artıyor, düz değil. Önceden yazılan kural (≥ 1 puan → hata tıkanmaya da katkı yapıyordu) tetiklendi: "sabit adımda int8
+    erken tıkanıyor" yorumunun önemli bir kısmı bu hataydı. Float aynı (30.) epoch'ta 72,2; açık ~15 puana indi, kapanmadı.
+  - **Sıfırdan 200 epoch, düzeltilmiş kod (26–27.11, Ego "Sıfırdan başlat")** `[Ölçüldü]`: görüntü G, RTN, m_u 5→4→3, kesir 4,
+    tohum 1 (`sonuc/t200_sifirdan_mu5_k4`, kod dc7a0e8/3864d86). Test 30 / 100 / 150 / 200: 63,5 / 73,4 / 74,2 / **73,9**
+    (en iyi 74,6, 157. epoch); eğitim 200. epoch'ta 97,5. Float tavanı 83,9 → açık ~10 puan; açığın büyük kısmı ilk 30
+    epoch'ta (30. epoch: float 72,2 / int 63,5).
+  - **Forward pass elendi (27.11)** `[Ölçüldü]`: float200 ağırlıkları full int8 forward pass'ten 83,5 (float 83,9); t200
+    ağırlıkları float forward pass'ten ~73,8. Kayıp temsilde değil, training yolunda. Betikler `final/models/cifar/teshis/ileri_yol_*.py`.
+  - **Faz 1, tek adım gradient fidelity (27.11)** `[Ölçüldü]`: m_u 5'te CLU, BP, WG çıktılarının float STE gradient'iyle
+    cosine'i ≥ 0,99, g8 0,97; g8 m_u 3'te 0,77. İlk 30 epoch'ta tek adımda yönü bozan aşama yok (`teshis/faz1_sadakat.py`).
+  - **Faz 2, karma arm'lar, 30 epoch, tohum 1 (27–28.11)** `[Ölçüldü]`: forward int8 (hizli_model ile bit-exact), backward ve
+    update float (SGD 0,01 + momentum). Ölçüt ep25–30 ort. test; kurallar run'lardan önce `docs/denetim/2026-11-28-olcum-defteri.md`.
+    Float 70,4 · K2 (common G yok, `--gms_yok`) 69,8 · K3 (K0 + ReLU-backward mask GMS öncesi LMS'ten, `teshis/maske_kolu.py`)
+    69,0 · K0 (görüntü G) 65,4 · K1 (K0 + BP int8) 63,4 · full int8 62,9. Mekanizma ölçümü (`teshis/gms_mekanizma.py`):
+    GMS'in kestiği pozitif activation oranı K0 ağırlıklarında %7,9, common G'siz %1,3. Hiçbiri yeni karar değil; K2 Shao'dan
+    sapma, K3 D86'nın alternatifi (D86 `[Çıkarım]`).
+  - **K4: full int8 + LMS mask, iki tohum (28.11)** `[Ölçüldü]`: `teshis/tam_maske.py` (H._goruntu_adim monkeypatch, bit-exact
+    sağlama PASS; t200 ağırlıklarında GMS'in kestiği pozitif oranı %4,5). ep25–30 ort., t200 / K4: tohum 1 62,9 / 64,5;
+    tohum 2 65,2 / 65,1. Fark +1,6 / −0,1 → önceden yazılan kural "tutarsız": LMS mask'in full int8 kazancı **gösterilemedi**.
+    Aynı kodda iki tohum arası 2,3 puan (seed variance): tek tohumla ölçülen Faz 2 farklarından K0→K1 (2,0) ve K1→full int8
+    (0,5) noise içinde, K2/K3 farkları (4,4 / 3,6) noise'dan büyük ama tek tohum. K4 tohum 2 elektrik kesintisinde 28. epoch'ta
+    durdu, checkpoint'ten sürdürüldü. D86 değişmedi; sonraki adım danışmanla (`docs/denetim/2026-11-28-danisman-notu-egitim-acigi.md`).
 
 ### D108 — Table II'nin GOPS'u: RTL'in komut başına çevrim modeli, tepe ve etkin GOPS (Faz 5)
 - **Ne:** `final/models/sistem/gops_modeli.py`. Bir eğitim adımının çevrimi = FSM'in komut listesi (golden'ın

@@ -43,7 +43,7 @@ def ag_tanimi(ad):
     vgg16 = [64, 64, "M", 128, 128, "M", 256, 256, 256, "M", 512, 512, 512, "M", 512, 512, 512, "M"]
     if ad == "vgg16":
         return [("conv", c, 1) if c != "M" else ("M",) for c in vgg16] + [("fc", 10)]
-    if ad in ("vgg16like", "vgg16like_d87"):
+    if ad in ("vgg16like", "vgg16like_d87", "vgg16like_shao"):
         # Shao IV: "replace the max-pooling layer and its subsequent convolutional layer (stride=1)
         # with a convolutional layer (stride=2)".
         L, i = [], 0
@@ -55,6 +55,11 @@ def ag_tanimi(ad):
                 continue
             L.append(("M",) if c == "M" else ("conv", c, 1))
             i += 1
+        if ad == "vgg16like_shao":
+            # Shao IV'ün birebir okuması (23.11, teşhis): kural yalnızca ardında conv olan max-pool'lara uygulanır;
+            # son max-pool kalır, ardından VGG [13]'ün 3 FC'si (4096-4096-sınıf; ilk ikisinde ReLU). 13 conv + 3 FC.
+            # FC boyu Shao'da yok; VGG [13]'ünki alındı (Ego 23.11). RTL'de FC/pooling yok (D39, karar 1a).
+            return L + [("fc", 4096, True), ("fc", 4096, True), ("fc", 10)]
         if ad == "vgg16like_d87":
             # D87 (eski): son max-pool kalır + FC 512 -> 10 (Fig. 8'in Pooling birimi). [Çıkarım]
             return L + [("fc", 10)]
@@ -98,7 +103,8 @@ def int_ag_kur(ad, tohum):
         else:
             Wf = torch.empty(t[1], cin * hw * hw)
             nn.init.xavier_uniform_(Wf)
-            k = H.Katman("fc", cin * hw * hw, t[1], relu=False)
+            k = H.Katman("fc", cin * hw * hw, t[1], relu=len(t) > 2 and t[2])
+            cin, hw = t[1], 1
         W8, sw = weight_quant(Wf)
         k.W, k.sw = W8.to(H.DEV), sw
         katmanlar.append(k)
@@ -121,7 +127,12 @@ class FloatAg(nn.Module):
                     L.append(nn.ReLU())
                 cin = t[1]; hw = (hw + 2 - 3) // t[2] + 1
             else:
-                L += [nn.Flatten(), nn.Linear(cin * hw * hw, t[1], bias=False)]
+                if not any(isinstance(m, nn.Flatten) for m in L):
+                    L.append(nn.Flatten())
+                L.append(nn.Linear(cin * hw * hw, t[1], bias=False))
+                if len(t) > 2 and t[2]:
+                    L.append(nn.ReLU())
+                cin, hw = t[1], 1
         if not isinstance(L[-1], nn.Linear):            # tamamen konvolüsyonel (D101): (N, 10, 1, 1) -> (N, 10)
             L.append(nn.Flatten())
         self.ag = nn.Sequential(*L)
@@ -165,10 +176,89 @@ def int_test(katmanlar, yukleyici):
     return 100.0 * dogru / n
 
 
+class Saglik:
+    """Koşu sağlığı (26.11, denetim): aritmetiğe dokunmaz, yalnızca ölçer. Epoch başına katman katman: ölü çıkış kanalı
+    (sabit 500 test görüntüsünde hiç > 0 olmayan; ReLU'lu katmanlar), değişen ağırlık oranı, g8 != 0 oranı, en büyük
+    B(|Gw|); koşu boyunca en küçük s_a[-1] ve ölü görüntü (son katman E tümden 0) oranı. Alarm eşikleri önceden yazıldı:
+    ölü kanal > %10, değişen ağırlık < %0,1 (epoch başına; 26.11 sakat 8. katman %0,04), B(|Gw|) > 54 (int64 sınırına 8 bit), s_a[-1] <= -20 (CLU'da
+    g << 11 taşması -26'da). Art arda `dur` epoch alarm → koşu kendini durdurur (13 saati sessiz bir hataya yedirmemek)."""
+
+    def __init__(self, K, test_y, yol, dur):
+        self.K, self.dur, self.ust_uste = K, dur, 0
+        self.x = next(iter(test_y))[0]                      # test yükleyicisi karıştırmasız → hep aynı 500 görüntü
+        self.idx = {id(k): i for i, k in enumerate(K)}
+        self._sifirla()
+        orj = H._guncelle
+
+        def sar(k, Gw, g8, m_u):
+            i = self.idx[id(k)]
+            self.nz[i] += int((g8 != 0).sum().item()); self.say[i] += g8.numel()
+            self.Bmax[i] = max(self.Bmax[i], int(H.B(Gw.abs().max().view(1)).item()))
+            orj(k, Gw, g8, m_u)
+
+        H._guncelle = sar
+        yeni = not os.path.exists(yol)
+        self.f = open(yol, "a", newline="")
+        self.w = csv.writer(self.f)
+        if yeni:
+            self.w.writerow(["epoch", "olu_kanal_yuzde", "degisen_agirlik_yuzde", "g8_sifirdan_farkli_yuzde", "Bmax_Gw",
+                             "s_a_son_min", "olu_goruntu_yuzde", "alarm"])
+
+    def _sifirla(self):
+        L = len(self.K)
+        self.W0 = [k.W.to(torch.int8) if k.W is not None else None for k in self.K]   # ±127: int8 yeter (int64 kopya ~120 MB VRAM)
+        self.nz, self.say, self.Bmax = [0] * L, [0] * L, [0] * L
+        self.s_min, self.olu_g, self.n_g = 10 ** 9, 0, 0
+
+    def adim(self, r, N):
+        self.s_min = min(self.s_min, int(torch.as_tensor(r["s_a"][-1]).min().item()))
+        Es = r["E"][len(self.K)].reshape(N, -1)
+        self.olu_g += int((~Es.ne(0).any(1)).sum().item()); self.n_g += N
+
+    def epoch_sonu(self, ep):
+        with torch.no_grad():
+            A0, s0 = float_to_int8(self.x.to(H.DEV))
+            A, _, _, _ = H.ileri(self.K, A0, s0)
+        L = len(self.K)
+        olu_kanal = [(A[i + 1].amax((0, 2, 3)) == 0).float().mean().item() if self.K[i].relu else 0.0 for i in range(L)]
+        del A, A0
+        torch.cuda.empty_cache()   # 26.11: bu ileri geçişin önbelleği eğitimi 6 GB'ı aşırdı (964 MB paylaşımlı belleğe taşma, 3. epoch >600 s)
+        olu = [100 * v for v in olu_kanal]
+        deg = [100 * (k.W.to(torch.int8) != w0).float().mean().item() if w0 is not None else 100.0 for k, w0 in zip(self.K, self.W0)]
+        nz = [100 * a / max(1, b) for a, b in zip(self.nz, self.say)]
+        alarm = [f"k{i + 1} ölü kanal %{olu[i]:.0f}" for i in range(L) if olu[i] > 10]
+        alarm += [f"k{i + 1} değişen ağırlık %{deg[i]:.2f}" for i in range(L) if deg[i] < 0.1]
+        alarm += [f"k{i + 1} B(|Gw|) {self.Bmax[i]}" for i in range(L) if self.Bmax[i] > 54]
+        if self.s_min <= -20:
+            alarm.append(f"s_a[-1] {self.s_min}")
+        yuv = lambda v: " ".join(f"{x:.1f}" for x in v)
+        self.w.writerow([ep, yuv(olu), yuv(deg), yuv(nz), " ".join(map(str, self.Bmax)), self.s_min,
+                         f"{100 * self.olu_g / max(1, self.n_g):.1f}", "; ".join(alarm)])
+        self.f.flush()
+        print(f"SAGLIK epoch {ep}: " + ("ALARM " + "; ".join(alarm) if alarm else "temiz") +
+              f" | ölü kanal max %{max(olu):.0f}, değişen min %{min(deg):.1f}, B max {max(self.Bmax)}, "
+              f"s_a[-1] min {self.s_min}, ölü görüntü %{100 * self.olu_g / max(1, self.n_g):.1f}", flush=True)
+        self.ust_uste = self.ust_uste + 1 if alarm else 0
+        self._sifirla()
+        return self.dur > 0 and self.ust_uste >= self.dur
+
+
+def model_kur(a):
+    """float: FloatAg; karma: aynı başlatmayla KarmaAg (aynı tohumda float koşuyla birebir aynı ana ağırlıklar)."""
+    if a.mod == "karma":
+        from karma import KarmaAg          # karma.py egit'i içe aktarır; döngüsel içe aktarmayı önlemek için burada
+        return KarmaAg(a.ag, a.bp_int, gms=not a.gms_yok, goruntu=a.goruntu_G).to(H.DEV)
+    return FloatAg(a.ag).to(H.DEV)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ag", default="vgg16like")
-    ap.add_argument("--mod", default="int", choices=["int", "float"])
+    ap.add_argument("--mod", default="int", choices=["int", "float", "karma"],
+                    help="karma: int ileri + float geri/güncelleme (öğrenme etabı teşhisi, karma.py)")
+    ap.add_argument("--bp_int", action="store_true", help="karma: geri geçişin hatası da int8 (T2)")
+    ap.add_argument("--gms_yok", action="store_true", help="karma: SRU ortak G yok, grup başına ölçek (GMS teşhisi)")
+    ap.add_argument("--goruntu_G", action="store_true", help="karma/int: GMS ortak G görüntü başına (batch boyunca değil)")
     ap.add_argument("--epoch", type=int, default=200)
     ap.add_argument("--batch", type=int, default=256)
     ap.add_argument("--tohum", type=int, default=1)
@@ -187,12 +277,15 @@ def main():
                     help="ağırlık güncellemesi (hizli_model._guncelle); sr/kesir yalnızca teşhis deneyi (10.11)")
     ap.add_argument("--kesir", type=int, default=3, help="--guncelleme kesir: ağırlığın ek alt bit sayısı")
     ap.add_argument("--dur", type=int, default=0, help=">0: takvim --epoch'a göre kalır, bu kadar epoch sonra durur")
+    ap.add_argument("--saglik_dur", type=int, default=2,
+                    help="int: <cikti>/saglik.csv her epoch yazılır; art arda bu kadar epoch alarm → dur (0: durma)")
     a = ap.parse_args()
     if a.log:     # konsolsuz (pythonw) koşu için: çıktı ve hatalar dosyaya
         import sys
         sys.stdout = sys.stderr = open(a.log, "a", buffering=1, encoding="utf-8")
     H.GRUP, H.DOYMA, H.YUVARLAMA_AE, H.ALT_YARI = a.grup, a.doyma, a.ae, a.alt
     H.GUNCELLEME, H.KESIR = a.guncelleme, a.kesir
+    H.GORUNTU_G = a.goruntu_G and a.mod == "int"   # tam int: görüntü başına G (24.11, teşhis)
     torch.backends.cudnn.allow_tf32 = False
     torch.backends.cuda.matmul.allow_tf32 = False
     os.makedirs(a.cikti, exist_ok=True)
@@ -208,13 +301,14 @@ def main():
                 A0, s0 = float_to_int8(x)
                 H.egitim_adimi(K, A0, s0, y, 5)
         else:
-            m = FloatAg(a.ag).to(H.DEV); opt = torch.optim.SGD(m.parameters(), 0.01, momentum=0.9)
+            m = model_kur(a); opt = torch.optim.SGD(m.parameters(), 0.01, momentum=0.9)
             for i in range(a.olcum + 1):
                 if i == 1:
                     torch.cuda.synchronize(); t0 = time.time()
                 opt.zero_grad(); F.cross_entropy(m(x), y).backward(); opt.step()
         torch.cuda.synchronize()
         s = (time.time() - t0) / a.olcum
+        print(f"OLCUM GPU belleği en çok {torch.cuda.max_memory_allocated() / 2**30:.2f} GB")
         print(f"OLCUM {a.ag} {a.mod}: adım {s:.3f} s, epoch (196 adım) ~{s * 196 / 60:.1f} dk, "
               f"{a.epoch} epoch ~{s * 196 * a.epoch / 3600:.1f} saat")
         return
@@ -224,12 +318,13 @@ def main():
         K = int_ag_kur(a.ag, a.tohum)
     else:
         torch.manual_seed(a.tohum)
-        m = FloatAg(a.ag).to(H.DEV)
+        m = model_kur(a)
         opt = torch.optim.SGD(m.parameters(), 0.01, momentum=0.9)
         sched = torch.optim.lr_scheduler.MultiStepLR(opt, [round(a.epoch * 0.5), round(a.epoch * 0.75)], 0.1)
     # Kesintiye karşı: her epoch sonunda durum.pt (ağırlıklar, RNG durumları); --devam ile son epoch'tan sürer
     durum_yolu = os.path.join(a.cikti, "durum.pt")
     ilk_ep = 0
+    assert not (a.devam and a.mod == "karma"), "--devam karma modda desteklenmiyor"
     if a.devam and os.path.exists(durum_yolu):
         d = torch.load(durum_yolu, map_location="cpu", weights_only=False)
         assert d["ag"] == a.ag and d["mod"] == a.mod and d["epoch_toplam"] == a.epoch, "durum.pt başka bir koşunun"
@@ -238,6 +333,17 @@ def main():
             for k, (W, sw) in zip(K, d["agirlik"]):
                 if W is not None:
                     k.W, k.sw = W.to(H.DEV), sw
+            # Kesir bitli ağırlık (H._guncelle'nin Wk'si; 25.11'den önceki durum.pt'lerde yok → kesir bitleri bir kez
+            # sıfırlanır, ağırlık başına ≤ ±0,5 LSB). Kayıttaki kesir farklıysa ölçek tutmaz, yüklenmez.
+            if d.get("Wk") is not None and d.get("kesir") == H.KESIR and H.GUNCELLEME == "kesir":
+                for k, Wk in zip(K, d["Wk"]):
+                    if Wk is not None:
+                        k.Wk = Wk.to(H.DEV)
+                        assert torch.equal(((k.Wk + (1 << (H.KESIR - 1))) >> H.KESIR).clamp(-127, 127), k.W), \
+                            "Wk ile W tutarsız"
+                print("DEVAM: Wk (kesir bitleri) yüklendi", flush=True)
+            else:
+                print("DEVAM: Wk yok veya kesir farklı → kesir bitleri sıfırdan", flush=True)
         else:
             m.load_state_dict(d["model"]); opt.load_state_dict(d["opt"]); sched.load_state_dict(d["sched"])
         torch.set_rng_state(d["rng"])
@@ -258,6 +364,7 @@ def main():
     yaz = csv.writer(kayit)
     yaz.writerow(["epoch", "egitim_dogruluk", "test_dogruluk", "test_hata", "sure_s", "m_u"])
     yaz.writerows(eski)
+    saglik = Saglik(K, test_y, os.path.join(a.cikti, "saglik.csv"), a.saglik_dur) if a.mod == "int" else None
     for ep in range(ilk_ep, a.epoch):
         t0 = time.time()
         dogru = n = 0
@@ -268,6 +375,7 @@ def main():
                 A0, s0 = float_to_int8(x)
                 r = H.egitim_adimi(K, A0, s0, y, mu)
                 tahmin = r["A"][-1].reshape(len(y), -1).argmax(1)
+                saglik.adim(r, len(y))
             else:
                 m.train(); opt.zero_grad()
                 out = m(x); F.cross_entropy(out, y).backward(); opt.step()
@@ -275,6 +383,7 @@ def main():
             dogru += (tahmin == y).sum().item(); n += len(y)
         if a.mod == "int":
             td = int_test(K, test_y)
+            torch.cuda.empty_cache()     # testin bellek bloklarını bırak (6 GB'ta önbellek şişmesi → taşma, 25.11)
         else:
             sched.step(); m.eval(); td_d = td_n = 0
             with torch.no_grad():
@@ -288,11 +397,16 @@ def main():
                  rng_cuda=torch.cuda.get_rng_state() if torch.cuda.is_available() else None)
         if a.mod == "int":
             d["agirlik"] = [(k.W.cpu() if k.W is not None else None, k.sw if k.W is not None else None) for k in K]
+            d["Wk"] = [(k.Wk.cpu() if getattr(k, "Wk", None) is not None else None) for k in K]
+            d["kesir"] = H.KESIR
         else:
             d.update(model=m.state_dict(), opt=opt.state_dict(), sched=sched.state_dict())
         torch.save(d, durum_yolu + ".gecici")
         os.replace(durum_yolu + ".gecici", durum_yolu)
         print(f"epoch {ep + 1}/{a.epoch}: eğitim {100.0 * dogru / n:.2f}%, test {td:.2f}%, {sure:.0f} s, m_u {mu}", flush=True)
+        if saglik is not None and saglik.epoch_sonu(ep + 1):
+            print(f"SAGLIK DUR: art arda {a.saglik_dur} epoch alarm, koşu durduruldu (durum.pt {ep + 1}. epoch)", flush=True)
+            break
         if a.dur and ep + 1 >= a.dur:
             break
     kayit.close()

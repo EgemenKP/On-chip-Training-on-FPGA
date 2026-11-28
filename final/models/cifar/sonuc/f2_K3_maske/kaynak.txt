@@ -1,0 +1,1 @@
+K3 maske kolu: K0 (karma T1, goruntu_G, ae round) + ReLU-geri maskesi ham LMS çıkışından (scratchpad maske_kolu.py, repo kodu değişmedi, 3864d86); 28.11; Ego 'test amaçlı koş'. Kurallar: scratchpad olcum_defteri.md
