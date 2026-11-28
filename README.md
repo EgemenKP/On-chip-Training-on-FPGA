@@ -8,6 +8,8 @@
   güçlü sinyal, ama seed variance ~2,3 puan çıktı; LMS mask full int8'de iki seed'de kazanç göstermedi. Danışmana götürülecek
   özet hazırlanıyor (henüz repo'da değil); defter `docs/denetim/2026-11-28-olcum-defteri.md`;
   betikler `final/models/cifar/teshis/`.
+- **Training deneylerinin belgeleri:** [docs/README.md](docs/README.md): hangi deney neden yapıldı, ne buldu, sonucu hâlâ
+  geçerli mi (zaman çizelgesi, durum işaretleri, sözlük).
 
 ## Donanım durumu (06.11.2026)
 - **Donanım (`final/rtl/dizi/`):** Shao'nun 16×16 dizili sistemi; 6 test ağında (ag1–ag6) golden'la bit bit aynı
