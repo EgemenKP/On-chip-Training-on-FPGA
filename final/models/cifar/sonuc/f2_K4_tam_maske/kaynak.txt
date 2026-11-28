@@ -1,0 +1,1 @@
+K4 tam int8 + LMS maskesi (teşhis), scratchpad/tam_maske.py, kod HEAD 3864d86 değişmeden; t200 komutu + --dur 30; sağlama PASS, kapı %4.47; Ego onayı "Evet, başlat", 28.11 02:25
