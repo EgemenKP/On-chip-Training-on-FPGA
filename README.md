@@ -6,7 +6,7 @@
   teşhis bayrakları (`--goruntu_G`, `--guncelleme kesir`); golden/RTL'e henüz taşınmadı. Ayrıntı: DEVIATIONS D102 ekleri.
 - **Açığın teşhisi (27–28.11):** kayıp forward pass'te değil, training yolunda. Karma arm'larda common G (GMS) ile STE en
   güçlü sinyal, ama seed variance ~2,3 puan çıktı; LMS mask full int8'de iki seed'de kazanç göstermedi. Danışmana götürülecek
-  özet: `docs/denetim/2026-11-28-danisman-notu-egitim-acigi.md`; defter `docs/denetim/2026-11-28-olcum-defteri.md`;
+  özet hazırlanıyor (henüz repo'da değil); defter `docs/denetim/2026-11-28-olcum-defteri.md`;
   betikler `final/models/cifar/teshis/`.
 
 ## Donanım durumu (06.11.2026)

@@ -1648,7 +1648,7 @@ eğitimin FPGA'da mı yazılım modelinde mi yapıldığı metinde yazmıyor. NI
     tohum 2 65,2 / 65,1. Fark +1,6 / −0,1 → önceden yazılan kural "tutarsız": LMS mask'in full int8 kazancı **gösterilemedi**.
     Aynı kodda iki tohum arası 2,3 puan (seed variance): tek tohumla ölçülen Faz 2 farklarından K0→K1 (2,0) ve K1→full int8
     (0,5) noise içinde, K2/K3 farkları (4,4 / 3,6) noise'dan büyük ama tek tohum. K4 tohum 2 elektrik kesintisinde 28. epoch'ta
-    durdu, checkpoint'ten sürdürüldü. D86 değişmedi; sonraki adım danışmanla (`docs/denetim/2026-11-28-danisman-notu-egitim-acigi.md`).
+    durdu, checkpoint'ten sürdürüldü. D86 değişmedi; sonraki adım danışmanla.
 
 ### D108 — Table II'nin GOPS'u: RTL'in komut başına çevrim modeli, tepe ve etkin GOPS (Faz 5)
 - **Ne:** `final/models/sistem/gops_modeli.py`. Bir eğitim adımının çevrimi = FSM'in komut listesi (golden'ın

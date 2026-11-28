@@ -15,4 +15,4 @@ Yalnızca ölçüm ve test arm'ları; `hizli_model.py`, `karma.py`, `egit.py` de
 | `bekci.sh` | Run watchdog: `BITIS=30 bash teshis/bekci.sh sonuc/<run> <epoch sınırı s> <takılma s>` | — |
 
 Plan: `docs/plans/2026-11-27-egitim-yolu-olcum.md` · Defter (kurallar run'lardan önce yazıldı):
-`docs/denetim/2026-11-28-olcum-defteri.md` · Özet: `docs/denetim/2026-11-28-danisman-notu-egitim-acigi.md`.
+`docs/denetim/2026-11-28-olcum-defteri.md`.
