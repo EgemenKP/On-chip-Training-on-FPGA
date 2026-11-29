@@ -1,7 +1,7 @@
 # =============================================================================
 #  run_sim.tcl — CLU testini Vivado XSIM'de calistirir (rtl/blocks/clu/)
 # -----------------------------------------------------------------------------
-#  Test: tb_clu (Egemen'in clu_top.v'si, golden: golden/clu/golden_model.py, vectors.txt)
+#  Test: tb_clu (Egemen'in clu_top.v'si, golden: golden/blocks/clu/clu_golden.py, vectors.txt)
 #  Bolucu IP'si: rtl/blocks/clu/ip/div_gen_0Z.xci gecici projeye kopyalanip uretilir. Bulunamaz ya da
 #    uretilemezse rtl/blocks/clu/sim_model/ altindaki davranissal model kullanilir ve OZET'te yazilir.
 #  Kullanim:
@@ -94,7 +94,7 @@ set_property top_lib xil_defaultlib [get_filesets sim_1]
 update_compile_order -fileset sim_1
 set calisma "$pdir/$pad.sim/sim_1/behav/xsim"
 file mkdir $calisma
-file copy -force "$repo/golden/clu/vectors/vectors.txt" $calisma
+file copy -force "$repo/golden/blocks/clu/vectors/vectors.txt" $calisma
 
 set ozet [list "BOLUCU: $bolucu"]
 catch {set_property -name {xsim.simulate.runtime} -value {all} -objects [get_filesets sim_1]}

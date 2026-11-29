@@ -10,7 +10,7 @@
 #    tb_sru_top         : tek kanal SRU, sru_katman.txt (hedef = 7)
 #    tb_lms_uc          : LMS'in B ve l'si, uc degerler (|-2^31|, D71)
 #    tb_sru_gradyan     : g'nin m_u hedefiyle gecisi + agirlik guncelleme (D40, D61)
-#  Vektorler: golden/sru/vectors/*.txt, golden/fe/vectors/wu_katman.txt
+#  Vektorler: golden/blocks/sru/vectors/*.txt, golden/blocks/fe/vectors/wu_katman.txt
 #  Kullanim:
 #    1) Repo klasorunu bosluk ve Turkce karakter icermeyen bir yola koy.
 #    2) Vivado'yu ac. Acik bir proje varsa kapat (File > Close Project).
@@ -50,7 +50,7 @@ set rtl [glob "$kok/*.v"]
 lappend rtl "$repo/rtl/blocks/clu/max_tree.v" "$repo/rtl/blocks/fe/wu_unit.v"
 add_files -norecurse $rtl
 
-set vektorler [concat [glob "$repo/golden/sru/vectors/*.txt"] [list "$repo/golden/fe/vectors/wu_katman.txt"]]
+set vektorler [concat [glob "$repo/golden/blocks/sru/vectors/*.txt"] [list "$repo/golden/blocks/fe/vectors/wu_katman.txt"]]
 
 # simulate.log'dan sonuc: "SONUC tb: ..." satiri varsa o; yoksa "TOPLAM[ X]=n[,] DOGRU=k[,] HATALI=h"
 proc log_sonucu {tb log} {

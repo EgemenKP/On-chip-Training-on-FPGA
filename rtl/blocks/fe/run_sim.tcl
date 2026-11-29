@@ -5,7 +5,7 @@
 #    tb_relu        : ReLU birimi (rtl/blocks/fe/relu_unit.v)
 #    tb_wu          : agirlik guncelleme birimi (rtl/blocks/fe/wu_unit.v)
 #    tb_fe_top     : fonksiyon motoru ust modulu: ReLU + WU + CLU (rtl/blocks/fe/fe_top.v, D62)
-#  Vektorler: golden/fe/vectors/
+#  Vektorler: golden/blocks/fe/vectors/
 #  Bolucu IP'si: rtl/blocks/clu/ip/div_gen_0Z.xci (gecici projeye kopyalanip uretilir).
 #    Bulunamaz ya da uretilemezse rtl/blocks/clu/sim_model/ altindaki davranissal model
 #    kullanilir ve bu OZET'te yazilir.
@@ -33,7 +33,7 @@
 
 set kok  [file normalize [file dirname [info script]]]
 set repo [file dirname [file dirname [file dirname $kok]]]   ;# rtl/blocks/<blok> -> repo koku
-set vek  "$repo/golden/fe/vectors"
+set vek  "$repo/golden/blocks/fe/vectors"
 set pdir "$kok/vivado_sim"
 set pad  "fe_sim"
 

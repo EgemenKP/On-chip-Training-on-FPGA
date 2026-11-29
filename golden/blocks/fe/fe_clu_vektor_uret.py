@@ -1,5 +1,5 @@
 # =============================================================================
-#  clu_vektor_uret.py — Adım 3.4: fonksiyon motoru testi için CLU vektörleri
+#  fe_clu_vektor_uret.py — Adım 3.4: fonksiyon motoru testi için CLU vektörleri
 # -----------------------------------------------------------------------------
 #  Model: sistem golden modelindeki CLU yer tutucusu, D8 = (a) en yakına yuvarlama
 #         (Egemen'in clu_top.v'si ve golden_model.py'si böyle; 1500 vektörde birebir
@@ -9,7 +9,7 @@
 #    2) 40 vektör: Egemen'in models/clu/vectors.txt'si (beklenenler burada yeniden hesaplanır
 #       ve dosyadakiyle karşılaştırılır)
 #    3) 400 vektör: a'da -128 olan durumlar (D59: doymasız SRU -128 üretebilir), tohum 2027
-#  Çalıştırma (golden/fe klasöründe): python3 clu_vektor_uret.py ../clu/vectors/vectors.txt
+#  Çalıştırma (golden/blocks/fe klasöründe): python3 fe_clu_vektor_uret.py ../clu/vectors/vectors.txt
 #  Ek kütüphane gerekmez.
 #  Yazan: Claude, 03.11.2026
 # =============================================================================

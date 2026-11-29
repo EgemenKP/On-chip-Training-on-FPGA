@@ -1,7 +1,7 @@
 # =============================================================================
 #  run_sim.tcl — CLU stokastik yuvarlama birimini (stok_yuvarla) Vivado XSIM'de dogrular
 # -----------------------------------------------------------------------------
-#  Rtl: rtl/blocks/clu_round/  Vektorler: golden/clu_round/vectors/
+#  Rtl: rtl/blocks/clu_round/  Vektorler: golden/blocks/clu_round/vectors/
 #  Kullanim:
 #    1) Repo klasorunu bosluk ve Turkce karakter icermeyen bir yola koy,
 #       or. C:/ProjeWithOmer-main
@@ -18,7 +18,7 @@
 
 set kok  [file normalize [file dirname [info script]]]
 set repo [file dirname [file dirname [file dirname $kok]]]   ;# rtl/blocks/<blok> -> repo koku
-set vek  "$repo/golden/clu_round/vectors"
+set vek  "$repo/golden/blocks/clu_round/vectors"
 set pdir "$kok/vivado_sim"
 set pad  "clu_yuvarlama_sim"
 

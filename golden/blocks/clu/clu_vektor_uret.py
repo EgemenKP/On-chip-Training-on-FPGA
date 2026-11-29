@@ -11,7 +11,7 @@ e0..e9: golden_model'in urettigi BEKLENEN cikis (RTL ile karsilastirilacak)
 """
 import sys, random
 sys.path.insert(0, "/home/claude/clu")
-from golden_model import clu_golden
+from clu_golden import clu_golden
 
 N = 10
 vectors = []  # (a, sa, y_idx)

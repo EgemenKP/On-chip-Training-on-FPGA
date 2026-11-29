@@ -5,7 +5,7 @@
 #    ASIL     : Egemen'in bes devresi (pe_chain3, pe_fp_s2, pe_bp_s2, pe_wg_s1, pe_wg_s2)
 #    BIRLESIK : pe_birlesik.v (Shao Fig. 2, tek PE, 9 MAC; D69), pe_birlesik_kabuklar.sv
 #               uzerinden (kabuklar Egemen'in modul adlarini tasir, o yuzden ayri proje)
-#  Vektorler: golden/pe/vectors/ (Omer'in pe_golden.py'si)
+#  Vektorler: golden/blocks/pe/vectors/ (Omer'in pe_golden.py'si)
 #  Kullanim:
 #    1) Repo klasorunu bosluk ve Turkce karakter icermeyen bir yola koy.
 #    2) Vivado'yu ac. Acik bir proje varsa kapat (File > Close Project).
@@ -25,7 +25,7 @@
 
 set kok  [file normalize [file dirname [info script]]]
 set repo [file dirname [file dirname [file dirname $kok]]]   ;# rtl/blocks/<blok> -> repo koku
-set vek  "$repo/golden/pe/vectors"
+set vek  "$repo/golden/blocks/pe/vectors"
 
 if {[regexp {[^A-Za-z0-9_./:\-]} $repo]} {
     puts "UYARI: Klasor yolunda bosluk ya da Turkce/ozel karakter var: $repo"
