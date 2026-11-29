@@ -1,5 +1,7 @@
 # Adım 5b-3: 16×16 Dizili Sistemin Tasarımı (tamponlar, ön-getirme, komutlar)
 
+> **Not (29.11.2026):** Bu belgedeki dosya yolları yazıldığı günün yollarıdır (ör. `rtl/sistem/`, `final/rtl/dizi/`, `models/sistem/`); güncel karşılıkları `DEVIATIONS.md` sonundaki "Dosya yolu eşlemesi" tablosunda.
+
 > **06.11.2026 güncellemesi (Adım 5c donanımlaştırma sonrası).** D80–D86 DEVIATIONS'a yazıldı. Aşağıdaki şu
 > bölümler eskidi; geçerli olan karşılarındaki D maddeleri:
 > - §5 ve §9 D84 satırı, "harita satır register'larında, W + 2p ≤ 18 (W ≤ 16)": **D97** — 33 satırlık line buffer,

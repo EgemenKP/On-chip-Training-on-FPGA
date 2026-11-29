@@ -1,5 +1,7 @@
 # Adım 4.0: Arayüz Sözleşmesi
 
+> **Not (29.11.2026):** Bu belgedeki dosya yolları yazıldığı günün yollarıdır (ör. `rtl/sistem/`, `final/rtl/dizi/`, `models/sistem/`); güncel karşılıkları `DEVIATIONS.md` sonundaki "Dosya yolu eşlemesi" tablosunda.
+
 > **Onay (Ömer, 03.11.2026):** A3 için GMS çıkış FIFO'su seçildi ("Egemen'in SRU'su değişmeden kalsın"). A1, A2 ve A4–A7'ye itiraz gelmedi; bu hâliyle uygulanıyor. Karar dosyasında D64.
 
 > **Uygulama (Paket 2, 03.11.2026):** `rtl/komut_yurutucu.v`, `rtl/pe_motoru.v`, `rtl/grup_fifo.v`, `rtl/bellek.v`, `rtl/sistem_veriyolu.v`. Sözleşmeden sapma yok. Belgenin bıraktığı ayrıntılar karar dosyasında: D66 (ön-getirmenin çevrim kuralı, BP s2'de Psum FIFO'nun şerit şerit düzeni), D67 (bellek portları, ÖLÇEK'te bekleyen grup yoksa hata bayrağı).

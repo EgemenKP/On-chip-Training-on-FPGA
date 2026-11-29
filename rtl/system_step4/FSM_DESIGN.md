@@ -1,5 +1,7 @@
 # Adım 4: Master Controller (FSM) ve Max Regs Tasarımı
 
+> **Not (29.11.2026):** Bu belgedeki dosya yolları yazıldığı günün yollarıdır (ör. `rtl/sistem/`, `final/rtl/dizi/`, `models/sistem/`); güncel karşılıkları `DEVIATIONS.md` sonundaki "Dosya yolu eşlemesi" tablosunda.
+
 > **Güncelleme (03.11.2026):** Adım 3 kararları golden'a işlendi: SRU-a3 yeniden doymasız (D59; Bölüm 10 artık geçmiş kaydı), D8 = (a) en yakına (D60; T11). Float kontrolünün sıkı eşikleri doymalı bir referans çalıştırmada denetleniyor (D65). Entegrasyonun arayüzleri `ARAYUZ_SOZLESMESI.md`'de (D64): FSM değişmiyor, `maks_reg` çıkarılıyor ve G SRU'dan geliyor. Ayrıntı: `README_ADIM4.md`.
 >
 > **Durum:** RTL (4.4) yazıldı; Icarus Verilog'da ve Vivado XSIM'de PASS (Vivado: Ömer, 02.11). Bölüm 9'da üç karar değişti (T1, T4, T8) ve bir yeni madde var (T12); dördü de Ömer tarafından onaylandı (02.11). SRU-a3, 02.11'de ±127 doymaya çevrildi (Bölüm 10).
