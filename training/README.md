@@ -1,9 +1,12 @@
 # training/: CIFAR-10 int8 training (Shao Fig. 9'un karşılığı)
 
-> **Durum:** ✅ Güncel. Sıfırdan 200 epoch tam int8 VGG16-like: test **%73,9**; aynı ağın float training'i %83,9.
+> **Durum:** ✅ Güncel. Sıfırdan 200 epoch int8 VGG16-like (forward, backward ve gradyanlar int8; ağırlık deposu int8 + 4 kesir biti):
+> test **%73,9**; aynı ağın float training'i %83,9.
 > **Önemli:** %73,9 golden/RTL'de olmayan üç ayarla alındı (`--goruntu_G`, `--ae round`, `--guncelleme kesir --kesir 4`; aşağıdaki
-> bayrak tablosu). Bayraksız `--mod int` donanımın bit-exact modelidir; onunla VGG16-like 200 epoch'ta test %21,63'te kaldı (06–07.11,
-> m_u 2 → 1), NITI'nin kendi ağı vggsmall7'de 30 epoch'ta %76,45'e ulaştı (aritmetiğin doğruluğu; `RESULTS.md` Fig. 9 bölümü).
+> bayrak tablosu). Bayraksız `--mod int --ag vgg16like` donanımın bit-exact modelidir; onunla VGG16-like 200 epoch'ta test %21,63'te kaldı (06–07.11,
+> `--mu 2`, m_u 2 → 1; `RESULTS.md` Fig. 9 bölümü). Aynı int8 aritmetiğiyle NITI'nin kendi ağı vggsmall7 30 epoch'ta %76,45'e ulaştı
+> (batch 128); bu ağın max-pool ve FC katmanları RTL'de yok (D39, D101), yani bu sonuç aritmetiğin öğrenebildiğini gösterir, donanımın
+> kendisini değil.
 > **Ne:** Donanımın bit-exact yazılım modeliyle (`hizli_model.py`) CIFAR-10'da int8 training; teşhis modları (karma) ve
 > ölçüm betikleri. Deneylerin hikâyesi: [`docs/README.md`](../docs/README.md).
 > **Shao'daki karşılığı:** IV, Fig. 9 (s. 258). **İlgili kararlar:** D87–D89, D101, D102 (ve D102 ekleri).
@@ -24,13 +27,14 @@
 ## `egit.py` bayrakları
 
 "golden/RTL" sütunu: bayrağın varsayılanı golden modelle ve RTL'le bit-exact mı (`kontrol_hizli.py` bayraksız hâli `dizi_golden.py`'ye karşı
-doğrular). Teşhis bayrakları yalnız yazılım modelinde var; donanımda karşılıkları yok.
+doğrular). Teşhis değerleri golden/RTL'in varsayılan yolunda yok (RTL'de hiç yok; `--alt niti` ve `--doyma`'nın karşılığı golden'da `sru_golden.py`'nin
+anahtarları olarak duruyor).
 
 **Ağ ve çalıştırma**
 
 | Bayrak | Varsayılan | Ne yapar | golden/RTL |
 |---|---|---|---|
-| `--ag` | `vgg16like` | ağ: `vgg16like` (D101, 14 katman, tamamen conv), `vgg16like_d87` (eski hâli), `vgg16like_shao`, `vgg16`, `vggsmall7` (NITI'nin ağı) | — |
+| `--ag` | `vgg16like` | ağ: `vgg16like` (D101, 14 katman, tamamen conv), `vgg16like_d87` (eski hâli), `vgg16like_shao`, `vgg16`, `vggsmall7` (NITI'nin ağı) | yalnız `vgg16like` RTL'e eşlenir; diğerleri yalnız yazılımda (max-pool/FC RTL'de yok) |
 | `--mod` | `int` | `int`: tam int8 (`hizli_model`); `float`: float32 referansı; `karma`: forward int8, backward ve update float (`karma.py`, teşhis) | `int` = bit-exact |
 | `--epoch` | 200 | takvimin uzunluğu (m_u ve öğrenme oranı takvimi buna göre) | — |
 | `--dur` | 0 | > 0: takvim `--epoch`'a göre kalır, bu kadar epoch sonra durur (30 epoch'luk teşhis run'ları) | — |
@@ -62,7 +66,7 @@ Run başına ayarlar: [`results/README.md`](results/README.md).
 
 Run'lar bu bilgisayarda alındı: NVIDIA GeForce RTX 3060 Laptop GPU (CUDA 12.6), PyTorch 2.14 (`+cu126`), Python 3.14; 30.11'de
 ölçülen sürümler. Süreler (`egri.csv`'nin `sure_s` sütunundan): tam int8 VGG16-like 200 epoch ≈ 15,3 saat (~275 s/epoch), float32 200
-epoch ≈ 2,2 saat (~39 s/epoch), karma 30 epoch ≈ 1 saat. Veri yükleyici işçisi başına ~0,76 GB RAM (`--isci`).
+epoch ≈ 2,2 saat (~39 s/epoch), karma 30 epoch ≈ 1–2,3 saat (K0 1,0, K1 1,4, K2 2,3 saat). Veri yükleyici işçisi başına ~0,76 GB RAM (`--isci`).
 `--mod int` GPU'da `hizli_model.py` ile çalışır (`dizi_golden.py`'nin bit-exact kopyası); CUDA yoksa CPU'ya düşer (bu durumda süre ölçülmedi).
 
 ## Nasıl çalıştırılır

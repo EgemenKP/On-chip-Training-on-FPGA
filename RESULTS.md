@@ -58,13 +58,15 @@ Etiketler: `[Ölçüldü]` araçla ölçülen sayı; `[Çıkarım]` makalede yaz
 | VGG16-like float32, 200. epoch (iskeletin tavanı) | — | %16,1 (test doğruluğu %83,9) `[Ölçüldü]` |
 
 Bu int8 sonucu `hizli_model`'in teşhis bayraklarıyla alındı (görüntü başına G, a/e için round-to-nearest, m_u 5 → 4 → 3 ile
-kesir 4); golden/RTL aritmetiği bu ayarları henüz içermiyor. Aşağıdaki tablo 06–07.11'deki ilk durumdur (tarihsel).
+kesir 4); golden/RTL aritmetiği bu ayarları henüz içermiyor.
 
-![Fig. 9 karşılığı: epoch'a göre test hatası, VGG16-like int8 ve float32](training/results/fig9.png)
+![Fig. 9 karşılığı: epoch'a göre test hatası; VGG16-like int8 (teşhis ayarları: görüntü başına G, a/e round, kesir 4) ve float32](training/results/fig9.png)
 
 Grafik `training/tools/fig9_ciz.py` ile git'teki `egri.csv`'lerden üretildi (int8: son %26,12, en düşük %25,40; float32: son %16,09,
 en düşük %15,90). Shao'nun eğrisi çizilmedi: verisi yok; şekilden okunan değeri ~%12 (200. epoch). Run'ların dizini ve ayarları:
 [`training/results/README.md`](training/results/README.md).
+
+Aşağıdaki tablo 06–07.11'deki ilk durumdur (tarihsel; bayraksız, yani donanımın bit-exact modeliyle).
 
 **İlk durum (06–07.11):**
 
