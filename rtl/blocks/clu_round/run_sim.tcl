@@ -1,13 +1,13 @@
 # =============================================================================
 #  run_sim.tcl — CLU stokastik yuvarlama birimini (stok_yuvarla) Vivado XSIM'de dogrular
 # -----------------------------------------------------------------------------
-#  Rtl: rtl/clu_yuvarlama/  Vektorler: models/clu_yuvarlama/vektorler/
+#  Rtl: rtl/blocks/clu_round/  Vektorler: golden/clu_round/vectors/
 #  Kullanim:
 #    1) Repo klasorunu bosluk ve Turkce karakter icermeyen bir yola koy,
 #       or. C:/ProjeWithOmer-main
 #    2) Vivado'yu ac. Acik bir proje varsa kapat (File > Close Project).
 #    3) Alttaki Tcl Console'a yaz (ters bolu \ yerine duz bolu / kullan):
-#           source C:/ProjeWithOmer-main/rtl/clu_yuvarlama/run_sim.tcl
+#           source C:/.../rtl/blocks/clu_round/run_sim.tcl
 #  Script kendi klasorunde gecici bir proje (vivado_sim/) kurar, tb_stok_yuvarla'yi calistirir
 #  ve en sonda OZET basligi altinda SONUC satirini yazar. Beklenen:
 #           SONUC tb_stok_yuvarla: PASS 40960/40960
@@ -17,8 +17,8 @@
 # =============================================================================
 
 set kok  [file normalize [file dirname [info script]]]
-set repo [file dirname [file dirname $kok]]
-set vek  "$repo/models/clu_yuvarlama/vektorler"
+set repo [file dirname [file dirname [file dirname $kok]]]   ;# rtl/blocks/<blok> -> repo koku
+set vek  "$repo/golden/clu_round/vectors"
 set pdir "$kok/vivado_sim"
 set pad  "clu_yuvarlama_sim"
 

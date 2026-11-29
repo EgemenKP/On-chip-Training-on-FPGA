@@ -1,15 +1,15 @@
 # =============================================================================
-#  run_sim.tcl — PE testlerini Vivado XSIM'de calistirir (rtl/pe/)
+#  run_sim.tcl — PE testlerini Vivado XSIM'de calistirir (rtl/blocks/pe/)
 # -----------------------------------------------------------------------------
 #  Iki kosu, ayni testbench'ler (Egemen'in tb_pe_*.sv'leri, DEGISMEDEN):
 #    ASIL     : Egemen'in bes devresi (pe_chain3, pe_fp_s2, pe_bp_s2, pe_wg_s1, pe_wg_s2)
 #    BIRLESIK : pe_birlesik.v (Shao Fig. 2, tek PE, 9 MAC; D69), pe_birlesik_kabuklar.sv
 #               uzerinden (kabuklar Egemen'in modul adlarini tasir, o yuzden ayri proje)
-#  Vektorler: models/pe/pe_vectors/ (Omer'in pe_golden.py'si)
+#  Vektorler: golden/pe/vectors/ (Omer'in pe_golden.py'si)
 #  Kullanim:
 #    1) Repo klasorunu bosluk ve Turkce karakter icermeyen bir yola koy.
 #    2) Vivado'yu ac. Acik bir proje varsa kapat (File > Close Project).
-#    3) Tcl Console'a yaz:   source C:/.../final/rtl/pe/run_sim.tcl
+#    3) Tcl Console'a yaz:   source C:/.../rtl/blocks/pe/run_sim.tcl
 #  Beklenen (OZET basligi altinda), her iki kosu icin:
 #    SONUC tb_pe_chain3: PASS 38/38       (FP s1)
 #    SONUC tb_pe_fp_s1_run: PASS 38/38
@@ -24,8 +24,8 @@
 # =============================================================================
 
 set kok  [file normalize [file dirname [info script]]]
-set repo [file dirname [file dirname $kok]]
-set vek  "$repo/models/pe/pe_vectors"
+set repo [file dirname [file dirname [file dirname $kok]]]   ;# rtl/blocks/<blok> -> repo koku
+set vek  "$repo/golden/pe/vectors"
 
 if {[regexp {[^A-Za-z0-9_./:\-]} $repo]} {
     puts "UYARI: Klasor yolunda bosluk ya da Turkce/ozel karakter var: $repo"

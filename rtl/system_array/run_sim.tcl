@@ -5,17 +5,17 @@
 #    tb_pe_dizi     : pe_dizi (256 pe_birlesik + PE ici Psum FIFO, D72-D75), 256 ayri
 #                     pe_birlesik + testbench'te yazilmis FIFO referansina karsi, her cevrim
 #    tb_grup_kurucu : grup_kurucu + sru_array (16 kanal), dizi golden'inin gruplarina karsi
-#                     (D76; vektorler models/sistem/adim5_vektorleri/, ag1 ve ag2)
+#                     (D76; vektorler golden/system/vectors/array/, ag1 ve ag2)
 #    tb_on_getirme  : veri/agirlik tamponlari + on_getirme (GMS'li), dizili sistem golden'inin izine karsi (D90)
 #    tb_dizi_motoru : dizi motoru (on-getirme + dizi + grup + LMS + yazma), golden'in komut listesiyle; son
 #                     tampon golden'in son haliyle (D91; ag1, ag2, ag3, ag4)
 #    tb_fsm_dizi    : master_controller_dizi, golden'in komut listesine karsi (D92)
 #    tb_sistem_dizi : tam sistem (FSM + motor + CLU + WU + tamponlar), bir egitim adimi uctan uca (D93)
-#  Bolucu IP'si (CLU, yalnizca tb_sistem_dizi): rtl/clu/ip/div_gen_0Z.xci gecici projeye kopyalanip uretilir;
-#  bulunamaz ya da uretilemezse rtl/clu/sim_model/ altindaki davranissal model kullanilir ve OZET'te yazilir.
+#  Bolucu IP'si (CLU, yalnizca tb_sistem_dizi): rtl/blocks/clu/ip/div_gen_0Z.xci gecici projeye kopyalanip uretilir;
+#  bulunamaz ya da uretilemezse rtl/blocks/clu/sim_model/ altindaki davranissal model kullanilir ve OZET'te yazilir.
 #  Kullanim:
 #    1) Vivado'yu ac. Acik bir proje varsa kapat (File > Close Project).
-#    2) Tcl Console'a yaz:   source C:/.../final/rtl/dizi/run_sim.tcl
+#    2) Tcl Console'a yaz:   source C:/.../rtl/system_array/run_sim.tcl
 #    Yalnizca bazi testler:   set sadece {tb_sistem_dizi} ; source .../run_sim.tcl
 #  Beklenen (OZET basligi altinda):
 #    BOLUCU: gercek IP (...)
@@ -38,7 +38,7 @@ set kok  [file normalize [file dirname [info script]]]
 set repo [file dirname [file dirname $kok]]
 set pdir "$kok/vivado_sim"
 set pad  "dizi_sim"
-set vek  "$repo/models/sistem/adim5_vektorleri"
+set vek  "$repo/golden/system/vectors/array"
 
 if {[regexp {[^A-Za-z0-9_./:\-]} $repo]} {
     puts "UYARI: Klasor yolunda bosluk ya da Turkce/ozel karakter var: $repo"
@@ -51,8 +51,8 @@ if {[file exists $pdir]} {
     if {[catch {file delete -force $pdir}]} { set pdir "$kok/vivado_sim_[clock seconds]" }
 }
 
-# ---- Bolucu IP'si ve parca (rtl/sistem/run_sim.tcl ile ayni) ----
-set xci "$repo/rtl/clu/ip/div_gen_0Z.xci"
+# ---- Bolucu IP'si ve parca (rtl/system_step4/run_sim.tcl ile ayni) ----
+set xci "$repo/rtl/blocks/clu/ip/div_gen_0Z.xci"
 if {![file exists $xci]} { set xci "" }
 set parca ""
 if {$xci ne ""} {
@@ -79,14 +79,14 @@ set rtl {}
 foreach ad {pe_dizi grup_kurucu veri_tamponu agirlik_tamponu on_getirme dizi_motoru master_controller_dizi sistem_dizi} {
     lappend rtl "$kok/$ad.v"
 }
-foreach ad {pe/mac pe/mac_dsp pe/pe_birlesik sistem/psum_fifo fe/relu_unit fe/wu_unit fe/fe_top \
-            clu/max_tree clu/clu_top clu/epu clu/teu clu/adder_tree clu/div_stage_ip} {
+foreach ad {blocks/pe/mac blocks/pe/mac_dsp blocks/pe/pe_birlesik system_step4/psum_fifo blocks/fe/relu_unit blocks/fe/wu_unit blocks/fe/fe_top \
+            blocks/clu/max_tree blocks/clu/clu_top blocks/clu/epu blocks/clu/teu blocks/clu/adder_tree blocks/clu/div_stage_ip} {
     lappend rtl "$repo/rtl/$ad.v"
 }
-add_files -norecurse [concat $rtl [glob "$repo/rtl/sru/*.v"]]
+add_files -norecurse [concat $rtl [glob "$repo/rtl/blocks/sru/*.v"]]
 
-set davranissal "$repo/rtl/clu/sim_model/div_gen_0Z_davranissal.v"
-set bolucu "davranissal model (rtl/clu/sim_model/div_gen_0Z_davranissal.v) - gercek IP bulunamadi"
+set davranissal "$repo/rtl/blocks/clu/sim_model/div_gen_0Z_davranissal.v"
+set bolucu "davranissal model (rtl/blocks/clu/sim_model/div_gen_0Z_davranissal.v) - gercek IP bulunamadi"
 if {$xci ne ""} {
     set ipdir "$pdir/ip/div_gen_0Z"
     file mkdir $ipdir
@@ -104,7 +104,7 @@ if {$xci ne ""} {
         add_files -norecurse [list $davranissal]
         set bolucu "davranissal model - IP okunamadi: $hata"
     } else {
-        set bolucu "gercek IP (rtl/clu/ip/div_gen_0Z.xci, parca $parca)"
+        set bolucu "gercek IP (rtl/blocks/clu/ip/div_gen_0Z.xci, parca $parca)"
     }
 } else {
     add_files -norecurse [list $davranissal]

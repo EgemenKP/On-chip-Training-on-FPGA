@@ -16,8 +16,8 @@
 #    bellek tepe 13,2 GB (on_getirme'nin saatsiz akisi: yazmac olarak kurulan satir tamponlari + 256'ya 1 mux'lar).
 #    Bu ayar kaynak sayisi icindir; gercek zamanlama place & route'tan alinir. Kapatmak icin: set hizli 0
 #  Kullanim (Vivado Tcl Console ya da vivado -mode batch -source sentez.tcl):
-#      set asama dizi ; source .../final/rtl/dizi/sentez.tcl
-#  Ciktilar: final/rtl/dizi/sentez_cikti/ (raporlar ve checkpoint'ler; git disi)
+#      set asama dizi ; source .../rtl/system_array/sentez.tcl
+#  Ciktilar: rtl/system_array/sentez_cikti/ (raporlar ve checkpoint'ler; git disi)
 #  Yazan: Claude, 04.11.2026 (final/, Adim 5b-3f)
 # =============================================================================
 
@@ -53,7 +53,7 @@ proc raporla {cikti ad} {
 
 if {$asama eq "dizi"} {
     create_project -in_memory -part $parca
-    read_verilog [list "$kok/pe_dizi.v" "$repo/rtl/pe/mac_dsp.v" "$repo/rtl/pe/pe_birlesik.v" "$repo/rtl/sistem/psum_fifo.v"]
+    read_verilog [list "$kok/pe_dizi.v" "$repo/rtl/blocks/pe/mac_dsp.v" "$repo/rtl/blocks/pe/pe_birlesik.v" "$repo/rtl/system_step4/psum_fifo.v"]
     saat_xdc $cikti
     synth_design -top pe_dizi -part $parca -mode out_of_context -flatten_hierarchy $duzlestir {*}$sentez_ek
     write_checkpoint -force "$cikti/dizi_sentez.dcp"
@@ -65,7 +65,7 @@ if {$asama eq "dizi"} {
     foreach ad {veri_tamponu agirlik_tamponu on_getirme dizi_motoru master_controller_dizi sistem_dizi} {
         lappend rtl "$kok/$ad.v"
     }
-    foreach ad {fe/relu_unit fe/wu_unit fe/fe_top clu/max_tree clu/clu_top clu/epu clu/teu clu/adder_tree clu/div_stage_ip} {
+    foreach ad {blocks/fe/relu_unit blocks/fe/wu_unit blocks/fe/fe_top blocks/clu/max_tree blocks/clu/clu_top blocks/clu/epu blocks/clu/teu blocks/clu/adder_tree blocks/clu/div_stage_ip} {
         lappend rtl "$repo/rtl/$ad.v"
     }
     # pe_dizi kara kutu: yalnizca portlari (pe_dizi.v ile ayni)
@@ -82,11 +82,11 @@ module pe_dizi #(parameter R = 16, parameter C = 16, parameter PS_DERINLIK = 64,
 endmodule}
     close $kanal
     lappend rtl $kutu
-    read_verilog [concat $rtl [glob "$repo/rtl/sru/*.v"]]
+    read_verilog [concat $rtl [glob "$repo/rtl/blocks/sru/*.v"]]
     # Bolucu IP'si: kopya, gen_directory duzeltmesi, ust modulle birlikte sentez
     set ipdir "$cikti/ip/div_gen_0Z"
     file mkdir $ipdir
-    file copy -force "$repo/rtl/clu/ip/div_gen_0Z.xci" "$ipdir/div_gen_0Z.xci"
+    file copy -force "$repo/rtl/blocks/clu/ip/div_gen_0Z.xci" "$ipdir/div_gen_0Z.xci"
     set kanal [open "$ipdir/div_gen_0Z.xci" r] ; set icerik [read $kanal] ; close $kanal
     if {[regsub {"gen_directory":\s*"[^"]*"} $icerik {"gen_directory": "./gen"} icerik]} {
         set kanal [open "$ipdir/div_gen_0Z.xci" w] ; puts -nonewline $kanal $icerik ; close $kanal

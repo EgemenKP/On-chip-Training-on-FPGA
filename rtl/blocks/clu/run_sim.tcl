@@ -1,23 +1,23 @@
 # =============================================================================
-#  run_sim.tcl — CLU testini Vivado XSIM'de calistirir (rtl/clu/)
+#  run_sim.tcl — CLU testini Vivado XSIM'de calistirir (rtl/blocks/clu/)
 # -----------------------------------------------------------------------------
-#  Test: tb_clu (Egemen'in clu_top.v'si, golden: models/clu/golden_model.py, vectors.txt)
-#  Bolucu IP'si: rtl/clu/ip/div_gen_0Z.xci gecici projeye kopyalanip uretilir. Bulunamaz ya da
-#    uretilemezse rtl/clu/sim_model/ altindaki davranissal model kullanilir ve OZET'te yazilir.
+#  Test: tb_clu (Egemen'in clu_top.v'si, golden: golden/clu/golden_model.py, vectors.txt)
+#  Bolucu IP'si: rtl/blocks/clu/ip/div_gen_0Z.xci gecici projeye kopyalanip uretilir. Bulunamaz ya da
+#    uretilemezse rtl/blocks/clu/sim_model/ altindaki davranissal model kullanilir ve OZET'te yazilir.
 #  Kullanim:
 #    1) Repo klasorunu bosluk ve Turkce karakter icermeyen bir yola koy.
 #    2) Vivado'yu ac. Acik bir proje varsa kapat (File > Close Project).
-#    3) Tcl Console'a yaz:   source C:/.../final/rtl/clu/run_sim.tcl
+#    3) Tcl Console'a yaz:   source C:/.../rtl/blocks/clu/run_sim.tcl
 #  Beklenen (OZET basligi altinda):
 #    BOLUCU: gercek IP (...)
 #    SONUC tb_clu: PASS 40/40
 #  tb_clu sonuc dosyasi yazmiyor; sonuc simulate.log'daki "TOPLAM: n test, k GECTI, h BASARISIZ"
 #  satirindan okunur. Script bu klasorde gecici bir proje (vivado_sim/) kurar.
-#  Yazan: Claude, 03.11.2026 (final/; IP kismi rtl/fe/run_sim.tcl'den)
+#  Yazan: Claude, 03.11.2026 (final/; IP kismi rtl/blocks/fe/run_sim.tcl'den)
 # =============================================================================
 
 set kok  [file normalize [file dirname [info script]]]
-set repo [file dirname [file dirname $kok]]
+set repo [file dirname [file dirname [file dirname $kok]]]   ;# rtl/blocks/<blok> -> repo koku
 set pdir "$kok/vivado_sim"
 set pad  "clu_sim"
 
@@ -32,8 +32,8 @@ if {[file exists $pdir]} {
     if {[catch {file delete -force $pdir}]} { set pdir "$kok/vivado_sim_[clock seconds]" }
 }
 
-# ---- Bolucu IP'si ve parca (rtl/fe/run_sim.tcl ile ayni) ----
-set xci "$repo/rtl/clu/ip/div_gen_0Z.xci"
+# ---- Bolucu IP'si ve parca (rtl/blocks/fe/run_sim.tcl ile ayni) ----
+set xci "$repo/rtl/blocks/clu/ip/div_gen_0Z.xci"
 if {![file exists $xci]} { set xci "" }
 set parca ""
 if {$xci ne ""} {
@@ -64,7 +64,7 @@ foreach ad {max_tree clu_top epu teu adder_tree div_stage_ip} { lappend rtl "$ko
 add_files -norecurse $rtl
 
 set davranissal "$kok/sim_model/div_gen_0Z_davranissal.v"
-set bolucu "davranissal model (rtl/clu/sim_model/div_gen_0Z_davranissal.v) - gercek IP bulunamadi"
+set bolucu "davranissal model (rtl/blocks/clu/sim_model/div_gen_0Z_davranissal.v) - gercek IP bulunamadi"
 if {$xci ne ""} {
     set ipdir "$pdir/ip/div_gen_0Z"
     file mkdir $ipdir
@@ -82,7 +82,7 @@ if {$xci ne ""} {
         add_files -norecurse [list $davranissal]
         set bolucu "davranissal model - IP okunamadi: $hata"
     } else {
-        set bolucu "gercek IP (rtl/clu/ip/div_gen_0Z.xci, parca $parca)"
+        set bolucu "gercek IP (rtl/blocks/clu/ip/div_gen_0Z.xci, parca $parca)"
     }
 } else {
     add_files -norecurse [list $davranissal]
@@ -94,7 +94,7 @@ set_property top_lib xil_defaultlib [get_filesets sim_1]
 update_compile_order -fileset sim_1
 set calisma "$pdir/$pad.sim/sim_1/behav/xsim"
 file mkdir $calisma
-file copy -force "$repo/models/clu/vectors.txt" $calisma
+file copy -force "$repo/golden/clu/vectors/vectors.txt" $calisma
 
 set ozet [list "BOLUCU: $bolucu"]
 catch {set_property -name {xsim.simulate.runtime} -value {all} -objects [get_filesets sim_1]}

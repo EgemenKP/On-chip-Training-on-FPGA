@@ -2,18 +2,18 @@
 #  run_sim.tcl — Fonksiyon motoru (Adim 3) testlerini Vivado XSIM'de calistirir
 # -----------------------------------------------------------------------------
 #  Testler:
-#    tb_relu        : ReLU birimi (rtl/fe/relu_unit.v)
-#    tb_wu          : agirlik guncelleme birimi (rtl/fe/wu_unit.v)
-#    tb_fe_top     : fonksiyon motoru ust modulu: ReLU + WU + CLU (rtl/fe/fe_top.v, D62)
-#  Vektorler: models/fe/fe_vektorleri/
-#  Bolucu IP'si: rtl/clu/ip/div_gen_0Z.xci (gecici projeye kopyalanip uretilir).
-#    Bulunamaz ya da uretilemezse rtl/clu/sim_model/ altindaki davranissal model
+#    tb_relu        : ReLU birimi (rtl/blocks/fe/relu_unit.v)
+#    tb_wu          : agirlik guncelleme birimi (rtl/blocks/fe/wu_unit.v)
+#    tb_fe_top     : fonksiyon motoru ust modulu: ReLU + WU + CLU (rtl/blocks/fe/fe_top.v, D62)
+#  Vektorler: golden/fe/vectors/
+#  Bolucu IP'si: rtl/blocks/clu/ip/div_gen_0Z.xci (gecici projeye kopyalanip uretilir).
+#    Bulunamaz ya da uretilemezse rtl/blocks/clu/sim_model/ altindaki davranissal model
 #    kullanilir ve bu OZET'te yazilir.
 #  Kullanim:
 #    1) Repo klasorunu bosluk ve Turkce karakter icermeyen bir yola koy,
 #       or. C:/ProjeWithOmer-main
 #    2) Vivado'yu ac. Acik bir proje varsa kapat (File > Close Project).
-#    3) Tcl Console'a yaz:   source C:/ProjeWithOmer-main/rtl/fe/run_sim.tcl
+#    3) Tcl Console'a yaz:   source C:/.../rtl/blocks/fe/run_sim.tcl
 #  Beklenen (OZET basligi altinda):
 #    BOLUCU: gercek IP (...)
 #    SONUC tb_relu: PASS 196608/196608
@@ -25,15 +25,15 @@
 #  uyarlanmis birlesimi). Sahte Vivado komutlariyla ve Icarus ile denendi.
 #  03.11 eki: IP'nin uretilen dosyalari gecici projenin icinde (gen_directory duzeltmesi);
 #  hata olursa butun log'lardaki ERROR satirlari OZET'e yaziliyor.
-#  04.11: tb_sru_gradyan bu script'ten cikarildi; rtl/sru/run_sim.tcl'de calisiyor (D70).
+#  04.11: tb_sru_gradyan bu script'ten cikarildi; rtl/blocks/sru/run_sim.tcl'de calisiyor (D70).
 #  Burada tek sim_1 fileset'inde launch_simulation hata verdi (log'da ERROR yok, kok neden
 #  bulunamadi); ayni dosya setiyle komut satirinda xsim 1865/1865 PASS.
 #  (Ekrana yazilan mesajlar ASCII.)
 # =============================================================================
 
 set kok  [file normalize [file dirname [info script]]]
-set repo [file dirname [file dirname $kok]]
-set vek  "$repo/models/fe/fe_vektorleri"
+set repo [file dirname [file dirname [file dirname $kok]]]   ;# rtl/blocks/<blok> -> repo koku
+set vek  "$repo/golden/fe/vectors"
 set pdir "$kok/vivado_sim"
 set pad  "fe_sim"
 
@@ -57,7 +57,7 @@ if {[file exists $pdir]} {
 }
 
 # ---- Bolucu IP'si ve parca ----
-set xci "$repo/rtl/clu/ip/div_gen_0Z.xci"
+set xci "$repo/rtl/blocks/clu/ip/div_gen_0Z.xci"
 if {![file exists $xci]} { set xci "" }
 
 # IP varsa IP'nin uretildigi parca kullanilir (parca degisirse IP kilitlenebilir),
@@ -91,16 +91,16 @@ if {$parca eq ""} {
 }
 
 # ---- Tasarim kaynaklari ----
-set rtl [list "$repo/rtl/fe/relu_unit.v" "$repo/rtl/fe/wu_unit.v" "$repo/rtl/fe/fe_top.v"]
-set rtl [concat $rtl [glob "$repo/rtl/sru/*.v"]]
-# final/ (D70): rtl/sru/ tek, birlesik SRU (hedef girisi + 64 grup); CLU Egemen'in
-foreach ad {clu/max_tree clu/clu_top clu/epu clu/teu clu/adder_tree clu/div_stage_ip} {
+set rtl [list "$repo/rtl/blocks/fe/relu_unit.v" "$repo/rtl/blocks/fe/wu_unit.v" "$repo/rtl/blocks/fe/fe_top.v"]
+set rtl [concat $rtl [glob "$repo/rtl/blocks/sru/*.v"]]
+# final/ (D70): rtl/blocks/sru/ tek, birlesik SRU (hedef girisi + 64 grup); CLU Egemen'in
+foreach ad {blocks/clu/max_tree blocks/clu/clu_top blocks/clu/epu blocks/clu/teu blocks/clu/adder_tree blocks/clu/div_stage_ip} {
     lappend rtl "$repo/rtl/$ad.v"
 }
 add_files -norecurse $rtl
 
-set davranissal "$repo/rtl/clu/sim_model/div_gen_0Z_davranissal.v"
-set bolucu "davranissal model (rtl/clu/sim_model/div_gen_0Z_davranissal.v) - gercek IP bulunamadi"
+set davranissal "$repo/rtl/blocks/clu/sim_model/div_gen_0Z_davranissal.v"
+set bolucu "davranissal model (rtl/blocks/clu/sim_model/div_gen_0Z_davranissal.v) - gercek IP bulunamadi"
 if {$xci ne ""} {
     # IP gecici projeye kopyalanir; uretilen dosyalar repoya yazilmaz
     set ipdir "$pdir/ip/div_gen_0Z"
@@ -126,7 +126,7 @@ if {$xci ne ""} {
         add_files -norecurse [list $davranissal]
         set bolucu "davranissal model - IP okunamadi: $hata"
     } else {
-        set bolucu "gercek IP (rtl/clu/ip/div_gen_0Z.xci, parca $parca)"
+        set bolucu "gercek IP (rtl/blocks/clu/ip/div_gen_0Z.xci, parca $parca)"
     }
 } else {
     add_files -norecurse [list $davranissal]

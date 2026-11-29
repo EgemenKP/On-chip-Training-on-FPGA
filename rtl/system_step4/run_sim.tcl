@@ -1,9 +1,9 @@
 # =============================================================================
-#  run_sim.tcl — Adim 4 (tam sistem) testlerini Vivado XSIM'de calistirir (rtl/sistem/)
+#  run_sim.tcl — Adim 4 (tam sistem) testlerini Vivado XSIM'de calistirir (rtl/system_step4/)
 #    tb_fsm       : master controller (FSM) + Max Regs (02.11)
 #    tb_sru_buyuk : SRU'nun 64 gruplu tamponu (D63, 03.11)
 #    tb_pe_blok   : PE sarmalayicisi + Psum FIFO (03.11)
-#    tb_pe_birlesik: tek PE (rtl/pe/pe_birlesik.v, 9 MAC, D69), eski sarmalayiciya karsi (final/)
+#    tb_pe_birlesik: tek PE (rtl/blocks/pe/pe_birlesik.v, 9 MAC, D69), eski sarmalayiciya karsi (final/)
 #    tb_veriyolu  : Paket 2: komut yurutucusu + PE motoru + SRU + GMS FIFO + fonksiyon
 #                   motoru (CLU dahil) + bellek; ag1 ve ag2'nin bir egitim adimi (03.11)
 #    tb_sistem    : Paket 3: tam sistem (FSM + veri yolu); komutlari FSM uretir (03.11)
@@ -13,21 +13,21 @@
 #       or. C:/ProjeWithOmer-main
 #    2) Vivado'yu ac. Acik bir proje varsa kapat (File > Close Project).
 #    3) Alttaki Tcl Console'a yaz (ters bolu \ yerine duz bolu / kullan):
-#           source C:/ProjeWithOmer-main/rtl/sistem/run_sim.tcl
-#  Kullanilan dosyalar: rtl/sistem/ (bu klasor), rtl/sru/ (birlesik SRU, D70), rtl/fe/,
-#  rtl/pe/ (pe_birlesik + Egemen'in referans devreleri) ve rtl/clu/; vektorler
-#  models/sistem/adim4_vektorleri/
+#           source C:/.../rtl/system_step4/run_sim.tcl
+#  Kullanilan dosyalar: rtl/system_step4/ (bu klasor), rtl/blocks/sru/ (birlesik SRU, D70), rtl/blocks/fe/,
+#  rtl/blocks/pe/ (pe_birlesik + Egemen'in referans devreleri) ve rtl/blocks/clu/; vektorler
+#  golden/system/vectors/step4/
 #  Script kendi klasorunde gecici bir proje (vivado_sim/) kurar, testleri sirayla
 #  calistirir ve en sonda OZET basligi altinda SONUC satirlarini yazar. Beklenen:
-#           BOLUCU: gercek IP (rtl/clu/ip/div_gen_0Z.xci, ...)
+#           BOLUCU: gercek IP (rtl/blocks/clu/ip/div_gen_0Z.xci, ...)
 #           SONUC tb_fsm: PASS 6206/6206 (3 tur: ag1, ag2, ag1; 4633 komut, 1564 Max Regs olayi)
 #           SONUC tb_sru_buyuk: PASS 8508/8508
 #           SONUC tb_pe_blok: PASS 380490/380490
 #           SONUC tb_pe_birlesik: PASS 80357/80357
 #           SONUC tb_veriyolu: PASS 71048/71048
 #           SONUC tb_sistem: PASS 21415/21415 (3 tur: ag1, ag2, ag1, aralarinda reset yok)
-#  Bolucu IP'si (CLU icin): rtl/clu/ip/div_gen_0Z.xci gecici projeye kopyalanip uretilir. Bulunamaz
-#  ya da uretilemezse rtl/clu/sim_model/ altindaki davranissal model kullanilir ve OZET'te yazilir.
+#  Bolucu IP'si (CLU icin): rtl/blocks/clu/ip/div_gen_0Z.xci gecici projeye kopyalanip uretilir. Bulunamaz
+#  ya da uretilemezse rtl/blocks/clu/sim_model/ altindaki davranissal model kullanilir ve OZET'te yazilir.
 #  Yazan: Claude, 02.11.2026 (tb_fsm), 03.11.2026 (diger testler, IP). tb_fsm, tb_sru_buyuk,
 #  tb_pe_blok, tb_veriyolu Vivado'da gecti; tb_sistem sahte Vivado komutlariyla ve Icarus ile denendi.
 #  (Ekrana yazilan mesajlar, Vivado konsolunda bozuk gorunmesin diye ASCII.)
@@ -35,7 +35,7 @@
 
 set kok  [file normalize [file dirname [info script]]]
 set repo [file dirname [file dirname $kok]]
-set vek  "$repo/models/sistem/adim4_vektorleri"
+set vek  "$repo/golden/system/vectors/step4"
 set pdir "$kok/vivado_sim"
 set pad  "adim4_sim"
 
@@ -60,7 +60,7 @@ if {[file exists $pdir]} {
 }
 
 # ---- Bolucu IP'si ve parca ----
-set xci "$repo/rtl/clu/ip/div_gen_0Z.xci"
+set xci "$repo/rtl/blocks/clu/ip/div_gen_0Z.xci"
 if {![file exists $xci]} { set xci "" }
 
 # IP varsa IP'nin uretildigi parca kullanilir (parca degisirse IP kilitlenebilir),
@@ -99,20 +99,20 @@ foreach ad {master_controller maks_reg pe_sarmalayici psum_fifo pe_motoru grup_f
             komut_yurutucu sistem_veriyolu sistem_ust} {
     lappend rtl "$kok/$ad.v"
 }
-foreach ad {relu_unit wu_unit fe_top} { lappend rtl "$repo/rtl/fe/$ad.v" }
-set rtl [concat $rtl [glob "$repo/rtl/sru/*.v"]]
+foreach ad {relu_unit wu_unit fe_top} { lappend rtl "$repo/rtl/blocks/fe/$ad.v" }
+set rtl [concat $rtl [glob "$repo/rtl/blocks/sru/*.v"]]
 # PE: pe_birlesik (sistemde, D69) + Egemen'in bes devresi (tb_pe_blok / tb_pe_birlesik referansi); CLU
-foreach ad {pe/mac pe/mac_dsp pe/pe_birlesik pe/pe_chain3 pe/pe_fp_s2 \
-            pe/pe_bp_s2 pe/pe_wg_s1 pe/pe_wg_s2 clu/max_tree clu/clu_top clu/epu clu/teu \
-            clu/adder_tree clu/div_stage_ip} {
+foreach ad {blocks/pe/mac blocks/pe/mac_dsp blocks/pe/pe_birlesik blocks/pe/pe_chain3 blocks/pe/pe_fp_s2 \
+            blocks/pe/pe_bp_s2 blocks/pe/pe_wg_s1 blocks/pe/pe_wg_s2 blocks/clu/max_tree blocks/clu/clu_top blocks/clu/epu blocks/clu/teu \
+            blocks/clu/adder_tree blocks/clu/div_stage_ip} {
     lappend rtl "$repo/rtl/$ad.v"
 }
 add_files -norecurse $rtl
 
-set davranissal "$repo/rtl/clu/sim_model/div_gen_0Z_davranissal.v"
-set bolucu "davranissal model (rtl/clu/sim_model/div_gen_0Z_davranissal.v) - gercek IP bulunamadi"
+set davranissal "$repo/rtl/blocks/clu/sim_model/div_gen_0Z_davranissal.v"
+set bolucu "davranissal model (rtl/blocks/clu/sim_model/div_gen_0Z_davranissal.v) - gercek IP bulunamadi"
 if {$xci ne ""} {
-    # IP gecici projeye kopyalanir; uretilen dosyalar rtl/clu/ip/ klasorune yazilmaz
+    # IP gecici projeye kopyalanir; uretilen dosyalar rtl/blocks/clu/ip/ klasorune yazilmaz
     set ipdir "$pdir/ip/div_gen_0Z"
     file mkdir $ipdir
     file copy -force $xci "$ipdir/div_gen_0Z.xci"
@@ -136,14 +136,14 @@ if {$xci ne ""} {
         add_files -norecurse [list $davranissal]
         set bolucu "davranissal model - IP okunamadi: $hata"
     } else {
-        set bolucu "gercek IP (rtl/clu/ip/div_gen_0Z.xci, parca $parca)"
+        set bolucu "gercek IP (rtl/blocks/clu/ip/div_gen_0Z.xci, parca $parca)"
     }
 } else {
     add_files -norecurse [list $davranissal]
 }
 
 # Calistirilacak testler. Yalnizca bazilarini calistirmak icin script'ten once, or.:
-#     set sadece {tb_sistem} ; source C:/ProjeWithOmer-main/rtl/sistem/run_sim.tcl
+#     set sadece {tb_sistem} ; source C:/.../rtl/system_step4/run_sim.tcl
 set testler {tb_fsm tb_sru_buyuk tb_pe_blok tb_pe_birlesik tb_veriyolu tb_sistem}
 if {[info exists ::sadece]} { set testler $::sadece }
 set ozet [list "BOLUCU: $bolucu"]

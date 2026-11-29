@@ -1,5 +1,5 @@
 # =============================================================================
-#  run_sim.tcl — SRU testlerini Vivado XSIM'de calistirir (rtl/sru/, birlesik SRU, D70)
+#  run_sim.tcl — SRU testlerini Vivado XSIM'de calistirir (rtl/blocks/sru/, birlesik SRU, D70)
 # -----------------------------------------------------------------------------
 #  Testler:
 #    tb_bm_official     : bit_length32, resmi sru_bm.txt (D28)
@@ -10,11 +10,11 @@
 #    tb_sru_top         : tek kanal SRU, sru_katman.txt (hedef = 7)
 #    tb_lms_uc          : LMS'in B ve l'si, uc degerler (|-2^31|, D71)
 #    tb_sru_gradyan     : g'nin m_u hedefiyle gecisi + agirlik guncelleme (D40, D61)
-#  Vektorler: models/sru/*.txt, models/fe/fe_vektorleri/wu_katman.txt
+#  Vektorler: golden/sru/vectors/*.txt, golden/fe/vectors/wu_katman.txt
 #  Kullanim:
 #    1) Repo klasorunu bosluk ve Turkce karakter icermeyen bir yola koy.
 #    2) Vivado'yu ac. Acik bir proje varsa kapat (File > Close Project).
-#    3) Tcl Console'a yaz:   source C:/.../final/rtl/sru/run_sim.tcl
+#    3) Tcl Console'a yaz:   source C:/.../rtl/blocks/sru/run_sim.tcl
 #  Beklenen (OZET basligi altinda):
 #    SONUC tb_bm_official: PASS 154/154
 #    SONUC tb_global_max_b: PASS 12/12
@@ -30,7 +30,7 @@
 # =============================================================================
 
 set kok  [file normalize [file dirname [info script]]]
-set repo [file dirname [file dirname $kok]]
+set repo [file dirname [file dirname [file dirname $kok]]]   ;# rtl/blocks/<blok> -> repo koku
 set pdir "$kok/vivado_sim"
 set pad  "sru_sim"
 
@@ -47,10 +47,10 @@ if {[file exists $pdir]} {
 create_project -force $pad $pdir
 
 set rtl [glob "$kok/*.v"]
-lappend rtl "$repo/rtl/clu/max_tree.v" "$repo/rtl/fe/wu_unit.v"
+lappend rtl "$repo/rtl/blocks/clu/max_tree.v" "$repo/rtl/blocks/fe/wu_unit.v"
 add_files -norecurse $rtl
 
-set vektorler [concat [glob "$repo/models/sru/*.txt"] [list "$repo/models/fe/fe_vektorleri/wu_katman.txt"]]
+set vektorler [concat [glob "$repo/golden/sru/vectors/*.txt"] [list "$repo/golden/fe/vectors/wu_katman.txt"]]
 
 # simulate.log'dan sonuc: "SONUC tb: ..." satiri varsa o; yoksa "TOPLAM[ X]=n[,] DOGRU=k[,] HATALI=h"
 proc log_sonucu {tb log} {
