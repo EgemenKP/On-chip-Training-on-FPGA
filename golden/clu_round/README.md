@@ -1,5 +1,9 @@
 # CLU Çıkışı İçin Stokastik Yuvarlama (D8 = c)
 
+> **Durum (29.11.2026):** 💤 Hazır, kullanılmıyor (D60). Vektörler artık [`vectors/`](vectors/) altında (eski adı
+> `vektorler/`). RTL: `rtl/blocks/clu_round/` (`tb_stok_yuvarla` 40.960/40.960).
+> **Not:** Metin 02–03.11'de yazıldı; içindeki yollar eski (eski yolların karşılıkları için `DEVIATIONS.md` sonundaki "Dosya yolu eşlemesi" tablosuna bakın).
+
 > **Hazırlayan:** Claude (Ömer'in isteğiyle), 02.11.2026
 >
 > **Güncelleme (03.11.2026):** Ömer D8 için şimdilik (a)'yı seçti (en yakına yuvarlama; Egemen'in CLU'su böyle). Bu birim **kullanılmıyor**, gerekirse diye hazır duruyor (karar dosyası D60).

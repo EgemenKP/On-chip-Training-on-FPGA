@@ -41,7 +41,7 @@ Aynı ağırlık ve aynı 4 training batch'i üzerinde, int8 yolun her aşaması
 (STE) gradient'iyle kıyaslanır. Katman başına: cosine similarity ve sıfır oranı.
 - Ölçülenler: S2 (CLU e ↔ dL/dlogit), S3 (E_l ↔ dL/dA_l, derinlikle), S4 (Gw ↔ dW), S5 (g8, m_u 3/4/5 ↔ dW).
 - Noktalar: seed 1 başlangıcı ve t200 son ağırlıkları (ara checkpoint yok).
-- Araç: `olc_bp_gradyan.py` + `olc_g8_kosinus.py` mantığı; repo'da `final/models/cifar/teshis/faz1_sadakat.py`.
+- Araç: `olc_bp_gradyan.py` + `olc_g8_kosinus.py` mantığı; repo'da `training/diagnostics/ste_study/faz1_sadakat.py`.
 - **Karar:** son ağırlıklarda ortalama cosine'i bir önceki aşamaya göre ≥ 0,2 düşen aşama birincil şüpheli → Faz 2'de önce o
   ayrılır. Hiçbir aşama düşmüyorsa: tek adım yönü sorun değil, şüphe S5'in dinamiğine (momentum, adım normalizasyonu) kayar.
 - Sınır: cosine nedensellik değildir (SGD gürültüye dayanıklı); Faz 1 yalnız sırayı belirler.
@@ -102,7 +102,7 @@ yani ~2,4 sa.
    "1,5 puan altı gürültü" kuralı bu ölçümden önce yazılmıştı. K0 → K1 ve K1 → tam int farkları gürültü içinde; K0'ın float'tan
    5 puan geride olması gürültüden büyük ama tek seed.
 3. **Faz 3 yapılmadı:** sonraki adım danışmana sorulacak (arm başına 2–3 seed ile sürdürmek mi, burada durmak mı).
-4. **Ölçüm betikleri repo'da:** `final/models/cifar/teshis/` (README'si arm ↔ betik eşleşmesini veriyor).
+4. **Ölçüm betikleri repo'da:** `training/diagnostics/ste_study/` (README'si arm ↔ betik eşleşmesini veriyor).
 
 ## Kim / ne zaman
 27.11: plan ve eşikler Claude tarafından yazıldı, Ego onayladı ("kontrol sende, devam et"); Faz 1–2'yi Claude yürüttü.

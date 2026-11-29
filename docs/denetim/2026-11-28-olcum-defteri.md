@@ -1,6 +1,6 @@
 # Ölçüm defteri: STE incelemesi ve seed tekrarı (27–28.11.2026)
 
-> **Durum:** ⚠️ Kayıt doğru: her deneyin karar kuralı sonuçtan önce yazıldı, sayılar `sonuc/*/egri.csv` dosyalarından.
+> **Durum:** ⚠️ Kayıt doğru: her deneyin karar kuralı sonuçtan önce yazıldı, sayılar `results/*/egri.csv` dosyalarından.
 > Ama K1, K2 ve K3'ün yorumları tek seed'le verildi; defterin son bölümündeki seed tekrarı seed variance'ın ~2,3 puan olduğunu
 > gösterdi ve bu yorumları zayıflattı. En güncel değerlendirme son bölümde.
 > **Soru:** int8 training'in float'a göre kaybettiği puanlar training adımının neresinde doğuyor? Özellikle int8 forward ile
@@ -21,21 +21,21 @@ değil.
 
 | Arm | İçerik | Klasör |
 |---|---|---|
-| Float | float her şey | `sonuc/vgg16like_float200` (ilk 30 epoch) |
-| K0 | karma: int8 forward (görüntü başına G, `--ae round`), float backward/update | `sonuc/f2_K0_karma_T1` |
-| K1 | K0 + backprop error int8 (`--bp_int`) | `sonuc/f2_K1_karma_T2` |
-| K2 | K0 ama ortak G yok (`--gms_yok`, her 16'lık grup kendi ölçeğinde) | `sonuc/f2_K2_karma_gmsyok` |
-| K3 | K0 ama ReLU-backward mask GMS öncesi LMS değerinden | `sonuc/f2_K3_maske` |
-| K4 | tam int8 (t200 ayarı) ama mask LMS'ten | `sonuc/f2_K4_tam_maske`, `..._tohum2` |
-| t200 | tam int8 referansı: seed 1 = sıfırdan 200 epoch run'ının ilk 30 epoch'u; seed 2 = aynı ayarla ayrı 30 epoch run'ı | `sonuc/t200_sifirdan_mu5_k4`, `f2_t200_tohum2` |
+| Float | float her şey | `results/vgg16like_float200` (ilk 30 epoch) |
+| K0 | karma: int8 forward (görüntü başına G, `--ae round`), float backward/update | `results/f2_K0_karma_T1` |
+| K1 | K0 + backprop error int8 (`--bp_int`) | `results/f2_K1_karma_T2` |
+| K2 | K0 ama ortak G yok (`--gms_yok`, her 16'lık grup kendi ölçeğinde) | `results/f2_K2_karma_gmsyok` |
+| K3 | K0 ama ReLU-backward mask GMS öncesi LMS değerinden | `results/f2_K3_maske` |
+| K4 | tam int8 (t200 ayarı) ama mask LMS'ten | `results/f2_K4_tam_maske`, `..._tohum2` |
+| t200 | tam int8 referansı: seed 1 = sıfırdan 200 epoch run'ının ilk 30 epoch'u; seed 2 = aynı ayarla ayrı 30 epoch run'ı | `results/t200_sifirdan_mu5_k4`, `f2_t200_tohum2` |
 
-Betikler: `final/models/cifar/teshis/` (çalışma dizini `final/models/cifar`, örnek: `python teshis/maske_kolu.py test`). Defterin
+Betikler: `training/diagnostics/ste_study/` (çalışma dizini `training`, örnek: `python diagnostics/ste_study/maske_kolu.py test`). Defterin
 ilk hâlinde betikler geçici klasördeydi; 28.11 akşamı repo'ya taşındı.
 
 ## 1. Faz 1: tek adım gradient fidelity
 
 **Neden:** her aşamanın (S2 CLU, S3 BP, S4 WG, S5 g8 update) tek adımda gradient yönünü ne kadar bozduğunu görmek
-(`teshis/faz1_sadakat.py`, 4 batch; çıktı `teshis/faz1_sonuc.txt`). Repo kodu değişmedi; ölçüm betikleri ve mevcut karma modu
+(`diagnostics/ste_study/faz1_sadakat.py`, 4 batch; çıktı `diagnostics/ste_study/faz1_sonuc.txt`). Repo kodu değişmedi; ölçüm betikleri ve mevcut karma modu
 yeterli olduğu için ayrı bir test altyapısı kurulmadı.
 
 **Sağlamalar:** argmax uyumu 1,0000; int E'den hesaplanan float dW ↔ int Gw cosine 1,0000.
@@ -75,7 +75,7 @@ forward'dan STE ile eğitmek. Faz 3 ve STE incelemesi kod değişikliği ister �
   ~0,6, en çok 1,47 (cuDNN nondeterminism). Seed variance o gün ölçülmemişti (bundan büyük olabileceği not edildi).
 - **Önceki ipucu kıyaslanabilir:** K0 (ae round) ep10 42,32 ≈ l_goruntu_G (ae alg1) 41,96 → ae farkı ep10'da önemsiz. ep5–10
   ortalamasında float200'den açık: gms_yok (l_gms) ~1,1 · K0 ~4,0 · goruntu_G (l_) ~5,8.
-- **Mekanizma** (`teshis/gms_mekanizma.py`, 2 batch, salt okuma): STE mask'inin kestiği pozitif activation oranı, layer 1–13 ort.:
+- **Mekanizma** (`diagnostics/ste_study/gms_mekanizma.py`, 2 batch, salt okuma): STE mask'inin kestiği pozitif activation oranı, layer 1–13 ort.:
   başlangıç T1 8,7% · K0 3,9% · gms_yok 0,9%; K0 30. epoch: T1 19,2% · K0 7,9% (layer 1: 21%, layer 2: 14%) · gms_yok 1,3%.
   Göreli L2 hata K0 30. epoch 3,3% / gms_yok 0,8%. Sıra (T1 > K0 > gms_yok) ep10 doğruluk sırasıyla (28 < 42 < 46,5) uyumlu. K0'da
   kesilen oran training'le büyüyor, gms_yok'ta sabit. Bu eşzamanlılık; nedensellik değil.
@@ -92,7 +92,7 @@ kapanma payı = (K2 − 65,39) / 5,04.
 - Çökme (assert 2^32) ≥ 15 epoch'tan sonra olursa yedek pencere ep11–15: K0 47,61 · float 53,49 · açık 5,88; ≥ 51,7 → GMS
   çoğu; ≤ 49,1 → değil. 15'ten önce çökerse sonuç yok sayılır.
 
-**Run:** 27.11 22:03 → 28.11 ~00:20 (`sonuc/f2_K2_karma_gmsyok`), ep1 283 s, test 12,29; ~277 s/epoch, çıkış kodu 0; watchdog
+**Run:** 27.11 22:03 → 28.11 ~00:20 (`results/f2_K2_karma_gmsyok`), ep1 283 s, test 12,29; ~277 s/epoch, çıkış kodu 0; watchdog
 450/600. Not: Git Bash `ps` Windows Python sürecini görmüyor → süreç kontrolü PowerShell (Win32_Process) ile.
 
 **Sonuç:** ep25–30 ort. test **69,83** (float 70,43 · K0 65,39) → kapanma payı (69,83 − 65,39) / 5,04 = **%88**. Kural tetiklendi
@@ -109,7 +109,7 @@ kapanma payı = (K2 − 65,39) / 5,04.
 küçük pozitiflerin gradient'ini keser. K3 yalnız (b)'yi kaldırır. (b) baskınsa düzeltme Shao'nun içinde kalır: mask kaynağı bizim
 D86 kararımız; D78'e göre LMS değeri buffer'da duruyor.
 
-**Kurulum:** `teshis/maske_kolu.py`, `karma.KarmaKatman`'ı çalışma anında `MaskeKatman` ile değiştirir; K0'dan tek fark mask'in ham
+**Kurulum:** `diagnostics/ste_study/maske_kolu.py`, `karma.KarmaKatman`'ı çalışma anında `MaskeKatman` ile değiştirir; K0'dan tek fark mask'in ham
 LMS çıkışından (c8 > 0) alınması. Repo dosyaları değişmedi (Ego: "test amaçlı koş, geri dönülemez duruma girme"). **Sağlama
 PASS** (deterministic cuDNN, 2 batch × {başlangıç, K0 ep30}): MASKE=gms ↔ `karma.py` logit + 14 dW bit-exact; MASKE=lms forward
 aynı; dW cos(lms, gms) başlangıçta ort ~0,94, K0 ep30'da ~0,987 → mask gradient'i gerçekten değiştiriyor.
@@ -128,7 +128,7 @@ donanımda erişilebilir olduğu D78'e dayanan bir varsayım.
 
 ## 6. K4: aynı mask düzeltmesi tam int8'de
 
-**Kurulum:** `teshis/tam_maske.py`, `H._goruntu_adim`'ı çalışma anında `_adim_lms` ile değiştirir; repo kodu aynı (HEAD 3864d86,
+**Kurulum:** `diagnostics/ste_study/tam_maske.py`, `H._goruntu_adim`'ı çalışma anında `_adim_lms` ile değiştirir; repo kodu aynı (HEAD 3864d86,
 t200'ün kodu). t200'den tek fark: BP ReLU-backward mask'i GMS'li aktivasyon yerine LMS c8 > 0. Komut t200 ile aynı + `--dur 30`.
 Kurallar sağlamadan ve run'dan önce yazıldı.
 - Sağlama: MASKE=gms ↔ `H._goruntu_adim` bit-exact (A, E, s_a, s_e, G, W, Wk); MASKE=lms forward aynı. FAIL → run yok.
@@ -149,8 +149,8 @@ ayırt edilemez. Sağlık ep30: ölü görüntü %5,1 (t200 %4,4); diğer göste
 ## 7. Seed tekrarı (Ego: "Tohum tekrarı başlat")
 
 **Kurulum (kurallar run'dan önce):** sıralı (A) t200 seed 2 = `egit.py --mod int --goruntu_G --ae round --guncelleme kesir --mu 5
---kesir 4 --epoch 200 --dur 30 --tohum 2` → `sonuc/f2_t200_tohum2`; ardından (B) K4 seed 2 = aynı komut `tam_maske.py calistir`
-ile → `sonuc/f2_K4_tam_maske_tohum2`. `--tohum` başlatmayı ve data shuffle sırasını değiştirir. Kod HEAD 3864d86, değişmedi. A
+--kesir 4 --epoch 200 --dur 30 --tohum 2` → `results/f2_t200_tohum2`; ardından (B) K4 seed 2 = aynı komut `tam_maske.py calistir`
+ile → `results/f2_K4_tam_maske_tohum2`. `--tohum` başlatmayı ve data shuffle sırasını değiştirir. Kod HEAD 3864d86, değişmedi. A
 çökerse B başlamaz.
 
 **Ölçü:** ep25–30 ort. çift farkları d1 = K4 − t200 (seed 1) = +1,59; d2 = K4_t2 − t200_t2.
@@ -164,7 +164,7 @@ ile → `sonuc/f2_K4_tam_maske_tohum2`. `--tohum` başlatmayı ve data shuffle s
   yalnız yön (d2' > 0); A çökerse karar yok. Sayı tahmini yok.
 
 **Elektrik kesintisi:** t200_t2 07:19'da 30/30 bitmişti. K4_t2 28. epoch'ta kesildi; checkpoint (`durum.pt`, ep28) sağlam, `egri.csv`'nin
-28. satırı kaybolmuştu → log'dan geri yazıldı (yedek `sonuc/yedek_K4t2_elektrik/`, yalnız yerelde), `--devam` ile 29–30 koşuldu
+28. satırı kaybolmuştu → log'dan geri yazıldı (yedek `results/yedek_K4t2_elektrik/`, yalnız yerelde), `--devam` ile 29–30 koşuldu
 (son 2 epoch'ta data shuffle sırası kesintisiz run'dan farklı).
 
 **Sonuç (28.11 17:15):** ep25–30 ort.: t200 t1 62,91 · K4 t1 64,50 · t200 t2 65,17 · K4 t2 65,11. d1 = +1,59, **d2 = −0,06**,

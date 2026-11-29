@@ -5,7 +5,7 @@ anlatır. Donanım (RTL) tarafı ayrı: ana [README](../README.md) ve `DEVIATION
 
 ## Kısa bağlam
 
-Donanımın bit-exact yazılım modeliyle (`final/models/cifar/hizli_model.py`) VGG16-like ağ CIFAR-10'da int8 eğitildi.
+Donanımın bit-exact yazılım modeliyle (`training/hizli_model.py`) VGG16-like ağ CIFAR-10'da int8 eğitildi.
 Başlangıçta 200 epoch'ta yalnız %21,6'ya ulaşabiliyordu. 22–26.11 arasındaki "öğrenme etabı" bunu üç değişiklikle
 düzeltti: SRU'nun ortak üssünü görüntü başına almak, a/e için round-to-nearest ve kesir bitli weight update (m_u 5 +
 kesir 4). Ayrıca bir taşma hatası bulundu. Sonuç: sıfırdan 200 epoch tam int8 **%73,9**; aynı ağın float training'i
@@ -43,9 +43,9 @@ sonuca bakıp yorum uydurmayı engellemek içindi.
 - **Seed:** rastgele sayı üretecinin başlangıç değeri; başlangıç ağırlıklarını ve verinin sırasını belirler (`--tohum`). Aynı kod
   farklı seed'lerle farklı sonuç verir; bu farka **seed variance** denir.
 - **ep25–30 ort.:** 25.–30. epoch'ların ortalama test doğruluğu. Tek epoch 1–2 puan oynadığı için kullanıldı.
-- **Arm:** bir deneydeki tek bir koşul (ör. K0, K1). **t200:** sıfırdan 200 epoch tam int8 run'ı (`sonuc/t200_sifirdan_mu5_k4`).
+- **Arm:** bir deneydeki tek bir koşul (ör. K0, K1). **t200:** sıfırdan 200 epoch tam int8 run'ı (`results/t200_sifirdan_mu5_k4`).
 - **Checkpoint (`durum.pt`):** run'ın kaldığı yerden sürmesi (`--devam`) için kaydedilen ağırlıklar ve durum.
-- **Watchdog:** uzun run'ı izleyen, takılma veya hatada haber veren betik (`teshis/bekci.sh`).
+- **Watchdog:** uzun run'ı izleyen, takılma veya hatada haber veren betik (`diagnostics/ste_study/bekci.sh`).
 - **Cosine similarity:** iki gradient'in yön benzerliği (1 = aynı yön, 0 = ilgisiz).
 - **SGD, lr, momentum:** float training'in optimizer'ı (stochastic gradient descent), adım katsayısı (learning rate) ve önceki
   adımların birikimli etkisi. **CE:** cross-entropy loss.
@@ -86,8 +86,8 @@ sonuca bakıp yorum uydurmayı engellemek içindi.
 ## Kanonik kayıt ve dosyalar
 
 - Ölçümlerin kalıcı ve tek kaydı: `DEVIATIONS.md`, **D102 ekleri** (bu belgeler onu anlatır, onun yerine geçmez).
-- Run eğrileri: repo'da yalnız 27–28.11 ölçümlerinin dayandığı 9 run'ın `final/models/cifar/sonuc/*/egri.csv` dosyası var
+- Run eğrileri: repo'da yalnız 27–28.11 ölçümlerinin dayandığı 9 run'ın `training/results/*/egri.csv` dosyası var
   (`vgg16like_float200`, `t200_sifirdan_mu5_k4`, `f2_*`). Daha eski run'lar (`l_*`, `av_*`, `v_duzeltme_*`, `l200_*`) yalnız
   yerelde; sayıları `DEVIATIONS.md` D102 eklerinde kayıtlı.
-- Ölçüm betikleri: `final/models/cifar/teshis/` (kendi README'siyle).
+- Ölçüm betikleri: `training/diagnostics/ste_study/` (kendi README'siyle).
 - Belgelerin ilk hâlleri git geçmişinde: `git log -p -- docs/`.

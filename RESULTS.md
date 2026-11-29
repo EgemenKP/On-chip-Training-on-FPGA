@@ -1,4 +1,8 @@
-# Sonuçlar: Shao (ISVLSI 2021) çıktılarının yeniden üretimi — TASLAK (06.11.2026)
+# Sonuçlar: Shao (ISVLSI 2021) çıktılarının yeniden üretimi — TASLAK (06.11.2026; Fig. 9 bölümü 29.11'de güncellendi)
+
+> **Durum (29.11.2026):** Table I ve Table II (bölüm 1–2) 07.11 ölçümleri, hâlâ geçerli. Fig. 9 (bölüm 3) 29.11'de güncellendi:
+> sıfırdan 200 epoch tam int8 VGG16-like test hatası %26,1 (doğruluk %73,9). Training deneylerinin ayrıntısı:
+> [`docs/README.md`](docs/README.md). Bu belgedeki `final/...` yolları eski; karşılıkları `DEVIATIONS.md` sonundaki eşleme tablosunda.
 
 Hedef (Ego, 06.11): Shao'nun kurduğu sistemi birebir gerçekleyip makalenin üç çıktısına (Table I, Table II, Fig. 9) en
 yakın sonucu almak; NITI yalnızca Shao'nun sessiz kaldığı yerde hakem. Kararların kaydı: `DEVIATIONS.md` (D1–D108).
@@ -41,6 +45,19 @@ Etiketler: `[Ölçüldü]` araçla ölçülen sayı; `[Çıkarım]` makalede yaz
 
 ## 3. Fig. 9 — CIFAR-10 top-1 test hatası
 
+**Güncel (29.11):** öğrenme etabından (22–26.11) sonra, düzeltilmiş kodla sıfırdan 200 epoch (`training/results/t200_sifirdan_mu5_k4`):
+
+| | Shao (şekilden okunmuş, yaklaşık) | Bizim, 29.11 |
+|---|---|---|
+| VGG16-like int8, 30. epoch | ~%20 | %36,5 (test doğruluğu %63,48) `[Ölçüldü]` |
+| VGG16-like int8, 200. epoch | ~%12 | **%26,1** (test doğruluğu %73,88; en iyi %74,6, 157. epoch) `[Ölçüldü]` |
+| VGG16-like float32, 200. epoch (iskeletin tavanı) | — | %16,1 (test doğruluğu %83,9) `[Ölçüldü]` |
+
+Bu int8 sonucu `hizli_model`'in teşhis bayraklarıyla alındı (görüntü başına G, a/e için round-to-nearest, m_u 5 → 4 → 3 ile
+kesir 4); golden/RTL aritmetiği bu ayarları henüz içermiyor. Aşağıdaki tablo 06–07.11'deki ilk durumdur (tarihsel).
+
+**İlk durum (06–07.11):**
+
 | | Shao (şekilden okunmuş, yaklaşık) | Bizim |
 |---|---|---|
 | VGG16-like, 30. epoch | ~%20 | %77,1 (test doğruluğu %22,92) `[Ölçüldü]` |
@@ -53,7 +70,7 @@ Etiketler: `[Ölçüldü]` araçla ölçülen sayı; `[Çıkarım]` makalede yaz
   lr 15. ve 22. epoch'ta ×0,1), 30 epoch: test doğruluğu **%64,10** (ilk 4 epoch şans düzeyinde, 5. epoch'ta kalkıyor)
   `[Ölçüldü]`; aynı noktada int %22,92. Yani ağ eğitilebilir; tıkanma int8 eğitiminde (bu derinlikte NITI/Shao
   aritmetiği + bizim m_u takvimi). Hangi parçası olduğu ayrıştırılmadı `[Çıkarım]`. Shao'nun bu ağı nasıl eğittiği
-  (m_u takvimi, başlatma, öğrenme ayarları) metinde yok. Float eğrisi: `final/models/cifar/sonuc/vgg16like_float30/` (yerel; `sonuc/` repo'da yok).
+  (m_u takvimi, başlatma, öğrenme ayarları) metinde yok. Float eğrisi: `training/results/vgg16like_float30/` (yerel; repo'da yok).
 - Ağın sonu: son max-pool + FC, Shao'nun kuralıyla tek s2 conv (D101) `[Çıkarım]`.
 
 ## 4. Bilinen sınırlamalar

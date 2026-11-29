@@ -1,5 +1,11 @@
 # Fonksiyon Motoru Golden Modeli — ReLU ve Ağırlık Güncelleme
 
+> **Durum (29.11.2026):** ✅ Golden model güncel. "Verilog ile henüz denenmedi" notu eski: bu vektörlerle `rtl/blocks/fe/`
+> testleri geçiyor (`tb_relu` 196.608, `tb_wu` 65.536, `tb_fe_top` 456.144). Vektörler artık [`vectors/`](vectors/) altında (eski
+> adı `fe_vektorleri/`). Bu klasördeki eski `sru_golden.py` kopyası kaldırıldı; `fe_golden.py` onu `golden/sru/`'dan alır
+> (`golden/_yol.py`).
+> **Not:** Metin 31.10–03.11'de yazıldı; içindeki yollar eski (eski yolların karşılıkları için `DEVIATIONS.md` sonundaki "Dosya yolu eşlemesi" tablosuna bakın).
+
 > **Hazırlayan:** Claude (Ömer'in isteğiyle), 31.10.2026
 >
 > **Güncelleme (02.11.2026):** SRU-a3 değişti; SRU artık 128'e ulaşan sonucu ±127'ye doyuruyor. Bu klasördeki `sru_golden.py` 02.11 sürümü. `relu.hex` ve `wu_cikarma.hex` değişmedi (ReLU/WU RTL'inin Vivado testi geçerli). `wu_katman.txt`'de yalnızca 1. satırdaki SRU ayar kodu değişti.

@@ -20,7 +20,7 @@ run'ı**, plan boyunca artmaz.
 
 ## Yöntem: "karma" mod
 
-İki uç arasında bir ara mod kuruldu (`final/models/cifar/karma.py`):
+İki uç arasında bir ara mod kuruldu (`training/karma.py`):
 
 - **Forward pass:** int8, `hizli_model` ile bit-exact (int8 ağırlık, SRU ile 8 bit aktivasyon).
 - **Backward pass:** float32 autograd. Yuvarlamalar geri geçişte "yokmuş gibi" davranır (STE, straight-through estimator).
@@ -39,7 +39,7 @@ Donanım: PyTorch (CUDA, RTX 3060 Laptop 6 GB), mevcut `hizli_model.py` / `egit.
 - Tam int run'lar (düzeltme C): `--epoch 200 --dur 10` (m_u 10 epoch boyunca sabit).
 - **Eşik (önceden yazıldı, değişmez):** 10. epoch test doğruluğu **≥ %41** → "çalışıyor"; < %41 → "bozuk".
   Taban: tam int %26,17, float %48,5. Epoch'lar arası gürültü ~4 puan (D102 06.11 eki).
-- Run'lar arka planda, konsolsuz: `pythonw egit.py ... --log sonuc/<ad>.log` (Invoke-CimMethod Win32_Process Create).
+- Run'lar arka planda, konsolsuz: `pythonw egit.py ... --log results/<ad>.log` (Invoke-CimMethod Win32_Process Create).
 - Her sonuç DEVIATIONS D102 ekine `[Ölçüldü]` etiketiyle yazılır; benimsenen düzeltme yeni madde **D109** olur.
 - Push her seferinde Ego'ya sorulur.
 
@@ -88,18 +88,18 @@ Donanım: PyTorch (CUDA, RTX 3060 Laptop 6 GB), mevcut `hizli_model.py` / `egit.
 - Commit: "Ogrenme etabi: karma mod (int ileri, float/int8 geri), kontrol_karma 4/4, kontrol_hizli 6/6".
 
 **Görev 2: Yer bulma run'ları (sırayla; GPU belleği iki run'a yetmez).**
-`pythonw egit.py --mod karma --epoch 30 --dur 10 --cikti sonuc/l_t1 --log sonuc/l_t1.log` (T1), ardından aynısı
-`--bp_int` ile `sonuc/l_t2` (T2). 10. epoch değerleri karar ağacına konur; D102'ye "T1 x%, T2 y% → satır Z" eki.
+`pythonw egit.py --mod karma --epoch 30 --dur 10 --cikti results/l_t1 --log results/l_t1.log` (T1), ardından aynısı
+`--bp_int` ile `results/l_t2` (T2). 10. epoch değerleri karar ağacına konur; D102'ye "T1 x%, T2 y% → satır Z" eki.
 
 **Görev 3: Düzeltme run'ları (en çok 2).** `--alt` / `--ae` bayrakları karma'da da `sru_katman` üzerinden etkili
 (`H.ALT_YARI`, `H.YUVARLAMA_AE`; `test_hata_nicemle` bunu `ALT_YARI="niti"` için de koşar). ≥ %41 → Görev 4. İkisi de
 < %41 → durdurma kuralı.
 
 **Görev 4: Doğrulama, tam int 30 epoch (5 run sınırının son hakkı).** A/B satırı:
-`pythonw egit.py --mod int --mu 2 --epoch 200 --dur 30 <bayrak> --cikti sonuc/l_dogrulama --log sonuc/l_dogrulama.log`.
+`pythonw egit.py --mod int --mu 2 --epoch 200 --dur 30 <bayrak> --cikti results/l_dogrulama --log results/l_dogrulama.log`.
 C satırı: kazanan kesir run'ı aynı klasörden `--devam --dur 30` ile sürer (yeni run sayılmaz). Eşikler: 10. epoch ≥ %41
 **ve** 30. epoch ≥ %54 (float30 %64,10 − 10). A/B'de 10. epoch < %41 ise "düzeltme yalnız float güncellemeyle çalışıyor"
-diye yazılır. Geçerse D109 (Shao'dan sapma etiketiyle) ve `final/SONUCLAR.md` Fig. 9 satırı güncellenir.
+diye yazılır. Geçerse D109 (Shao'dan sapma etiketiyle) ve `final/SONUCLAR.md` (bugün `RESULTS.md`) Fig. 9 satırı güncellenir.
 
 **Görev 5: RTL'e taşıma kararı (run yok).** Düzeltme tam int'te çalışırsa golden + RTL + vektör + 6 XSIM testi kapsamı
 Ego'ya sunulur, ayrı plan yazılır. 25.11 sunumunda hedeflenen durum: "neden bulundu, düzeltme modelde çalışıyor".

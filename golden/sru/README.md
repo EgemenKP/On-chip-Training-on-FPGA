@@ -1,5 +1,10 @@
 # SRU Golden Model — Testbench Kullanım Notu
 
+> **Durum (29.11.2026):** ✅ Golden model güncel. "Verilog ile henüz denenmedi" notu eski: bu vektörlerle `rtl/blocks/sru/`
+> testleri geçiyor. Vektörler artık [`vectors/`](vectors/) altında; `sru_golden.py` doğrudan oraya yazar. Test: bu klasörde
+> `python kontrol_sru.py`. `gen_array_test.py` başka bir ortamın yolunu içeriyor (`/home/claude/...`), bu haliyle çalışmaz.
+> **Not:** Metin 28.10–03.11'de yazıldı; içindeki yollar eski (eski yolların karşılıkları için `DEVIATIONS.md` sonundaki "Dosya yolu eşlemesi" tablosuna bakın).
+
 > **Hazırlayan:** Claude (Ömer'in isteğiyle), 28.10.2026
 >
 > **Güncelleme (02.11.2026):** SRU-a3 değişti: 128'e ulaşan sonuç artık ±127'ye doyuruluyor (D9, NITI `int8_clip`). Ayar kodu `1 1 0 1` → `1 1 1 1`. Değişen vektörler yalnızca taşma satırları (Bölüm 1).

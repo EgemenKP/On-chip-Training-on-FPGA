@@ -1,5 +1,14 @@
 # Adım 4: Entegrasyon — FSM, komut yürütücüsü, PE motoru
 
+> **Durum (29.11.2026):** ⚠️ Eski mimari ama testli: Adım 4'ün tek PE'li tam sistemi. Güncel sistem
+> [`../system_array/`](../system_array/). Bu klasörün 6 testi geçiyor (`tb_fsm` 6.206, `tb_sru_buyuk` 8.508, `tb_pe_blok` 380.490,
+> `tb_pe_birlesik` 80.357, `tb_veriyolu` 71.048, `tb_sistem` 21.415; 29.11, davranışsal bölücüyle XSIM). `psum_fifo.v` güncel
+> sistemde de kullanılıyor.
+> **Shao'daki karşılığı:** Fig. 8'in ana denetleyicisi (FSM) ve veri yolu, tek PE ile. **Kararlar:** D64–D67.
+> **Test:** `source C:/<repo yolu>/rtl/system_step4/run_sim.tcl`; vektörler `golden/system/vectors/step4/`.
+> **Not:** Aşağıdaki metin 02–03.11'de yazıldı; içindeki `rtl/sistem/`, `models/sistem/` gibi yollar eski (eski yolların karşılıkları için `DEVIATIONS.md` sonundaki "Dosya yolu eşlemesi" tablosuna bakın).
+> Bu klasördeki diğer belgeler: [`FSM_DESIGN.md`](FSM_DESIGN.md) (FSM tasarımı), [`INTERFACE.md`](INTERFACE.md) (arayüz sözleşmesi).
+
 > **Hazırlayan:** Claude (Ömer'in isteğiyle), 02.11.2026
 >
 > **Durum (03.11):** Adım 4 tamamlandı. FSM (02.11), Paket 1, Paket 2 ve Paket 3 (tam sistem) Vivado'da gerçek bölücü IP'siyle PASS.

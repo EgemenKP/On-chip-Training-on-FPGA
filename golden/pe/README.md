@@ -1,5 +1,10 @@
 # PE Golden Model — Testbench Kullanım Notu
 
+> **Durum (29.11.2026):** ✅ Golden model güncel. Aşağıdaki "Verilog ile henüz denenmedi" notu eski: bu vektörlerle
+> `rtl/blocks/pe/` testleri geçiyor (7 testbench, HATALI=0). Vektörler artık [`vectors/`](vectors/) altında (eski adı `pe_vectors/`;
+> `pe_golden.py` doğrudan oraya yazar). Test: bu klasörde `python kontrol_pe.py`.
+> **Not:** Metin 28.10'da yazıldı; içindeki yollar eski (eski yolların karşılıkları için `DEVIATIONS.md` sonundaki "Dosya yolu eşlemesi" tablosuna bakın).
+
 > **Hazırlayan:** Claude (Ömer'in isteğiyle), 28.10.2026
 >
 > **Kaynak:** Shao vd., ISVLSI 2021, Bölüm III-A ve Fig. 2–5 (s. 256–257)
