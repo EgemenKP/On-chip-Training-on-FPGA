@@ -1,11 +1,17 @@
 # Adım 4: Master Controller (FSM) ve Max Regs Tasarımı
 
-> **Not (29.11.2026):** Bu belgedeki dosya yolları yazıldığı günün yollarıdır (ör. `rtl/sistem/`, `final/rtl/dizi/`, `models/sistem/`); güncel karşılıkları `DEVIATIONS.md` sonundaki "Dosya yolu eşlemesi" tablosunda.
+> **Durum:** 🗄️ Eski mimarinin (Adım 4, tek PE) tarihli tasarım kaydı; gövde 02–03.11'de yazıldığı gibi. RTL testleri bugün de
+> geçiyor (`tb_fsm` 6.206/6.206). Güncel sistemin tasarımı: [`../system_array/DESIGN.md`](../system_array/DESIGN.md). Klasörün özeti:
+> [`README.md`](README.md).
+> **Okurken:** dosya yolları yazıldığı günün yollarıdır (`rtl/sistem/` = bugünkü `rtl/system_step4/`, `models/sistem/` = `golden/system_step4/`;
+> `ARAYUZ_SOZLESMESI.md` = `INTERFACE.md`, `README_ADIM4.md` = `README.md`; tam liste `DEVIATIONS.md` sonundaki eşleme tablolarında).
+> **Tarihli notlar:**
+> - 02.11: RTL (4.4) yazıldı; Icarus ve Vivado XSIM'de PASS (Vivado: Ömer). Bölüm 9'da üç karar değişti (T1, T4, T8), bir yeni madde
+>   (T12); dördü de Ömer'in onayıyla. SRU-a3 aynı gün ±127 doymaya çevrildi (Bölüm 10).
+> - 03.11: SRU-a3 yeniden doymasız (D59; **Bölüm 10 artık geçmiş kaydı**), D8 = (a) en yakına (D60; T11). Float kontrolünün sıkı eşikleri
+>   doymalı bir referans çalıştırmada denetleniyor (D65). Entegrasyonun arayüzleri `INTERFACE.md`'de (D64): FSM değişmiyor, `maks_reg`
+>   sistemden çıkarıldı ve G SRU'dan geliyor.
 
-> **Güncelleme (03.11.2026):** Adım 3 kararları golden'a işlendi: SRU-a3 yeniden doymasız (D59; Bölüm 10 artık geçmiş kaydı), D8 = (a) en yakına (D60; T11). Float kontrolünün sıkı eşikleri doymalı bir referans çalıştırmada denetleniyor (D65). Entegrasyonun arayüzleri `ARAYUZ_SOZLESMESI.md`'de (D64): FSM değişmiyor, `maks_reg` çıkarılıyor ve G SRU'dan geliyor. Ayrıntı: `README_ADIM4.md`.
->
-> **Durum:** RTL (4.4) yazıldı; Icarus Verilog'da ve Vivado XSIM'de PASS (Vivado: Ömer, 02.11). Bölüm 9'da üç karar değişti (T1, T4, T8) ve bir yeni madde var (T12); dördü de Ömer tarafından onaylandı (02.11). SRU-a3, 02.11'de ±127 doymaya çevrildi (Bölüm 10).
->
 > **Hazırlayan:** Claude (Ömer'in isteğiyle), 02.11.2026
 >
 > **Dayanak:** Shao III-D'de master controller için tek cümle var: "PE'leri ve ön-getirme modüllerini eğitim fazına göre yapılandırır" (s. 258). Fig. 8'de controller'ın hiçbir bağlantısı çizilmemiş.

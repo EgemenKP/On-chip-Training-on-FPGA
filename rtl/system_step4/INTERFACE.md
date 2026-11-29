@@ -1,12 +1,14 @@
 # Adım 4.0: Arayüz Sözleşmesi
 
-> **Not (29.11.2026):** Bu belgedeki dosya yolları yazıldığı günün yollarıdır (ör. `rtl/sistem/`, `final/rtl/dizi/`, `models/sistem/`); güncel karşılıkları `DEVIATIONS.md` sonundaki "Dosya yolu eşlemesi" tablosunda.
-
-> **Onay (Ömer, 03.11.2026):** A3 için GMS çıkış FIFO'su seçildi ("Egemen'in SRU'su değişmeden kalsın"). A1, A2 ve A4–A7'ye itiraz gelmedi; bu hâliyle uygulanıyor. Karar dosyasında D64.
-
-> **Uygulama (Paket 2, 03.11.2026):** `rtl/komut_yurutucu.v`, `rtl/pe_motoru.v`, `rtl/grup_fifo.v`, `rtl/bellek.v`, `rtl/sistem_veriyolu.v`. Sözleşmeden sapma yok. Belgenin bıraktığı ayrıntılar karar dosyasında: D66 (ön-getirmenin çevrim kuralı, BP s2'de Psum FIFO'nun şerit şerit düzeni), D67 (bellek portları, ÖLÇEK'te bekleyen grup yoksa hata bayrağı).
-
-> **Uygulama (Paket 3, 03.11.2026):** `rtl/sistem_ust.v` (FSM + veri yolu). Bölüm 1'deki şema birebir; `maks_reg` kullanılmıyor (A1).
+> **Durum:** 🗄️ Eski mimarinin (Adım 4, tek PE) tarihli arayüz kaydı; gövde 03.11'de yazıldığı gibi ve sözleşmeden sapma olmadan
+> uygulandı. Güncel sistemin tasarımı: [`../system_array/DESIGN.md`](../system_array/DESIGN.md). Klasörün özeti: [`README.md`](README.md).
+> **Okurken:** dosya yolları yazıldığı günün yollarıdır (`rtl/...` = bugünkü `rtl/system_step4/` ve `rtl/blocks/`; tam liste
+> `DEVIATIONS.md` sonundaki eşleme tablolarında).
+> **Tarihli notlar (03.11):**
+> - Onay (Ömer): A3 için GMS çıkış FIFO'su seçildi ("Egemen'in SRU'su değişmeden kalsın"); A1, A2 ve A4–A7'ye itiraz gelmedi. Kayıt: D64.
+> - Paket 2: `komut_yurutucu.v`, `pe_motoru.v`, `grup_fifo.v`, `bellek.v`, `sistem_veriyolu.v`. Belgenin bıraktığı ayrıntılar: D66
+>   (ön-getirmenin çevrim kuralı, BP s2'de Psum FIFO'nun şerit şerit düzeni), D67 (bellek portları, ÖLÇEK'te bekleyen grup yoksa hata bayrağı).
+> - Paket 3: `sistem_ust.v` (FSM + veri yolu); Bölüm 1'deki şema birebir, `maks_reg` kullanılmıyor (A1).
 
 > **Hazırlayan:** Claude (Ömer'in isteğiyle), 03.11.2026
 >
