@@ -1,3 +1,5 @@
-results/
+results/*
+!results/README.md
+!results/fig9.png
 __pycache__/
 # Istisna: danisman notunda atif yapilan run'larin egri.csv + kaynak.txt dosyalari git add -f ile takipte (28.11). (eski adi sonuc/, 29.11 results/)
