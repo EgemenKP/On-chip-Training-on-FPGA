@@ -16,6 +16,7 @@
 # =============================================================================
 
 import os
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")); import _yol  # kardeş golden klasörleri (golden/_yol.py)
 import sistem_golden as S
 import dizi_golden as DG
 from sistem_golden import PE, SRU, FE, FAZ_FP, FAZ_BP, FAZ_WG
@@ -586,7 +587,7 @@ AG6 = dict(ad="ag6", batch=4, tohum=66, katmanlar=[
 ])
 
 
-def main(klasor="vectors/array"):
+def main(klasor="vectors"):
     calistir(S.AG1, klasor)
     calistir(S.AG2, os.path.join(klasor, "ag2"))
     calistir(AG3, os.path.join(klasor, "ag3"))

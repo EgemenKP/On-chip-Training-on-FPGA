@@ -29,8 +29,8 @@ def main():
         karisik.append(SRU.rastgele_gruplar(1, random.randint(1, 16))[0])
     vakalar.append(karisik)
 
-    os.makedirs(os.path.join("vectors", "step4"), exist_ok=True)
-    with open(os.path.join("vectors", "step4", "sru_buyuk.txt"), "w") as f:
+    os.makedirs("vectors", exist_ok=True)
+    with open(os.path.join("vectors", "sru_buyuk.txt"), "w") as f:
         f.write(" ".join(map(str, SRU.ayar_kodu())) + "\n")
         f.write(f"{len(vakalar)}\n")
         for case_no, gruplar in enumerate(vakalar):

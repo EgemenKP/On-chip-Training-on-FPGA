@@ -5,7 +5,7 @@
 #    tb_pe_dizi     : pe_dizi (256 pe_birlesik + PE ici Psum FIFO, D72-D75), 256 ayri
 #                     pe_birlesik + testbench'te yazilmis FIFO referansina karsi, her cevrim
 #    tb_grup_kurucu : grup_kurucu + sru_array (16 kanal), dizi golden'inin gruplarina karsi
-#                     (D76; vektorler golden/system/vectors/array/, ag1 ve ag2)
+#                     (D76; vektorler golden/system_array/vectors/, ag1 ve ag2)
 #    tb_on_getirme  : veri/agirlik tamponlari + on_getirme (GMS'li), dizili sistem golden'inin izine karsi (D90)
 #    tb_dizi_motoru : dizi motoru (on-getirme + dizi + grup + LMS + yazma), golden'in komut listesiyle; son
 #                     tampon golden'in son haliyle (D91; ag1, ag2, ag3, ag4)
@@ -38,7 +38,7 @@ set kok  [file normalize [file dirname [info script]]]
 set repo [file dirname [file dirname $kok]]
 set pdir "$kok/vivado_sim"
 set pad  "dizi_sim"
-set vek  "$repo/golden/system/vectors/array"
+set vek  "$repo/golden/system_array/vectors"
 
 if {[regexp {[^A-Za-z0-9_./:\-]} $repo]} {
     puts "UYARI: Klasor yolunda bosluk ya da Turkce/ozel karakter var: $repo"

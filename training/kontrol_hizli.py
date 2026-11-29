@@ -9,7 +9,8 @@ import sys
 import random
 import torch
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "golden", "system"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "golden"))
+import _yol                        # noqa: E402  golden/_yol.py: blok ve sistem klasörleri
 import sistem_golden as S          # noqa: E402
 import dizi_golden as DG           # noqa: E402
 import hizli_model as H            # noqa: E402

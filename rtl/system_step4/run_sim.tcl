@@ -16,7 +16,7 @@
 #           source C:/.../rtl/system_step4/run_sim.tcl
 #  Kullanilan dosyalar: rtl/system_step4/ (bu klasor), rtl/blocks/sru/ (birlesik SRU, D70), rtl/blocks/fe/,
 #  rtl/blocks/pe/ (pe_birlesik + Egemen'in referans devreleri) ve rtl/blocks/clu/; vektorler
-#  golden/system/vectors/step4/
+#  golden/system_step4/vectors/
 #  Script kendi klasorunde gecici bir proje (vivado_sim/) kurar, testleri sirayla
 #  calistirir ve en sonda OZET basligi altinda SONUC satirlarini yazar. Beklenen:
 #           BOLUCU: gercek IP (rtl/blocks/clu/ip/div_gen_0Z.xci, ...)
@@ -35,7 +35,7 @@
 
 set kok  [file normalize [file dirname [info script]]]
 set repo [file dirname [file dirname $kok]]
-set vek  "$repo/golden/system/vectors/step4"
+set vek  "$repo/golden/system_step4/vectors"
 set pdir "$kok/vivado_sim"
 set pad  "adim4_sim"
 

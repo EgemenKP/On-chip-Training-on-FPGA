@@ -29,6 +29,7 @@
 #  Çalıştırma: python dizi_golden.py   (sistem_golden.py ve onun modülleri aynı klasörde)
 # =============================================================================
 
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")); import _yol  # kardeş golden klasörleri (golden/_yol.py)
 import sistem_golden as S
 from sistem_golden import PE, SRU, FE, FAZ_FP, FAZ_BP, FAZ_WG
 
@@ -475,7 +476,7 @@ def calistir(ag, klasor=None):
     return y, t
 
 
-def main(klasor="vectors/array"):
+def main(klasor="vectors"):
     import os
     calistir(S.AG1, klasor)
     calistir(S.AG2, os.path.join(klasor, "ag2"))

@@ -18,7 +18,7 @@ import argparse, os
 NB = 16
 F_HZ = 200e6
 MAC_SAYISI = 256 * 9
-V = os.path.join(os.path.dirname(os.path.abspath(__file__)), "vectors", "array")
+V = os.path.join(os.path.dirname(os.path.abspath(__file__)), "vectors")
 ALT = ["", "ag2", "ag3", "ag4", "ag5", "ag6"]
 
 

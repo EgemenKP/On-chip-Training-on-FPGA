@@ -954,7 +954,7 @@ def calistir(ag, klasor):
     return komutlar, y, t, olcum
 
 
-def main(klasor=os.path.join("vectors", "step4")):
+def main(klasor="vectors"):
     sonuc = calistir(AG1, klasor)                       # ana test ağı
     calistir(AG2, os.path.join(klasor, "ag2"))          # FSM testi için ikinci yapılandırma
     ag_kur(AG1)                                         # modül durumu ana ağa dönsün
