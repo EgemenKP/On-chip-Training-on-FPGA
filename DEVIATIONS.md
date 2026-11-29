@@ -1,6 +1,14 @@
 # Tasarım Kararları ve Makaleden Sapmalar — Shao/NITI Verilog Gerçeklemesi
 
-## Bu dosyayı nasıl kullanmalısın (Claude için talimat)
+> **Bu dosya nedir:** projenin bütün tasarım kararlarının ve Shao (ISVLSI 2021) makalesinden sapmaların tek kaydı. Her karar bir D
+> numarası taşır (D1–D108) ve **ne, neden/kanıt, durum** biçimindedir; kanıtın gücü etiketle verilir (`[PDF tam]`, `[PDF şekil]`,
+> `[NITI GitHub]`, `[Ölçüldü]`, `[Çıkarım]`, `[Varsayım]`).
+> **Nasıl okunur:** önce aşağıdaki **Güncel durum** tablosu ve **D dizini** (her maddenin bugünkü durumu ve onu kapatan ya da yerini alan
+> madde). Maddeler yazıldıkları sırada (02.11 → 07.11, ardından training) durur, eski maddeler silinmez; bir kararın son hâli için dizindeki
+> "kapatan / yerini alan" sütununa bakın. Maddelerdeki dosya yolları yazıldıkları günün yollarıdır; bugünkü karşılıkları dosyanın sonundaki
+> eşleme tablolarında.
+
+## Kayıt kuralları (yeni madde eklerken)
 
 **Eğer bu projede Claude ile çalışıyorsan (Ömer Faruk dahil), yeni bir blok
 veya açık nokta üzerinde çalışmaya başlamadan ÖNCE bu dosyanın tamamını oku.**
@@ -31,32 +39,131 @@ tercihi), `[Varsayım]` (geçici, netleşmemiş).
 `rtl/` ve `models/` → `archive/`). Aşağıdaki maddelerdeki yollar yazıldıkları günün yollarıdır; yeni karşılıkları
 dosyanın sonundaki "Dosya yolu eşlemesi" tablosundadır.
 
----
+## Güncel durum (30.11.2026)
 
-## Güncel durum (özet tablo)
+Bütün testler 29.11'de XSIM'de (davranışsal bölücü) ve Ego'nun Vivado 2026.1 koşusunda (gerçek `div_gen` IP'si) geçti: 7 betik, 39 test.
+Ayrıntı ve beklenen sayılar: [`rtl/README.md`](rtl/README.md). Eski özet tablo (03–07.11) `once-kok-belge` etiketinde.
 
-| Blok | RTL durumu | Test durumu | Dosyalar |
-|---|---|---|---|
-| **CLU** | Tamamlandı | 40/40, Vivado'da doğrulandı | `rtl/clu/` |
-| **PE** (6 mod) | Tamamlandı | 138/138, Vivado'da doğrulandı, Ömer Faruk'un `pe_golden.py`'siyle bağımsız çapraz doğrulandı | `rtl/pe/` |
-| **SRU** (tek kanal) | Tamamlandı; doymasız (D59). Hedef girişli kopya hazır (D61) | 154+2297+52+12, Vivado'da doğrulandı; kopya Icarus'ta aynı testlerle; gradyan yolu 1865/1865, Vivado'da doğrulandı (03.11) | `rtl/sru/`, `rtl/sru_hedefli/` |
-| **SRU** (16 paralel) | Tamamlandı | 12/12 (kendi test senaryomuz), Vivado'da doğrulandı | `rtl/sru/sru_array.v` |
-| ReLU ve Weight Update | Tamamlandı | ReLU 196.608, WU 65.536; Vivado'da doğrulandı | `rtl/fe/`, `models/fe/` (Ömer) |
-| Pooling | Kapsam dışı (D39) | — | — |
-| Master Controller (FSM) | Tamamlandı; entegrasyonda RTL'i değişmedi (D64: G SRU'dan geliyor; `maks_reg` yalnızca `tb_fsm`'de) | 6206/6206, Vivado'da doğrulandı (02.11 ve 03.11 vektörleriyle) | `rtl/sistem/` |
-| PE sarmalayıcısı + Psum FIFO | Tamamlandı (D64) | 380.490/380.490, Vivado'da doğrulandı (03.11) | `rtl/sistem/` |
-| SRU, 64 gruplu kopya (D63) | Tamamlandı | 8508/8508, Vivado'da doğrulandı (03.11) | `rtl/sru_64/` |
-| CLU stokastik yuvarlama birimi (D57) | Hazır, kullanılmıyor (D60) | 40.960/40.960, Vivado'da doğrulandı | `rtl/clu_yuvarlama/`, `models/clu_yuvarlama/` (Ömer) |
-| Fonksiyon motoru üst modülü (`fe_top`: ReLU + WU + CLU) | Tamamlandı (D62) | 456.144/456.144, Vivado'da gerçek bölücü IP'siyle doğrulandı (03.11) | `rtl/fe/fe_top.v`; bölücü IP'si `rtl/clu/ip/div_gen_0Z.xci` (Ömer) |
-| Komut yürütücüsü + PE motoru (ön-getirme, grup toplayıcı) + GMS FIFO + test belleği (Adım 4, Paket 2) | Tamamlandı (D66, D67) | 71.048/71.048 (ag1 ve ag2'nin bir eğitim adımı, FSM'in komut dosyasıyla), Vivado'da gerçek bölücü IP'siyle doğrulandı (03.11) | `rtl/sistem/`, `models/sistem/` |
-| Tam sistem entegrasyonu (Adım 4, Paket 3: `sistem_ust` = FSM + veri yolu; `maks_reg` çıktı, A1) | Tamamlandı | 21.415/21.415 (3 tur: ag1, ag2, ag1, arada reset yok; komutları FSM üretiyor), Vivado'da gerçek bölücü IP'siyle doğrulandı (03.11) | `rtl/sistem/` (`sistem_ust.v`, `tb_sistem.sv`, `run_sim.tcl`) |
-| **`final/`: tek PE, 9 MAC (D69)** | Tamamlandı; sistemde sarmalayıcının yerinde | 80.357/80.357 eskiye karşı; Egemen'in PE testleri 176/176 (eski ve yeni PE); sistem testlerinin hepsi aynı sayılarla PASS. Vivado'da gerçek bölücü IP'siyle doğrulandı (Ego, 04.11) | `final/rtl/pe/pe_birlesik.v` |
-| **`final/`: tek SRU (D70) + D68 + D71** | Tamamlandı | SRU testleri hepsi PASS, `tb_lms_uc` 20.013/20.013; Vivado'da doğrulandı (Ego, 04.11) | `final/rtl/sru/` |
-| **`final/`: `run_sim.tcl` (sistem, pe, sru, clu, fe)** | Tamamlandı | Beşi de Vivado'da gerçek bölücü IP'siyle PASS (Ego, 04.11); `tb_sru_gradyan` yalnızca `sru` script'inde (aşağıda 04.11 notu) | `final/rtl/*/run_sim.tcl` |
-| **Adım 5a: 16×16 PE dizisi (D72–D75)** | Tamamlandı; D104/D105 ile güncellendi | `tb_pe_dizi` 2.363.392/2.363.392 (XSIM CLI, D105 sonrası davranışsal DSP modeliyle), 7 mutasyonun 7'si yakalandı | `final/rtl/dizi/pe_dizi.v` |
-| **Adım 5b: 16×16 dizili tam sistem (D76–D93)** | Tamamlandı | ag1–ag4 golden'la bit bit (04.11); bugün ag1–ag6 için aşağıdaki satır geçerli. Vivado'da (`dizi/run_sim.tcl`, Ego, 07.11) gerçek bölücü IP'siyle altı test de PASS: `tb_dizi_motoru` 57.957, `tb_fsm_dizi` 80.832, `tb_sistem_dizi` 65.142 (419.000 çevrim); `tb_pe_dizi` 2.363.392, `tb_grup_kurucu` 664, `tb_on_getirme` 25.054.785 ilk koşuda (simset tuzağı yüzünden gerçek DSP48E1 primitifiyle, araç tuzakları sonu) | `final/rtl/dizi/`, `final/models/sistem/` |
-| **Adım 5c: donanımlaştırma (D94–D100) + Faz 2–4 (D103–D107)** | Tamamlandı | XSIM CLI, ag1–ag6: `tb_dizi_motoru` 57.957/57.957, `tb_sistem_dizi` 65.142/65.142 (419.000 çevrim); Egemen'in PE testleri DSP modeliyle PASS; Adım 4'ün 6 testi PASS (D107 kaydı). Sentez (`flatten none`, zamanlamaya duyarlı, D107 dahil): LUT 436.340 (%100,7), RAMB36 824, DSP 2.354, WNS −11,85 ns (~59 MHz; en kötü yol CLU → bölücü), güç ≈ 24,3 W (vektörsüz) | `final/rtl/dizi/`, `final/rtl/pe/mac_dsp.v` |
-| **Adım 6: CIFAR-10 (Fig. 9) (D87–D89, D101, D102)** | Sürüyor | `kontrol_hizli.py` 6/6 (hizli_model golden'la bit bit); çerçeve NITI'nin vggsmall7'siyle doğrulandı (30 epoch test %76,45); VGG16-like 200 epoch bitti (test hatası %78,4; `final/SONUCLAR.md`); VGG16 referansı koşulmadı (Ego kararı, 07.11); öğrenme etabı sonrası (28.11) sıfırdan 200 epoch full int8 test %73,9 (float %83,9), teşhis D102 ekinde | `final/models/cifar/` |
+| Blok / sistem | Bugünkü yolu | Durum | Testler (29.11) | Kararlar |
+|---|---|---|---|---|
+| PE (9 MAC, 6 mod) | `rtl/blocks/pe/` | ✅ güncel (`pe_birlesik`, MAC'ler DSP48E1'de) | 7 testbench × 2 kaynak seti, hepsi `HATALI=0` | D10–D23, D69, D104, D105 |
+| SRU (LMS + GMS) | `rtl/blocks/sru/` | ✅ güncel (doymasız, hedef girişli, 64 grup) | 8 testbench PASS (ör. `tb_sround_official` 2.297) | D24–D37, D59, D61, D63, D70, D71 |
+| CLU | `rtl/blocks/clu/` | ✅ güncel (son >>4 en yakına yuvarlama) | `tb_clu` 40/40 | D1–D9, D60, D62 |
+| Function engine (ReLU, weight update, `fe_top`) | `rtl/blocks/fe/` | ✅ güncel | `tb_relu` 196.608, `tb_wu` 65.536, `tb_fe_top` 456.144 | D39–D42, D62 |
+| CLU stokastik yuvarlama | `rtl/blocks/clu_round/` | 💤 hazır, kullanılmıyor | `tb_stok_yuvarla` 40.960 | D57, D60 |
+| Adım 4: tek PE'li tam sistem | `rtl/system_step4/` | ⚠️ eski mimari, testli | 6 test (ör. `tb_sistem` 21.415) | D43–D56, D64–D67 |
+| Adım 5: 16×16 dizili tam sistem | `rtl/system_array/` | ✅ güncel sistem | 6 test (ör. `tb_sistem_dizi` 65.142, 419.000 çevrim) | D72–D86, D90–D100, D103–D107 |
+| Sentez (VC709, 200 MHz hedefi) | `rtl/system_array/sentez_cikti/` | ⚠️ sığmıyor: LUT %100,7, WNS −11,85 ns (~59 MHz) | sentez sonrası, place & route yok | D103–D107; `RESULTS.md` |
+| GOPS modeli | `golden/system_array/gops_modeli.py` | ✅ RTL'in komut izine komut komut eşit | etkin 54,4 GOPS | D108 |
+| CIFAR-10 training (Fig. 9) | `training/` | ✅ 200 epoch int8 %73,9 (teşhis ayarlarıyla); bayraksız (bit-exact) %21,63; float %83,9 | `kontrol_hizli` ve 4 `kontrol_*` PASS | D87–D89, D101, D102 (ve ekleri) |
+
+## D dizini
+
+Durum: **geçerli** (bugünkü tasarımda böyle) · **değişti** (yerini sonraki madde aldı; madde tarihi kayıt) · **açık** (karara bağlanmadı)
+· **Adım 4** (yalnız tek PE'li eski sistemde geçerli, dizili sistemde karşılığı başka) · **bilgi** (ölçüm ya da açıklama). D11 numarası hiç
+kullanılmadı.
+
+| D | Konu | Durum | Kapatan / yerini alan / güncelleyen | Bölüm |
+|---|---|---|---|---|
+| D1 | CLU: g_i = 2^a_i − 1 | geçerli | — | CLU |
+| D2 | EPU'nun Shift Unit'i iki yönlü | geçerli | — | CLU |
+| D3 | TEU kanal başına ayrı | geçerli | — | CLU |
+| D4 | log2(e) ≈ 184/2^7 (Fig. 7) | geçerli | — | CLU |
+| D5 | CLU sonunda >>4 + int8 kırpma (Shao'da çizilmemiş) | açık (uygulandı; Shao'nun cevabı yok) | yuvarlaması D57 → D60 | CLU |
+| D6 | Sınıf sayısı N = 10 | geçerli | — | CLU |
+| D7 | Bölmede yuvarlama yok (kesme) | geçerli (`[Varsayım]`) | — | CLU |
+| D8 | Son kaydırmada düz yuvarlama | geçerli (D60 ile yeniden) | D57 (stokastik, 02.11) → D60 (yeniden en yakına, 03.11) | CLU |
+| D9 | int8 aralığı simetrik −127..127 | geçerli | — | CLU |
+| D10/D14 | PE: MAC mux'larının her modda seçtiği | geçerli | — | PE |
+| D12/D17 | Psum FIFO derinliği/genişliği | geçerli (çözüldü) | D74 (PE içinde, 128 bit × 64), D94 (batch'ten bağımsız) | PE |
+| D13 | `mac.v`'nin `sel` kodlaması | geçerli | — | PE |
+| D15 | Satır başı mux'un girişleri | geçerli | — | PE |
+| D16 | Mux zamanlaması, boşaltma çevrimleri | geçerli | — | PE |
+| D18 | BP s2 çıktı grubu ↔ çekirdek alt kümesi | geçerli | D58 (golden doğruladı) | PE |
+| D19 | BP s2 hata satırı ↔ PE satırı | geçerli | D58 | PE |
+| D20 | WG'de a/e satırlarının sırası | geçerli | D58 | PE |
+| D21 | WG birikiminin int32'ye sığması, batch üst sınırı | geçerli (ölçüldü) | D103 (batch ≤ 256); D102 eki (batch 256'da taşma yok) | PE |
+| D22 | FC katmanlarının PE'ye eşlenmesi | değişti | D101 (FC yok, son katman s2 conv) | PE |
+| D23 | İlk katmanda −128 girişi | geçerli | — | PE |
+| D24 | SRU-a1: Alg. 1 alt yarı (kanıt) | geçerli | — | SRU |
+| D25 | SRU-a2: tek bp (kanıt) | geçerli | — | SRU |
+| D26 | SRU-a3: 128 durumu (kanıt) | değişti | D38 (±127 doyma, 02.11) → D59 (doyma yok, 03.11) | SRU |
+| D27 | bp = max(0, B − 7) | geçerli | hedef m_u için D40 | SRU |
+| D28 | B(V) = `bit_length()` | geçerli | — | SRU |
+| D29 | Maksimum = mutlak değerlerin maksimumu | geçerli | — | SRU |
+| D30 | "Grup" tanımı | geçerli (daraltıldı) | D63 (64 grup), D76 (dizide grup) | SRU |
+| D31 | SRU-a8: Δ = G − ℓ (kanıt) | geçerli | — | SRU |
+| D32 | Ölçek üssü s_çıkış = s_giriş + G | geçerli | — | SRU |
+| D33 | a ve e için yuvarlama Alg. 1 | geçerli (donanımda) | training'deki `--ae round` teşhis ayarı, D102 ekleri | SRU |
+| D34 | İki aşama ≠ tek aşama (beklenen fark) | bilgi | — | SRU |
+| D35 | WG çıktıları (g) SRU'dan geçiyor mu | değişti (kapandı) | D40 | SRU |
+| D36 | Max Regs yalnız B saklar | bilgi | RTL'deki hâli D49 | SRU |
+| D37 | Küçük Δ'da Alg. 1 kesme gibi | bilgi | — | SRU |
+| D38 | SRU-a3: 128 → ±127 doyma | değişti | D59 | Sistem (02–03.11) |
+| D39 | Pooling birimi yok | geçerli | D101 | Sistem (02–03.11) |
+| D40 | Gradyan SRU'dan m_u hedefiyle | geçerli | RTL'i D61 | Sistem (02–03.11) |
+| D41 | w − g ±127'ye doyurulur | geçerli | — | Sistem (02–03.11) |
+| D42 | GMS bütün tüketicilerden önce | geçerli | dizide yeri D78, D100 | Sistem (02–03.11) |
+| D43 | Test ağı: 1 PE; son katman 3×3 conv | Adım 4 | dizili sistem D72–D93 | Sistem (02–03.11) |
+| D44 | GMS + ReLU ayrı kopyalama geçişinde | değişti | D78 (GMS PE'ye giderken) | Sistem (02–03.11) |
+| D45 | Weight update tampona doğrudan yazar | geçerli | dizide D93 | Sistem (02–03.11) |
+| D46 | Faz sırası: BP eski ağırlıkla, WG, WU | geçerli | — | Sistem (02–03.11) |
+| D47 | Döngü sırası (Adım 4) | Adım 4 | dizide D85 → D94 | Sistem (02–03.11) |
+| D48 | Katman batch'in tamamı için bitirilir | geçerli | — | Sistem (02–03.11) |
+| D49 | Max Regs SRU'nun içinde; G SRU'dan | geçerli | — | Sistem (02–03.11) |
+| D50 | Tek komut, tek "bitti"; boru hattı yok | geçerli | etkisi D108 | Sistem (02–03.11) |
+| D51 | BP s2'de kırpılacak geçişler atlanır | geçerli | — | Sistem (02–03.11) |
+| D52 | Dolguya düşen BP s2 çıktıları yazılmaz | geçerli | — | Sistem (02–03.11) |
+| D53 | ReLU ile GMS'in sırası sonucu değiştirmez | geçerli | maske tarafı D86 | Sistem (02–03.11) |
+| D54 | Katman tablosu FSM'e portlardan | geçerli | — | Sistem (02–03.11) |
+| D55 | Sistem golden'ında CLU yer tutucusu | geçerli | — | Sistem (02–03.11) |
+| D56 | İŞ_BAŞLA komutu | geçerli | — | Sistem (02–03.11) |
+| D57 | CLU'nun >>4'ü stokastik (LFSR) | değişti (askıda) | D60; birim `clu_round/`'da hazır | Sistem (02–03.11) |
+| D58 | BP s2 akışları ve dolgu: golden doğrulaması | bilgi | — | Sistem (02–03.11) |
+| D59 | SRU-a3: doyma yok | geçerli | — | Adım 3 |
+| D60 | D8: en yakına yuvarlama | geçerli | — | Adım 3 |
+| D61 | SRU'ya hedef girişi | geçerli | D70 (tek SRU) | Adım 3 |
+| D62 | CLU'nun "hazır" sinyali: sabit gecikme | geçerli | — | Adım 3 |
+| D63 | SRU tamponu 64 grup | geçerli (Adım 4'te kullanılıyor) | dizide GMS tamponu yok, D83 | Adım 3 |
+| D64 | Entegrasyonun arayüz sözleşmesi | Adım 4 | — | Adım 4 |
+| D65 | Golden'da float kontrolü | Adım 4 | — | Adım 4 |
+| D66 | PE motoru: satır tamponlu ön-getirme | Adım 4 | dizide D90 → D97 | Adım 4 |
+| D67 | Test belleği ve komut yürütücü | Adım 4 | — | Adım 4 |
+| D68 | `stochastic_round.v`'de latch uyarısı | açık | — | Adım 4 |
+| D69 | Tek PE: 9 MAC, 6 mod | geçerli | D104, D105 | `final/` düzeltmeleri |
+| D70 | Tek SRU (hedef girişli + 64 grup) | geçerli | — | `final/` düzeltmeleri |
+| D71 | LMS'te −2^31'in mutlak değeri için 33 bit | geçerli | — | `final/` düzeltmeleri |
+| D72 | FP/BP'de satırlara çıkış satırı | geçerli | — | Adım 5 |
+| D73 | WG'de satırlara giriş kanalı | açık (soru) | D73 eki (hata sütun hattından) | Adım 5 |
+| D74 | Psum FIFO PE'nin içinde, 128 bit × 64 | geçerli | D94, D98 | Adım 5 |
+| D75 | MAC'ler DSP'de | geçerli | D105 (DSP48E1 Z seçicisi) | Adım 5 |
+| D76 | Dizide SRU grubu | geçerli | — | Adım 5 |
+| D77 | Grup kurucu: son grup bekletme | bilgi (bileşen testi) | tam sistemde kullanılmıyor, D83 | Adım 5 |
+| D78 | GMS PE'ye giderken | geçerli | D100 (tek GMS takımı) | Adım 5 |
+| D79 | Giriş bankı = satır mod 16 | geçerli | — | Adım 5 |
+| D80–D86 | Tamponlar, ön-getirme, komut seti (D80 tek tampon, D81 kelime + ℓ, D82 ağırlık bankı, D83 LMS doğrudan tampona, D84 ön-getirme, D85 komut seti, D86 maske GMS'li) | geçerli; D84 değişti | D84 → D97 (line buffer), D100 (tek GMS); D85 döngü sırası → D94; D83 BP s2 boşaltma → D98 | Adım 5 |
+| D87 | VGG16 benzeri ağın tanımı | değişti (sonu) | D101 | Adım 6 |
+| D88 | Training ayarları NITI'den | değişti (m_u takvimi) | D102 | Adım 6 |
+| D89 | Hızlı model (`hizli_model.py`) | geçerli | — | Adım 6 |
+| D90 | Ön-getirme RTL'i ve tamponlar | değişti (ön-getirme yapısı) | D95, D96, D97, D100 | Adım 5 |
+| D91 | Dizi motoru | geçerli (güncellendi) | D98, D99, D106, D107 | Adım 5 |
+| D92 | FSM'in dizi hâli ve AG4 | geçerli | D94, D103 | Adım 5 |
+| D93 | Dizili tam sistem | geçerli | — | Adım 5 |
+| D94 | Toplanan kanal döngüsü en içte | geçerli | — | Adım 5c |
+| D95 | Komut sabitleri register'da | geçerli | — | Adım 5c |
+| D96 | Adresler sayaçla | geçerli | — | Adım 5c |
+| D97 | Line buffer, WMAX 32 | geçerli | — | Adım 5c |
+| D98 | BP s2 çıkışları PE FIFO'sunda | geçerli | — | Adım 5c |
+| D99 | Tampona yazma bank tarafından | geçerli | — | Adım 5c |
+| D100 | Tek GMS takımı | geçerli | — | Adım 5c |
+| D101 | VGG16-like tamamen conv | geçerli | — | Adım 6 |
+| D102 | m_u takvimi 3 → 2 → 1 (ve training teşhis ekleri) | geçerli (takvim önerisi); ekler bilgi | ana sonuç `--mu 5` ve teşhis ayarlarıyla (ekler, `training/README.md`) | Adım 6 |
+| D103 | VGG ölçeği parametreler | geçerli | — | Adım 5c |
+| D104 | PE'de gereksiz sıfırlama kapıları kalktı | geçerli | — | Adım 5c |
+| D105 | MAC seçicisi DSP48E1'in Z seçicisinde | geçerli | — | Adım 5c |
+| D106 | Motorda zamanlama: P aşaması | geçerli | — | Adım 5c |
+| D107 | LMS'in B'si G'ye register üzerinden | geçerli | — | Adım 5c |
+| D108 | GOPS: komut başına çevrim modeli | geçerli | — | Adım 6 |
 
 ---
 
