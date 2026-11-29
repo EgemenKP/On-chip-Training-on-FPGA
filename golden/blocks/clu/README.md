@@ -11,7 +11,7 @@
 
 Son katmanın int8 aktivasyonları a0..a9 (ortak üs s_a) ve doğru sınıf y için hata vektörü e0..e9'u hesaplar: softmax'in
 tamsayı yaklaşığı (EPU ile 2'nin kuvvetleri, TEU kanal başına) ve bölücü, ardından >>4 ve int8'e kırpma. Modeldeki kararlar
-(`clu_golden.py`'nin başında yazılı):
+(D1–D8 `clu_golden.py`'nin başında yazılı; D9 dosyadaki `INT8_MIN, INT8_MAX = -127, 127` sabiti):
 
 | Kod | Konu | Seçim |
 |---|---|---|
@@ -50,8 +50,8 @@ a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 sa y_idx e0 e1 e2 e3 e4 e5 e6 e7 e8 e9
 
 ## Çalıştırma ve doğrulama
 - RTL testi: Vivado'da `source <repo>/rtl/blocks/clu/run_sim.tcl` → `SONUC tb_clu: PASS 40/40`.
-- `fe_clu_vektor_uret.py` bu 40 vektörün beklenenlerini kendi CLU modeliyle yeniden hesaplayıp dosyadakiyle karşılaştırır; 1500
-  ek vektörde iki model birebir aynı (03.11).
+- `fe_clu_vektor_uret.py` bu 40 vektörün beklenenlerini kendi CLU modeliyle yeniden hesaplayıp dosyadakiyle karşılaştırır; iki CLU modeli 1500 inceleme
+  vektöründe ve üretilen 1940 vektörün hepsinde birebir aynı (03.11).
 
 ## Geçmiş
 - 28.10 öncesi: model, üretici ve vektörler Egemen tarafında (claude.ai ortamında) yazıldı; üretici o ortamın yollarıyla duruyor.

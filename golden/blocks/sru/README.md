@@ -1,7 +1,7 @@
 # golden/blocks/sru/: SRU golden modeli
 
 > **Durum:** ✅ Güncel. Bu vektörlerle `rtl/blocks/sru/` testleri geçiyor (8 testbench PASS; ör. `tb_sround_official` 2297/2297).
-> **Ne:** Shift-and-Round Unit'in (B(m), Alg. 1 yuvarlama, LMS, GMS) bit-exact modeli ve SRU testbench'lerinin okuduğu vektörler.
+> **Ne:** Scaling and Rounding Unit'in (B(m), Alg. 1 yuvarlama, LMS, GMS) bit-exact modeli ve SRU testbench'lerinin okuduğu vektörler.
 > **Shao'daki karşılığı:** II-B-1 (s. 255), Algoritma 1 (s. 256), III-B ve Fig. 6 (s. 257), Fig. 8 (s. 258). Hakem: NITI §3.2,
 > §3.4, Alg. 1–3 (s. 3252–3254). **RTL:** [`rtl/blocks/sru/`](../../../rtl/blocks/sru/).
 > **İlgili kararlar:** D24–D37 (SRU-a1…a14), D59 (doyma yok), D61 (hedef girişi), D63 (64 grup), D71 (|−2^31|).
@@ -25,7 +25,7 @@ tampondaki int8 değerleri bütün grupların ortak en büyük değerine (ortak 
 | SRU-a3 | yuvarlama 128'e ulaşırsa | **doyurulmaz**, 8 bitte sarılır: +128 → −128 (`DOYMA = False`; Shao Alg. 1'de kırpma adımı yok) | D59 (D38'i geri aldı) |
 | SRU-a4 | kaydırma miktarı | bp = max(0, B − 7) (NITI Alg. 1 satır 4) | D27 |
 | SRU-a5 | B(m) | `bit_length()`; tanım Shao'dan değil NITI §3.2'den (s. 3253) | D28 |
-| SRU-a6 | grubun maksimumu | mutlak değerlerin en büyüğü | D29 |
+| SRU-a6 | grubun maksimumu | mutlak değerlerin en büyüğü (NITI `torch.max(torch.abs(...))`; işaretli maksimum negatif ağırlıklı veride yanlış ölçek verir) | D29 |
 | SRU-a7 | "grup" tanımı | model kendisine verilen listeyi grup sayar; vektörlerde gruplar açıkça yazılı (boy 1–16) | D30 (sonra D63, D76) |
 | SRU-a8 | GMS kaydırma miktarı | Δ = G − ℓ (`GMS_KAYDIRMA = "fark"`) | D31 |
 | SRU-a9 | ölçek üssü | s_çıkış = s_giriş + G (NITI Alg. 2 satır 1) | D32 |
@@ -35,7 +35,7 @@ tampondaki int8 değerleri bütün grupların ortak en büyük değerine (ortak 
 doyma = yok, gms = fark). Testbench bunu yazdırırsa yanlış sürüm dosyayla test yapılmaz. Bir kararı değiştirmek için
 `sru_golden.py`'nin başındaki bayrağı değiştirip betiği yeniden çalıştırmak yeter.
 
-**Bu kararların ölçülmüş sonuçları** (28.10–02.11; model ve ölçüm betikleri bu klasörde):
+**Bu kararların ölçülmüş sonuçları** (28.10–02.11; sistem düzeyindeki ag1/ag2 oranları dışında bu klasördeki model ve `kontrol_sru.py` ile):
 - **Doyma yok:** rastgele değerlerin %0,30'unda yuvarlama 128'e ulaşır (200.000 rastgele pozitif int32; bp kendi B'sinden) ve
   8 bitte −128'e sarılır. Örnek: 2040 → LMS'te 128 → −128 → GMS'ten sonra −64 (doğrusu ≈ 63,75); grubun en büyük değeri işaret
   değiştirir. 200'er rastgele training adımında aktivasyon sapması %10'u aşan adımların oranı: doyma yokken ag1'de %7, ag2'de

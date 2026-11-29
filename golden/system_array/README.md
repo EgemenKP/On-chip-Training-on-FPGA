@@ -23,7 +23,7 @@ sabitlerini alır; blok modelleri `golden/blocks/` altından gelir (`golden/_yol
 | Dosya | Görevi | Çıktı |
 |---|---|---|
 | `performans_modeli.py` | Komut başına çevrim modeli (RTL simülasyonunda ölçülen sürelerden) ve GOPS tahmini; 4 test ağının ölçülen training adımı sürelerini (2448, 3608, 5614, 9450 çevrim) vermeli (Adım 5b dönemi) | ekrana |
-| `gops_modeli.py` | Table II'nin GOPS'u için RTL'in çevrim modeli (D108): tepe = 2304 MAC × 2 × 200 MHz = 921,6 GOPS; etkin = adımın yararlı işlemi / adımın süresi. `vectors/`'daki komut izini doğrular, VGG16-like için etkin GOPS'u hesaplar | ekrana |
+| `gops_modeli.py` | Table II'nin GOPS'u için RTL'in çevrim modeli (D108): tepe = 2304 MAC × 2 × 200 MHz = 921,6 GOPS; etkin = adımın yararlı işlemi / adımın süresi. `vectors/`'tan yalnız `ag_yapilandirma.txt`'yi okur; analitik modeli `tb_sistem_dizi`'nin simülasyonda yazdığı komut izine (`komut_cevrim.txt`, ag1–ag6) karşı doğrular (`--iz` ile verilirse); VGG16-like için etkin GOPS'u hesaplar | ekrana |
 
 ## Vektörler (`vectors/`)
 
@@ -39,7 +39,7 @@ Kökteki dosyalar ag1'e aittir; `ag2/` … `ag6/` alt klasörleri aynı dosyalar
 | `agirlik_beklenen.txt` | `tb_sistem_dizi` |
 | `onget_izi.txt` | `tb_on_getirme` |
 | `dizi_grup.txt` | `tb_grup_kurucu` |
-| `etiket.txt` | `tb_grup_kurucu`, `tb_sistem_dizi` |
+| `etiket.txt` | `tb_sistem_dizi` |
 
 Dosyaların satır biçimleri üreten fonksiyonların başında yazılıdır (`dizi_sistem_golden.py`, `dizi_golden.py`).
 
@@ -47,7 +47,7 @@ Dosyaların satır biçimleri üreten fonksiyonların başında yazılıdır (`d
 
 - Vektör üretimi (bu klasörde): `PYTHONUTF8=1 python dizi_golden.py` ve `PYTHONUTF8=1 python dizi_sistem_golden.py` → `vectors/`
   (deterministik; repo'daki dosyaları birebir üretir).
-- Performans: `python gops_modeli.py`, `python performans_modeli.py` (ekrana yazar).
+- Performans: `python gops_modeli.py [--iz <komut_cevrim.txt>]`, `python performans_modeli.py` (ekrana yazar).
 - RTL testi: Vivado'da `source <repo>/rtl/system_array/run_sim.tcl` → `tb_pe_dizi` 2.363.392, `tb_grup_kurucu` 664,
   `tb_on_getirme` 25.054.785, `tb_dizi_motoru` 57.957, `tb_fsm_dizi` 80.832, `tb_sistem_dizi` 65.142 (hepsi PASS).
 

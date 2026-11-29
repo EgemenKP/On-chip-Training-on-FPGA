@@ -33,7 +33,7 @@ g32 (WG çıkışı) → LMS: grup başına ℓ = max(0, B_yerel − m_u)
 
 | Kod | Konu | Güncel seçim | Kayıt |
 |---|---|---|---|
-| K1 | Pooling birimi | yok; Shao'nun eğittiği ağda max-pooling yok (IV, s. 258) | D39 |
+| K1 | Pooling birimi | yok; Shao'nun eğittiği VGG16-benzeri ağda max-pooling stride-2 conv ile değiştirilmiş (IV, s. 258). Shao, FC'den önceki son havuzlamanın kalıp kalmadığını yazmıyor; 31.10'da FSM'de pool fazına yer bırakılması planlanmıştı (donanımda max-pool/FC D39 kapsamı dışında; training modelinde var, bkz. `training/kontrol_maxpool_fc.py`) | D39 |
 | K2a | Gradyanın SRU hedef genişliği | m_u bit (`HEDEF_G = "m_u"`; NITI Alg. 1 satır 13, §3.3) | D40 |
 | K2b | w − g taşarsa | ±127'ye doyur (`WU_DOYMA = True`; NITI `int8_clip`) | D41 |
 | K3 | GMS'in yeri | PE'nin yanı sıra weight update ve CLU'dan önce de (`GMS_WU_ONCESI = True`) | D42 |
@@ -55,7 +55,7 @@ m_u, doyma ±127, GMS weight update'ten önce).
 | Dosya | Görevi |
 |---|---|
 | `fe_golden.py` | ReLU ve weight update modeli, vektör üreticisi |
-| `fe_clu_vektor_uret.py` | `fe_top` testinin CLU yolu vektörlerini üretir (D60: CLU çıkışında en yakına yuvarlama; `golden/blocks/clu/clu_golden.py` ile 1940/1940 aynı) |
+| `fe_clu_vektor_uret.py` | `fe_top` testinin CLU yolu vektörlerini üretir (D60: CLU çıkışında en yakına yuvarlama; `golden/blocks/clu/clu_golden.py` ile 1500 inceleme vektöründe ve üretilen 1940 vektörün hepsinde aynı, 03.11) |
 | `vectors/relu.hex` | ReLU birimi: 65.536 satır, bütün (a, e) çiftleri (`tb_relu`, `tb_fe_top`) |
 | `vectors/wu_cikarma.hex` | Çıkarma + doyma: 65.536 satır, bütün (w, g8) çiftleri (`tb_wu`, `tb_fe_top`) |
 | `vectors/wu_katman.txt` | Katman düzeyi: m_u hedefli LMS/GMS ve güncelleme, 16 case (`rtl/blocks/sru/`'daki `tb_sru_gradyan` okur) |

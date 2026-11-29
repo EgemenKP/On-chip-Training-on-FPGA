@@ -1,6 +1,6 @@
 # golden/system_step4/: Adım 4 (tek PE'li sistem) golden modeli
 
-> **Durum:** ✅ Testler geçiyor; eski mimarinin referansı. Güncel tasarım `golden/system_array/`. Bu klasördeki `sistem_golden.py`
+> **Durum:** ⚠️ Eski mimari, testleri geçiyor. Güncel tasarım `golden/system_array/`. Bu klasördeki `sistem_golden.py`
 > güncel modeller için de gerekli: `dizi_golden` ve `dizi_sistem_golden` PE/SRU/FE çağrılarını ve faz sabitlerini buradan alır.
 > **Ne:** Tek PE'li küçük sistemin bir training adımı (FP + CLU + BP + WG + weight update) için bit-exact modeli, FSM'in üretmesi
 > gereken komut sırası ve Adım 4 testbench'lerinin vektörleri.
@@ -23,7 +23,7 @@ Kökteki dosyalar ag1'e, `ag2/` ikinci test ağına aittir.
 
 | Dosya | Okuyan testbench'ler |
 |---|---|
-| `komutlar.txt` | `tb_fsm`, `tb_pe_blok`, `tb_pe_birlesik`, `tb_veriyolu`, `tb_sistem` |
+| `komutlar.txt` | `tb_fsm`, `tb_pe_blok`, `tb_veriyolu`, `tb_sistem` |
 | `maksreg.txt` | `tb_fsm`, `tb_veriyolu`, `tb_sistem` |
 | `ag_yapilandirma.txt` | `tb_fsm`, `tb_sistem` |
 | `pe_izi.txt` | `tb_veriyolu` |

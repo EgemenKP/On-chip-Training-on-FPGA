@@ -52,7 +52,8 @@ referansıyla karşılaştırır; ön-getirme ve kontrolcü aynı sırayı kulla
 - **BP_S2:** p = 0 … He için satır 0 ve 1 ← [0] + E[p] + [0], satır 2 ← [0] + E[p−1] + [0] (E[−1], E[He] sıfır) (D19, PE-a6).
   Çıkış koordinatları dolguya bağlı (D18, PE-a5): dolgu 0'da out0 → dX[2p][2q], out1 → dX[2p][2q+1], out2 → dX[2p+1][2q],
   out3 → dX[2p+1][2q+1]; dolgu 1'de aynı eşleme her iki koordinattan 1 çıkarılmış (dX[m][n] = dx0[m+1][n+1]).
-- **WG:** i. geçişte satır r ← Ap[s·i + r], üç satıra aynı E[i] + boşaltma sıfırları (D20, PE-a7). Batch örnekleri arka arkaya;
+- **WG:** i. geçişte satır r ← Ap[s·i + r], üç satıra aynı E[i] + boşaltma sıfırları (D20, PE-a7). Stride 1 için diğer geçerli
+  seçenek: hepsine aynı A[i], r. satıra E[i−r]; PE'nin davranışı ikisinde de aynı, yalnız ön-getirme değişir. Batch örnekleri arka arkaya;
   akümülatör aralarda sıfırlanmaz.
 
 Kapsam dışı: FC katmanları (D22), SRU ve 16×16 dizi (bkz. `golden/system_array/`).
