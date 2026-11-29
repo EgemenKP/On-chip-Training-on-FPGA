@@ -27,6 +27,10 @@ referansı, dosya adı + satır belirt), `[Ölçüldü]` (bir kontrol betiğiyle
 sayısal olarak doğrulanmış), `[Çıkarım]` (hiçbir kaynağa dayanmayan mühendislik
 tercihi), `[Varsayım]` (geçici, netleşmemiş).
 
+**Dosya yolları (29.11.2026):** repo yeniden düzenlendi (`final/` → kök: `rtl/`, `golden/`, `training/`; eski kök
+`rtl/` ve `models/` → `archive/`). Aşağıdaki maddelerdeki yollar yazıldıkları günün yollarıdır; yeni karşılıkları
+dosyanın sonundaki "Dosya yolu eşlemesi" tablosundadır.
+
 ---
 
 ## Güncel durum (özet tablo)
@@ -1764,3 +1768,39 @@ eğitimin FPGA'da mı yazılım modelinde mi yapıldığı metinde yazmıyor. NI
   `current_fileset -simset [get_filesets $ss]` `[Ölçüldü]` (batch'te `-scripts_only` ile 4 deneme). dizi, pe, sistem
   `run_sim.tcl`'lerine eklendi; tanım derlemeye geçmezse OZET'e "UYARI" satırı yazılıyor. Önceki GUI koşusunda biten
   `tb_pe_dizi`, `tb_grup_kurucu`, `tb_on_getirme` PASS'leri primitifle alındı (geçerli).
+
+---
+
+## Dosya yolu eşlemesi (29.11.2026)
+
+Repo yeniden yapılandırıldı (dosya içerikleri değişmedi; yalnız yol/import satırları ve açıklamalar). Eski maddelerdeki yollar
+için bu tablo kullanılır. Geri dönüş etiketi: `once-yeniden-yapi`.
+
+| Eski yol | Yeni yol |
+|---|---|
+| `final/rtl/pe/` | `rtl/blocks/pe/` |
+| `final/rtl/sru/` | `rtl/blocks/sru/` |
+| `final/rtl/clu/` (`ip/`, `sim_model/`) | `rtl/blocks/clu/` |
+| `final/rtl/fe/` | `rtl/blocks/fe/` |
+| `final/rtl/clu_yuvarlama/` | `rtl/blocks/clu_round/` |
+| `final/rtl/sistem/` (`README_ADIM4.md`, `TASARIM_FSM.md`, `ARAYUZ_SOZLESMESI.md`) | `rtl/system_step4/` (`README.md`, `FSM_DESIGN.md`, `INTERFACE.md`) |
+| `final/rtl/dizi/` (`TASARIM_DIZI.md`, `sentez_cikti/`) | `rtl/system_array/` (`DESIGN.md`, `sentez_cikti/`) |
+| `final/models/pe/` (`pe_vectors/`, `README_PE_GOLDEN.md`) | `golden/pe/` (`vectors/`, `README.md`) |
+| `final/models/sru/` (`sru_*.txt`, `README_SRU_GOLDEN.md`) | `golden/sru/` (`vectors/sru_*.txt`, `README.md`) |
+| `final/models/clu/` (`vectors.txt`) | `golden/clu/` (`vectors/vectors.txt`) |
+| `final/models/fe/` (`fe_vektorleri/`, `README_FE_GOLDEN.md`) | `golden/fe/` (`vectors/`, `README.md`) |
+| `final/models/clu_yuvarlama/` (`vektorler/`, `README_CLU_YUVARLAMA.md`) | `golden/clu_round/` (`vectors/`, `README.md`) |
+| `final/models/sistem/` (`adim4_vektorleri/`, `adim5_vektorleri/`) | `golden/system/` (`vectors/step4/`, `vectors/array/`) |
+| `final/models/sistem/{pe_golden,sru_golden,fe_golden,clu_yuvarlama}.py`, `final/models/fe/sru_golden.py` | birebir kopyalardı, kaldırıldı; tek kopya `golden/pe/`, `golden/sru/`, `golden/fe/`, `golden/clu_round/` (import: `golden/_yol.py`) |
+| `final/models/cifar/` (`egit.py`, `hizli_model.py`, `karma.py`, `kontrol_*.py`) | `training/` |
+| `final/models/cifar/olc_*.py`, `teshis_agirlik.py`, `teshis_gradyan.py` | `training/diagnostics/` |
+| `final/models/cifar/teshis/` | `training/diagnostics/ste_study/` |
+| `final/models/cifar/fig9_ciz.py`, `gece_kuyrugu.sh` | `training/tools/` |
+| `final/models/cifar/sonuc/` | `training/results/` |
+| `final/SONUCLAR.md` | `RESULTS.md` |
+| `final/.gitignore` | `.gitignore` |
+| kök `rtl/` (03.11 öncesi; `sru_64/`, `sru_hedefli/` dahil) | `archive/rtl_2026-11-03/` |
+| kök `models/` (03.11 öncesi) | `archive/models_2026-11-03/` |
+
+Doğrulama (29.11): taşımadan önce ve sonra bütün dosyaların envanteri (hash) karşılaştırıldı; RTL testleri (7 `run_sim.tcl`,
+39 koşu, XSIM, davranışsal bölücü), Python testleri (7) ve vektör üreticileri tabanla birebir aynı sonucu verdi.
