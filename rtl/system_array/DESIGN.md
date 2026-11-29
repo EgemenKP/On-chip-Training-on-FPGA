@@ -9,7 +9,13 @@
 > **Geçmiş:** 04.11'deki ilk taslağın eskiyen kısımları ve yerini alan kararlar §11'de; taslağın tam metni `once-rtl-belge`
 > etiketinde.
 
-Kararların hepsi `[Çıkarım]` etiketli değilse Shao'nun metnine dayanır; dayanak cümleleri ilgili D maddesinde.
+**Kanıt düzeyi.** Shao'nun metni ve şekilleri yapıyı verir (16×16 PE dizisi ve PE başına 9 MAC, Fig. 2 ve Fig. 8; çok bankalı
+tamponlar ve "her bank bir PE satırına ya da sütununa", III-D; LMS + GMS ve GMS'in PE'ye giderken uygulanması, III-B ve Fig. 6 → D78;
+BP s2'de Psum FIFO'nun dört kısmi toplamı birlikte alması, III-A → D74, D98; VC709 ve 200 MHz, IV). Bu belgedeki **ayrıntıların çoğu
+bizim mühendislik tercihimizdir, `[Çıkarım]`**, çünkü Shao bunları vermiyor: dizi açılımı (D72, D73), bank ve kelime düzeni (D79–D82),
+LMS'in doğrudan tampona yazılması ve BP s2 çakışma çözümü (D83), ön-getirme ayrıntıları (D84, D97, D100), komut seti ve döngü sırası
+(D85, D94), donanımlaştırma adımları (D95, D96, D99, D106, D107), parametreler (D103). Her maddenin kanıt etiketi ve Shao alıntısı
+ilgili D maddesinde.
 
 ---
 
@@ -46,8 +52,9 @@ kuruldu; ayrı tamponlar katmanlar arasında bir kopya geçişi isterdi, Shao ko
   kelimenin yanında). `veri_tamponu.v`: kelime 134 bit (`[127:0]` kanallar, `[133:128]` l).
 - **Bank = satır mod 16 (D79):** 16 bank (`NB = 16`), bank başına bir okuma ve bir yazma portu, eşzamanlı okuma (BRAM'e eşlenir).
   FP/BP s1'de SRU i doğrudan bank i'ye yazar. GRAD kelimesi (c, ki, kj) konumundaki 16 çıkış kanalı, bank = c mod 16.
-- **Adres:** bölge tabanı + ((b · n_karo + karo) · ⌈H/16⌉ + satır div 16) · W + x (D81). Çarpımlar yalnız komut başında,
-  geri kalanı sayaçla (D96). Sistemde `AW = 13`: bank başına 8192 kelime (D103; sentezde 824 RAMB36).
+- **Adres:** AKT/HATA bölgelerinde bölge tabanı + ((b · n_karo + karo) · ⌈H/16⌉ + satır div 16) · W + x (D81); GRAD bölgesinde
+  taban + (o-karo · ⌈Cin/16⌉ + c div 16) · 9 + q, q = 3ki + kj (`sistem_dizi.v`). Çarpımlar yalnız komut başında,
+  geri kalanı sayaçla (D96). Sistemde `AW = 13`: bank başına 8192 kelime (D103). İki tampon birlikte sentezde 824 BRAM tile tutar (816 RAMB36 + 16 RAMB18).
 - CLU'nun çıkışı (HATA[L]) SRU'dan geçmez: l = 0, bölgenin G'si 0 (D30).
 
 ---
@@ -101,7 +108,7 @@ Bir DİZİ komutunda fazlar: **AGR** (ağırlıklar, §3) → **SATIR** (harita 
   Pencerenin tabanı: FP s1 16z − p, FP s2 32z − p, BP s1 16z − 2 + p, BP s2 16z − 1 (z = satır karosu). PE satırı i'nin q. tap'i sabit
   kablolu pencere satırına bağlı (s1 i + q, FP s2 2i + q, BP s2 q = 2 ? i : i + 1); mux yalnız mod seçimi kadar. Haritanın dışındaki
   satırlar 0 okunur.
-- **Boyut sınırları:** `WMAX = 32` (W ≤ 32); H için sınır yok (satır karoları). CIFAR-10'un 32×32 haritası sığar.
+- **Boyut sınırları:** `WMAX = 32` (W ≤ 32); line buffer H'den bağımsız (satır karoları); H'nin sınırı yapılandırma alanının 8 biti (H ≤ 255). CIFAR-10'un 32×32 haritası sığar.
 - **WG:** 3 aktivasyon satırı ve hata satırı birer W × 128 bit bellek; bir kelime 16 kanalı birden verdiği için bir okuma 16 PE
   satırının hepsini (hata tarafında 16 sütunun hepsini) besler.
 - **Dolgu, çift/tek ayırma (FP s2, WG s2), BP s2 sıfır ekleme** pencereden akışa geçerken yapılır; zamanlama golden'la çevrim çevrim
@@ -134,9 +141,9 @@ Komut 10 alanlı (`op faz katman b x y z a1 a2 a3`); FSM (`master_controller_diz
 | op | Ad | Ne yapar |
 |---|---|---|
 | 8 | İŞ_BAŞLA | faz, katman, hedef; G toplayıcıyı ve Psum FIFO'ları sıfırlar |
-| 1 | DİZİ | bir geçiş: faz, katman, b, x = k0 karosu, y = k1 (kanal / WG'de o-karo), z = satır karosu, a1 = ilk, a2 = son |
+| 1 | DİZİ | bir geçiş: faz, katman, b, x = k0 karosu, y = k1 (kanal / WG'de o-karo), z = satır karosu (WG'de çıkış satırı r), a1 = ilk, a2 = son |
 | 2 | ÖLÇEK | işin G'si → yazdığı bölgenin G register'ı (FP l → AKT[l], BP l → HATA[l−1], WG l → GRAD[l]) |
-| 4 | SA | son katmanın ölçek üssü s_a (FSM'de hesaplanır) |
+| 4 | SA | her FP katmanının ÖLÇEK'inden sonra güncel s_a = s_a + s_w + G (D32); FSM hesaplar, yürütücü için işlem yok |
 | 5 | CLU | örnek b'nin CLU'su |
 | 6 | WU | katman, o-karo, c: 9 kelimelik weight update |
 | 7 | BİTTİ | training adımı bitti |
@@ -163,12 +170,12 @@ etkin başarım ve nedenleri `RESULTS.md` Table II'de.
 | PE dizisi | 16 × 16 = 256 PE, PE başına 9 MAC (2304 MAC, DSP48E1'de) | `pe_dizi.v` R, C; D69, D105 |
 | Psum FIFO | PE başına 128 bit × 64 (4 şerit) | `pe_dizi.v` PS_DERINLIK; D74 |
 | Banka sayısı | 16 (veri ve ağırlık) | `sistem_dizi.v` NB |
-| Veri tamponu | kelime 134 bit, bank başına 2^13 kelime | `veri_tamponu.v` KW; `sistem_dizi.v` AW = 13 (D103) |
-| Ağırlık tamponu | kelime 72 bit, bank başına 2^13 kelime | `agirlik_tamponu.v`; AW = 13 |
+| Veri tamponu | kelime 134 bit, bank başına 2^13 kelime | `veri_tamponu.v` KW; AW = 13 `sistem_dizi.v`'den (modül varsayılanı 9; D103) |
+| Ağırlık tamponu | kelime 72 bit, bank başına 2^13 kelime | `agirlik_tamponu.v`; AW = 13 `sistem_dizi.v`'den (modül varsayılanı 9) |
 | Katman sayısı | en çok 15 (`LMAX`) | D103 |
 | Batch | en çok 256 (`BMAX`) | D103 |
 | Kanal / batch alanları | 16 bit (`cfg_cin`, `cfg_cout`, `cfg_batch`, komutun k1'i); h, w, s, p, b, k0, z 8 bit | D103 |
-| Harita | W ≤ 32 (`WMAX`), H sınırsız (satır karoları); 3×3 conv, s ∈ {1, 2} (test ağlarında ve VGG16-like'ta p ∈ {0, 1}) | D95, D97 |
+| Harita | W ≤ 32 (`WMAX`), H ≤ 255 (8 bit alan; line buffer H'den bağımsız); 3×3 conv, s ∈ {1, 2} (test ağlarında ve VGG16-like'ta p ∈ {0, 1}) | D95, D97 |
 
 **Sınırlamalar (Shao'ya göre):** harici bellek (DDR) modellenmedi; batch 256'lık VGG16-like'ın çalışma kümesi çip üstü tampona sığmaz
 (D103). Max-pool ve FC donanımda yok (D39, D101). Sentezde en kötü yol CLU → bölücü (WNS −11,85 ns, ~59 MHz; `RESULTS.md`).
@@ -206,7 +213,7 @@ XSIM'de (davranışsal bölücü) ve Ego'nun Vivado 2026.1 koşusunda (gerçek `
 
 ## 11. 04.11 taslağından bu yana değişenler
 
-| Taslaktaki hâl (04.11) | Bugün | Karar |
+| Taslaktaki (04.11) ya da ara RTL'deki (04–06.11) hâl | Bugün | Karar |
 |---|---|---|
 | "Önerilen" D80–D86 | Ego onayıyla kesinleşti | D80–D86 |
 | Ön-getirmede haritanın tamamı satır register'larında, W + 2p ≤ 18 (W ≤ 16) | 33 satırlık line buffer, W ≤ 32, H sınırsız | D97 |

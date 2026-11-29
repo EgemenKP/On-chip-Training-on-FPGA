@@ -15,13 +15,14 @@ Etiketler: `[Ölçüldü]` araçla ölçülen sayı; `[Çıkarım]` makalede yaz
 | LUT | 171.248 (%39,5) | 436.340 (%100,7) | `[Ölçüldü]` zamanlamaya duyarlı sentez, `flatten none`, D107 dahil: pe_dizi 148.214 + sistem 288.126 (hızlı sentezde 274.397; toplam 422.611, %97,6) |
 | LUTRAM | 24.704 | 45.174 | `[Ölçüldü]` pe_dizi 44.032 (256 PE'nin Psum FIFO'ları) + sistem 1.142 |
 | FF | 143.565 | 68.368 | `[Ölçüldü]` pe_dizi 40.192 + sistem 28.176 |
-| BRAM (RAMB36) | 896 | 824 | `[Ölçüldü]`; tampon boyu Shao'da yok, Table I'e yakın seçildi (D103, `[Çıkarım]`) |
+| BRAM (36 Kb tile) | 896 | 824 | `[Ölçüldü]` 816 RAMB36 + 16 RAMB18; tampon boyu Shao'da yok, Table I'e yakın seçildi (D103, `[Çıkarım]`) |
 | DSP | 2.324 | 2.354 | `[Ölçüldü]` 2304 MAC (D105, DSP48E1'de) + 50 (SRU/CLU) |
 
 - Kaynak raporlar: [`rtl/system_array/sentez_cikti/`](rtl/system_array/sentez_cikti/) (`kaynak_dizi_sentez.txt` + `kaynak_sistem_sentez.txt`; blok
   ayrıntısı `kaynak_hiyerarsi_*`). İki parçalı sentez: `pe_dizi` tek başına + sistem (`pe_dizi` kara kutu); toplam = toplam.
 - Sentez sonrası rapor; place & route yapılmadı (LUT %100,7: tasarım VC709'a sığmıyor; yerleştirme için ~%85 gerekir).
-- LUT farkının büyük kalemleri (D103–D106 ölçümü): 16 LMS ≈ 97k, ön-getirme + 16 GMS 86k, motor 68k. Shao'nun
+- LUT farkının büyük kalemleri (D103–D106 ölçümü, 06.11 hızlı sentez): 16 LMS ≈ 97k, ön-getirme + 16 GMS 86k, motor 68k (izlenen
+  07.11 raporunda 98k, 86k, 81k). Shao'nun
   bu bloklar için ayrıntı vermemesi yüzünden farkın tam nedeni bilinmiyor `[Çıkarım]`.
 
 ## 2. Table II — 200 MHz'de başarım, güç, verim

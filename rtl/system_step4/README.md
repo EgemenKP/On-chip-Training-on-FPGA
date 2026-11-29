@@ -79,8 +79,9 @@ grubun Δ'sı).
 
 ## Nasıl test edilir
 
-Vivado Tcl Console (açık proje varsa kapatıp): `source C:/<repo yolu>/rtl/system_step4/run_sim.tcl`. Betik kendi klasöründe geçici bir
-proje (`vivado_sim/`) kurar, her testi kendi simülasyon kümesinde (`sim_tb_fsm` …) koşar, sonda `OZET` yazar. Bir test derlenemez ya
+Vivado Tcl Console (açık proje varsa kapatıp; repo boşluk ve Türkçe karakter içermeyen bir yolda olmalı):
+`source C:/<repo yolu>/rtl/system_step4/run_sim.tcl`. Betik kendi klasöründe geçici bir
+proje (`vivado_sim/`) kurar, her testi kendi simülasyon kümesinde (`sim_tb_fsm` …) koşar, sonda `OZET` yazar; ilk satırı `BOLUCU: gercek IP (...)` ya da davranışsal model kullanıldıysa onu söyler. Bir test derlenemez ya
 da çalıştırılamazsa betik durmaz, `CALISTIRILAMADI` ve log'lardaki `ERROR` satırlarını yazıp sıradakine geçer. Yalnız bazı testler için:
 `set sadece {tb_sistem}` sonra `source ...`.
 
@@ -103,7 +104,7 @@ Vivado koşularında gerçek IP'yle geçmişti (o gün `tb_pe_birlesik` henüz y
 | `tb_fsm` (02.11) | FSM'in her komutu ve Max Regs olayları golden'a karşı | RTL'de 23/23, golden'da 16/16 yakalandı |
 | `tb_sru_buyuk` (Paket 1) | 6 case (64, 60, 56, 17, 1 grup ve karışık boylu 64 grup): her grubun LMS/GMS çıkışı, sayısı, sırası, G, `layer_done`, fazla çıkış yok. Eski 16 gruplu SRU aynı testte 1241 hata verir | MAX_GROUPS 60, 5 bitlik sayaçlar yakalandı |
 | `tb_pe_blok` (Paket 1) | sarmalayıcı adım adım (400 bölüm, 8 modun hepsi, mod değişimleri, WG `rst`); FIFO 60.000 çevrim (dolu 5567 çevrim, boş, doluyken yazma, boşken okuma) | 9/9 |
-| `tb_veriyolu` (Paket 2) | PE izi (mod, T, 9 ağırlık, her çevrimde 13 giriş, geçerli çıkışlar, SRU'ya giden grup), SRU olayları (l, B, G, grup sayısı, Δ), bellek (her bayt beklenen değerde, çıkış baytları tam bir kez), hata bayrakları; ag1 1186 komut / 944 PE geçişi, ag2 2261 / 1908 | 32'den 30'u; kalan 2'si davranışı değiştirmiyor |
+| `tb_veriyolu` (Paket 2) | PE izi (mod, T, 9 ağırlık, her çevrimde 13 giriş, geçerli çıkışlar, SRU'ya giden grup), SRU olayları (l, B, G, grup sayısı, Δ), bellek (her bayt beklenen değerde, çıkış baytları tam bir kez; bölgeler arasındaki 16 baytlık boşluklar desenle dolu, taşan okuma/yazma yakalanır), hata bayrakları; ag1 1186 komut / 944 PE geçişi, ag2 2261 / 1908 | 32'den 30'u; kalan 2'si davranışı değiştirmiyor |
 | `tb_sistem` (Paket 3) | FSM'in her komutu (10 alan, s_a'lar dahil), ÖLÇEK'te G ve grup sayısı, el sıkışma, son bellek, durum; ag1 1186 komut / 25.434 çevrim, ag2 2261 / 48.828 | 6/6 |
 
 Ayrıca: Egemen'in altı SRU testi ve `tb_sru_gradyan` 64 gruplu kopyada aynen geçti; Egemen'in PE testbench'leri sarmalayıcıdan

@@ -41,13 +41,13 @@ flowchart TD
   PE --> MAC["mac_dsp × 9<br/>(MAC, DSP48E1)"]
   PD --> PF["psum_fifo × 256<br/>(Psum FIFO)"]
   M --> LMS["lms_group16 × 16<br/>(SRU: LMS)"]
-  M --> GM["global_max_reducer16<br/>(Max Regs, ortak G)"]
+  M --> GM["global_max_reducer16<br/>(SRU: global maksimum → ortak G)"]
   FE --> CLU["clu_top<br/>(CLU, Fig. 7)"]
   CLU --> DIV["div_stage_ip → div_gen_0Z<br/>(Xilinx bölücü IP)"]
 ```
 
-ReLU ve ReLU-geri `dizi_motoru`'nun yazma yolunda. `gms_group16` ve `lms_group16` içinde `stochastic_round` (Shao Alg. 1) ve
-`bit_length32`; `clu_top` içinde `epu`, `teu`, `max_tree`, `adder_tree`. Ayrıntı: [`system_array/DESIGN.md`](system_array/DESIGN.md).
+ReLU ve ReLU-geri `dizi_motoru`'nun yazma yolunda. `gms_group16` ve `lms_group16` içinde `stochastic_round` (Shao Alg. 1); `lms_group16` içinde ayrıca
+`max_tree` ve `bit_length32`, `global_max_reducer16` içinde `max_tree`; `clu_top` içinde `epu`, `teu`, `max_tree`, `adder_tree`. Ayrıntı: [`system_array/DESIGN.md`](system_array/DESIGN.md).
 
 ## Testler nasıl çalıştırılır
 
