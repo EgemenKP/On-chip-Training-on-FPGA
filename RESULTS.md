@@ -1,8 +1,11 @@
-# Sonuçlar: Shao (ISVLSI 2021) çıktılarının yeniden üretimi — TASLAK (06.11.2026; Fig. 9 bölümü 29.11'de güncellendi)
+# Sonuçlar: Shao (ISVLSI 2021) çıktılarının yeniden üretimi
 
-> **Durum (29.11.2026):** Table I ve Table II (bölüm 1–2) 07.11 ölçümleri, hâlâ geçerli. Fig. 9 (bölüm 3) 29.11'de güncellendi:
-> sıfırdan 200 epoch tam int8 VGG16-like test hatası %26,1 (doğruluk %73,9). Training deneylerinin ayrıntısı:
-> [`docs/README.md`](docs/README.md). Bu belgedeki `final/...` yolları eski; karşılıkları `DEVIATIONS.md` sonundaki eşleme tablosunda.
+> **Durum (30.11.2026):** Table I ve Table II (bölüm 1–2) 07.11'deki son sentezin ölçümleri; raporlar
+> [`rtl/system_array/sentez_cikti/`](rtl/system_array/sentez_cikti/). Fig. 9 (bölüm 3) 26–29.11'deki training run'ları: sıfırdan 200
+> epoch int8 VGG16-like test hatası %26,1 (doğruluk %73,9), **yazılım modelindeki üç teşhis ayarıyla**; donanımın bit-exact modeliyle
+> %78,4 hata (doğruluk %21,63). RTL testlerinin hepsi 29.11'de Vivado'da gerçek bölücü IP'siyle geçti (39/39). Training deneylerinin
+> ayrıntısı: [`docs/README.md`](docs/README.md), run'lar: [`training/results/README.md`](training/results/README.md). Bu belgede geçen eski
+> yollar (`final/...`) için `DEVIATIONS.md` sonundaki eşleme tablolarına bakın.
 
 Hedef (Ego, 06.11): Shao'nun kurduğu sistemi birebir gerçekleyip makalenin üç çıktısına (Table I, Table II, Fig. 9) en
 yakın sonucu almak; NITI yalnızca Shao'nun sessiz kaldığı yerde hakem. Kararların kaydı: `DEVIATIONS.md` (D1–D108).
@@ -86,16 +89,22 @@ Aşağıdaki tablo 06–07.11'deki ilk durumdur (tarihsel; bayraksız, yani dona
 - Ağın sonu: son max-pool + FC, Shao'nun kuralıyla tek s2 conv (D101) `[Çıkarım]`.
 
 ## 4. Bilinen sınırlamalar
-1. Yerleştirme (place & route) yok; Table I sentez sonrası.
-2. Pooling birimi yok (D39); VGG16 referansı yalnızca yazılımda (hizli_model'in maxpool/FC yolu).
-3. Harici bellek / DDR yok; VGG ölçeği veri çip üstüne sığmaz (D103).
-4. Komutlar sırayla, yükleme ile hesap örtüşmüyor (D50) → etkin GOPS düşük (D108).
-5. ~~Gerçek bölücü IP'siyle sistem koşusu~~ kapandı: Ego, 07.11, Vivado'da `dizi/run_sim.tcl`, gerçek IP'yle altı test
-   PASS (`tb_sistem_dizi` 65.142/65.142, 419.000 çevrim; CLI'daki davranışsal modelle aynı sayılar).
+1. Yerleştirme (place & route) yok; Table I sentez sonrası. LUT %100,7: tasarım VC709'a sığmıyor (yerleştirme için ~%85 gerekir).
+2. 200 MHz tutmuyor: WNS −11,85 ns (~59 MHz); en kötü yol CLU → bölücü IP'si (68 mantık seviyesi). Shao CLU için "multi-stage pipelines"
+   yazıyor; bizim CLU'da bu yolda register yok. Sınırlama olarak yazıldı (D107).
+3. Pooling birimi yok (D39); ağın sonu s2 conv (D101). VGG16 (max-pool'lu) referansı yalnızca yazılımda (hizli_model'in maxpool/FC yolu).
+4. Harici bellek / DDR yok; VGG ölçeği veri çip üstüne sığmaz (D103).
+5. Komutlar sırayla, yükleme ile hesap örtüşmüyor (D50) → etkin GOPS düşük (D108).
+6. Fig. 9'daki %73,9 golden/RTL'de olmayan üç ayarla alındı (görüntü başına G, a/e round, kesir 4 bitli ağırlık); donanımın bit-exact
+   modeliyle %21,63. Ayarlar ve run'lar: [`training/README.md`](training/README.md).
+7. Açık sorular: WG'nin dizide açılımı (D73); CLU'nun son >>4'ü Shao'da çizilmemiş (D5).
 
-## 5. Ego için: neyi kendin biliyorsun, ne Claude'dan geldi
-- **Senin işin / bizzat doğrulanabilir:** PE ve SRU modülleri (Egemen'in testleri), Vivado'daki run_sim koşuları,
+**Kapananlar:** gerçek bölücü IP'siyle sistem koşusu (Ego, 07.11, `dizi/run_sim.tcl`, altı test PASS; 29.11'de bütün RTL testleri,
+39/39, gerçek IP'yle yeniden geçti).
+
+## 5. Kaynak ayrımı: makale, bizim çıkarımımız, Claude
+- **Ego'nun işi / bizzat doğrulanabilir:** PE ve SRU modülleri (Egemen'in testleri), Vivado'daki run_sim koşuları,
   makale okuması (Fig. 2, 3–6, 8, Table I/II).
-- **Claude'dan gelen, sunmadan önce kendin kontrol et:** D72–D108 kararlarının çoğu (dizi eşlemesi, tampon düzeni,
+- **Claude'dan gelen (sunmadan önce Ego'nun kontrol etmesi gereken):** D72–D108 kararlarının çoğu (dizi eşlemesi, tampon düzeni,
   donanımlaştırma, D101/D102 eğitim kararları), GOPS modeli (D108) ve "771 = tepenin %83,7'si" yorumu, Fig. 9
-  farkının yorumu. Danışmana sunarken bunların hangisinin makaleden, hangisinin bizim çıkarımımız olduğunu söyle.
+  farkının yorumu. Danışmana sunarken bunların hangisinin makaleden, hangisinin bizim çıkarımımız olduğu ayrıca belirtilmeli (`DEVIATIONS.md`'deki kanıt etiketleri).
