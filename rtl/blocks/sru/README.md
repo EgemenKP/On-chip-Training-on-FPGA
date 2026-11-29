@@ -24,6 +24,7 @@
 Vivado Tcl Console: `source C:/<repo yolu>/rtl/blocks/sru/run_sim.tcl`. Vektörler: [`golden/blocks/sru/vectors/`](../../../golden/blocks/sru/vectors/)
 ve `golden/blocks/fe/vectors/wu_katman.txt`. Beklenen: 8 testbench PASS (`tb_bm_official` 154/154, `tb_sround_official`
 2.297/2.297, `tb_lms_uc` 20.013/20.013, `tb_sru_gradyan` 1.865/1.865; diğerleri "TUM TESTLER GECTI").
+29.11: Ego'nun Vivado 2026.1 koşusunda da bu sayılarla geçti.
 
 ## Bağımlılıklar
 `tb_sru_gradyan` için `blocks/clu/max_tree.v` ve `blocks/fe/wu_unit.v`. Golden model: [`golden/blocks/sru/`](../../../golden/blocks/sru/).

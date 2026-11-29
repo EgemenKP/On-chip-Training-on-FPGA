@@ -21,6 +21,7 @@
 ## Nasıl test edilir
 Vivado Tcl Console: `source C:/<repo yolu>/rtl/blocks/pe/run_sim.tcl`. Vektörler: [`golden/blocks/pe/vectors/`](../../../golden/blocks/pe/vectors/).
 Beklenen: 7 testbench'in her biri iki kaynak setinde `HATALI=0` (ör. `tb_pe_fp_s1_run` 38/38, `tb_pe_wg_s1` 5/5 case).
+29.11: Ego'nun Vivado 2026.1 koşusunda da bu sayılarla geçti.
 
 ## Bağımlılıklar
 Golden model: [`golden/blocks/pe/`](../../../golden/blocks/pe/). Bu blok tek başına test edilir; sistemlerde `system_step4` ve

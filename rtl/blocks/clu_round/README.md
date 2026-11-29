@@ -15,6 +15,7 @@
 ## Nasıl test edilir
 Vivado Tcl Console: `source C:/<repo yolu>/rtl/blocks/clu_round/run_sim.tcl`. Vektörler:
 [`golden/blocks/clu_round/vectors/`](../../../golden/blocks/clu_round/vectors/). Beklenen: `tb_stok_yuvarla` 40.960/40.960.
+29.11: Ego'nun Vivado 2026.1 koşusunda da bu sayılarla geçti.
 
 ## Bağımlılıklar
 Golden model: [`golden/blocks/clu_round/`](../../../golden/blocks/clu_round/).

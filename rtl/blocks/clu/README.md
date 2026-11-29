@@ -24,6 +24,7 @@
 Vivado Tcl Console: `source C:/<repo yolu>/rtl/blocks/clu/run_sim.tcl`. Vektörler: [`golden/blocks/clu/vectors/vectors.txt`](../../../golden/blocks/clu/vectors/).
 Beklenen: `tb_clu` "TUM TESTLER GECTI". Betik önce gerçek bölücü IP'sini üretmeyi dener; olmazsa davranışsal modeli kullanır
 ve özetin başında hangisinin kullanıldığını yazar.
+29.11: Ego'nun Vivado 2026.1 koşusunda gerçek `div_gen` IP'siyle de bu sayılarla geçti.
 
 ## Bağımlılıklar
 Golden model: [`golden/blocks/clu/`](../../../golden/blocks/clu/).

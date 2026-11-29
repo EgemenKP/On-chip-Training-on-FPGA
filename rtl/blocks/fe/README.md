@@ -17,6 +17,7 @@
 ## Nasıl test edilir
 Vivado Tcl Console: `source C:/<repo yolu>/rtl/blocks/fe/run_sim.tcl`. Vektörler: [`golden/blocks/fe/vectors/`](../../../golden/blocks/fe/vectors/).
 Beklenen: `tb_relu` 196.608/196.608, `tb_wu` 65.536/65.536, `tb_fe_top` 456.144/456.144.
+29.11: Ego'nun Vivado 2026.1 koşusunda gerçek `div_gen` IP'siyle de bu sayılarla geçti.
 
 ## Bağımlılıklar
 `blocks/sru/` (bütün `.v`) ve `blocks/clu/`; bölücü IP'si `blocks/clu/ip/`. Golden model: [`golden/blocks/fe/`](../../../golden/blocks/fe/).
