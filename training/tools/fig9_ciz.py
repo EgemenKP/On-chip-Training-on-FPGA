@@ -3,8 +3,8 @@
 # -----------------------------------------------------------------------------
 #  Shao Fig. 9: x = epoch (1-200), y = top-1 test hatası (%), VGG16 ve VGG16-like eğrileri.
 #  Girdi: egit.py'nin egri.csv dosyaları. Kullanım:
-#    python fig9_ciz.py --cikti sonuc/fig9.png sonuc/vgg16like_int:"VGG16-like (int8, bu çalışma)" \
-#        sonuc/vgg16_int:"VGG16 (int8)" sonuc/vgg16like_float:"VGG16-like (float32)"
+#    python fig9_ciz.py --cikti results/fig9.png results/vgg16like_int:"VGG16-like (int8, bu çalışma)" \
+#        results/vgg16_int:"VGG16 (int8)" results/vgg16like_float:"VGG16-like (float32)"
 #  Hazırlayan: Claude, 05.11.2026 (final/, Adım 6, Faz 1)
 # =============================================================================
 import argparse
@@ -25,7 +25,7 @@ def oku(klasor):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("kosular", nargs="+", help="klasör:etiket")
-    ap.add_argument("--cikti", default="sonuc/fig9.png")
+    ap.add_argument("--cikti", default="results/fig9.png")
     a = ap.parse_args()
     plt.figure(figsize=(6, 4))
     for k in a.kosular:

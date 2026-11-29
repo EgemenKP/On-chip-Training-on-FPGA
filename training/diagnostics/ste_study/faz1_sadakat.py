@@ -7,7 +7,7 @@ Kosinüs batch boyunca düzleştirilmiş, görüntü başına üsler (s_a, s_e) 
 Sağlamalar: (a) float dW, int E'lerden hesaplanınca int Gw ile cos ≈ 1; (b) float logit argmax'ı int argmax'ıyla aynı."""
 import sys, copy, torch, torch.nn.functional as F
 from torch.nn.grad import conv2d_input, conv2d_weight
-sys.path.insert(0, "."); import hizli_model as H, egit as E
+import os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")); import hizli_model as H, egit as E
 
 def cos(a, b):
     a, b = a.double().flatten(), b.double().flatten()
@@ -81,7 +81,7 @@ if __name__ == "__main__":
     yk, _ = E.veri(256, 0, 500)
     it = iter(yk)
     batchler = [tuple(t.to(H.DEV) for t in next(it)) for _ in range(int(sys.argv[1]) if len(sys.argv) > 1 else 4)]
-    for ad, yol in [("başlangıç (tohum 1)", None), ("t200 son (200. epoch)", "sonuc/t200_sifirdan_mu5_k4/durum.pt")]:
+    for ad, yol in [("başlangıç (tohum 1)", None), ("t200 son (200. epoch)", "results/t200_sifirdan_mu5_k4/durum.pt")]:
         K = E.int_ag_kur("vgg16like", 1)
         if yol:
             d = torch.load(yol, map_location="cpu", weights_only=False)

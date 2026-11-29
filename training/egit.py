@@ -13,7 +13,7 @@
 #    giriş TiFloatToInt8, batch 256, 200 epoch, m_u 5 -> 4 -> 3 (100. ve 150. epoch; ti_vgg.py regime),
 #    fp32 referansında lr 0.01 -> 0.001 -> 0.0001 (NITI makalesi §4.3).
 #  Hazırlayan: Claude, 04.11.2026 (final/, Adım 6)
-#  Kullanım: python egit.py --ag vgg16like --mod int --epoch 200 --cikti sonuc/vgg16like_int
+#  Kullanım: python egit.py --ag vgg16like --mod int --epoch 200 --cikti results/vgg16like_int
 # =============================================================================
 import argparse
 import csv
@@ -29,7 +29,7 @@ import torchvision.transforms as TR
 
 import hizli_model as H
 
-VERI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "veri")
+VERI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "veri")
 ORT = [0.49139968, 0.48215827, 0.44653124]
 STD = [0.24703233, 0.24348505, 0.26158768]
 
@@ -266,7 +266,7 @@ def main():
     ap.add_argument("--doyma", action="store_true", help="SRU ±127 doyması (D38; ablasyon)")
     ap.add_argument("--alt", default="shao", choices=["shao", "niti"], help="Alg. 1 satır 6 alt yarısı (SRU-a1)")
     ap.add_argument("--ae", default="alg1", choices=["alg1", "round"], help="a/e yuvarlaması (D33; round = NITI)")
-    ap.add_argument("--cikti", default="sonuc/deneme")
+    ap.add_argument("--cikti", default="results/deneme")
     ap.add_argument("--olcum", type=int, default=0, help=">0: yalnızca bu kadar adımın süresini ölç")
     ap.add_argument("--devam", action="store_true", help="çıktı klasöründeki durum.pt'den sürdür")
     ap.add_argument("--mu", type=int, default=5, help="m_u takviminin başlangıcı (NITI 5; D102: VGG16(-like) için 3)")

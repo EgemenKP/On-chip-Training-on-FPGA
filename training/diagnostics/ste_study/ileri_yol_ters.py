@@ -1,8 +1,8 @@
 """Ters yön (27.11): float eğitilmiş vgg16like_float200 ağırlıkları int8'e (katman başına 2'nin kuvveti ölçek) yuvarlanıp
 eğitimdeki int ileri yoldan (H.ileri, GORUNTU_G) geçirilir. ~83,9 kalırsa int8 ileri yol iyi bir ağı taşıyabiliyor demektir."""
 import sys, math, torch
-sys.path.insert(0, "."); import hizli_model as H, egit as E
-import os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # teshis/ (ileri_yol_olc)
+import os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")); import hizli_model as H, egit as E
+import os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # ste_study/ (ileri_yol_olc)
 from ileri_yol_olc import float_ileri
 
 if __name__ == "__main__":
@@ -10,7 +10,7 @@ if __name__ == "__main__":
     H.GUNCELLEME, H.KESIR, H.GORUNTU_G = "kesir", 4, True
     torch.backends.cudnn.allow_tf32 = False; torch.backends.cuda.matmul.allow_tf32 = False
     _, test_y = E.veri(256, 0, 500)
-    d = torch.load("sonuc/vgg16like_float200/durum.pt", map_location="cpu", weights_only=False)
+    d = torch.load("results/vgg16like_float200/durum.pt", map_location="cpu", weights_only=False)
     Wf = [v.to(H.DEV).double() for k, v in d["model"].items() if k.endswith(".weight")]
     K = E.int_ag_kur("vgg16like", 1)
     assert len(K) == len(Wf) and all(k.W.shape == w.shape for k, w in zip(K, Wf))

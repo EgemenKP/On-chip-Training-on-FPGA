@@ -14,6 +14,7 @@ import copy
 import torch
 import torch.nn.functional as F
 
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))  # training/ (hizli_model, egit, karma)
 import hizli_model as H
 from egit import float_to_int8, int_ag_kur, veri
 from karma import KarmaAg
@@ -66,8 +67,8 @@ def main():
     it = iter(yk)
     batchler = [tuple(t.to(H.DEV) for t in next(it)) for _ in range(a.batch_say)]
     noktalar = [("başlangıç (tohum 1)", None),
-                ("tam int 10. epoch", "sonuc/l_tamint_goruntu_G_round/durum_ep10_yedek.pt"),
-                ("tam int 30. epoch (düz bölge)", "sonuc/l_tamint_goruntu_G_round/durum.pt")]
+                ("tam int 10. epoch", "results/l_tamint_goruntu_G_round/durum_ep10_yedek.pt"),
+                ("tam int 30. epoch (düz bölge)", "results/l_tamint_goruntu_G_round/durum.pt")]
     for ad, yol in noktalar:
         K = int_ag_kur(a.ag, 1)
         if yol:

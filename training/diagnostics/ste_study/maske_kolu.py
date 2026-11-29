@@ -3,10 +3,10 @@ K0 (karma T1, görüntü başına G, ae round) ile tek fark: ReLU-geri maskesi G
 ham LMS çıkışından (c8 > 0; D78'e göre tamponda saklanan değer) alınır. İleri geçiş birebir aynı.
   python maske_kolu.py test                 → bit-exact sağlama (MASKE=gms ↔ karma.py) + maske farkı istatistiği
   python maske_kolu.py calistir <egit args> → karma.KarmaKatman yerine MaskeKatman (MASKE=lms) ile egit.main()
-Çalışma dizini final/models/cifar olmalı."""
+Çalışma dizini training/ olmalı (run çıktıları results/ altına)."""
 import sys, os, copy, torch, torch.nn.functional as F
 from torch.nn.grad import conv2d_input, conv2d_weight
-sys.path.insert(0, os.getcwd())
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))  # training/
 import hizli_model as H
 import karma
 from karma import KarmaKatman, KarmaAg, grup_olcekli, hata_nicemle
@@ -74,7 +74,7 @@ def test():
     torch.manual_seed(7)
     yk, _ = E.veri(256, 0, 500); it = iter(yk)
     batchler = [tuple(t.to(H.DEV) for t in next(it)) for _ in range(2)]
-    d = torch.load("sonuc/f2_K0_karma_T1/durum.pt", map_location="cpu", weights_only=False)["model"]
+    d = torch.load("results/f2_K0_karma_T1/durum.pt", map_location="cpu", weights_only=False)["model"]
     tamam = True
     for ad, durum in [("başlangıç", None), ("K0 30. ep", d)]:
         for bi, (x, y) in enumerate(batchler):

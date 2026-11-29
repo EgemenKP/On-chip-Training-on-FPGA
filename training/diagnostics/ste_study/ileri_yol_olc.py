@@ -2,7 +2,7 @@
 Ağ bias'sız, BN'siz, tamamen konvolüsyonel (ReLU + son katman doğrusal) → pozitif ölçekten bağımsız; katman başına
 görüntü başına normalleştirmek argmax'ı değiştirmez. Aritmetiğe/eğitim koduna dokunmaz, yalnızca okur."""
 import sys, torch, torch.nn.functional as F
-sys.path.insert(0, "."); import hizli_model as H, egit as E
+import os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")); import hizli_model as H, egit as E
 
 def float_ileri(K, X, Wler, bit=None):
     """bit=None: float aktivasyon. bit=k: görüntü başına 2'nin kuvveti ölçekli k bitlik işaretli yuvarlama (int yolun
@@ -23,7 +23,7 @@ if __name__ == "__main__":
     H.GUNCELLEME, H.KESIR, H.GORUNTU_G = "kesir", 4, True
     torch.backends.cudnn.allow_tf32 = False; torch.backends.cuda.matmul.allow_tf32 = False
     _, test_y = E.veri(256, 0, 500)
-    d = torch.load("sonuc/t200_sifirdan_mu5_k4/durum.pt", map_location="cpu", weights_only=False)
+    d = torch.load("results/t200_sifirdan_mu5_k4/durum.pt", map_location="cpu", weights_only=False)
     print("checkpoint epoch:", d["epoch"], "kesir:", d.get("kesir"))
     K = E.int_ag_kur("vgg16like", 1)
     for k, (W, sw) in zip(K, d["agirlik"]):

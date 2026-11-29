@@ -3,7 +3,7 @@
 Katman başına, o yolun kendi girişiyle: (i) tam conv'da pozitif olup nicemlenince 0 olan oran = STE'de ReLU maskesinin
 kestiği gradyan; (ii) göreli L2 hata. Ağırlık: tohum 1 başlangıcı ve K0'ın 30. epochu."""
 import sys, torch, torch.nn.functional as F
-sys.path.insert(0, "."); import hizli_model as H, egit as E
+import os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")); import hizli_model as H, egit as E
 from karma import KarmaAg
 from egit import float_to_int8
 
@@ -33,7 +33,7 @@ if __name__ == "__main__":
     batch = [tuple(t.to(H.DEV) for t in next(it)) for _ in range(2)]
     yollar = [("T1 batch-G", dict(gms=True, goruntu=False)), ("K0 goruntu-G", dict(gms=True, goruntu=True)),
               ("gms_yok", dict(gms=False, goruntu=False))]
-    d = torch.load("sonuc/f2_K0_karma_T1/durum.pt", map_location="cpu", weights_only=False)
+    d = torch.load("results/f2_K0_karma_T1/durum.pt", map_location="cpu", weights_only=False)
     print("K0 checkpoint epoch:", d["epoch"])
     for nokta in ["başlangıç (tohum 1)", "K0 30. epoch"]:
         sonuc = {}

@@ -9,6 +9,7 @@ import os
 
 import torch
 
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))  # training/ (hizli_model, egit, karma)
 import hizli_model as H
 from egit import float_to_int8, int_ag_kur, veri
 
@@ -60,7 +61,7 @@ def main():
     yuk, _ = veri(a.batch, isci=0)
     K = int_ag_kur("vgg16like", 1)
     olc(K, yuk, a.batch_sayisi, "başlangıç (tohum 1)")
-    yol = os.path.join("sonuc", "vgg16like_int", "durum.pt")
+    yol = os.path.join("results", "vgg16like_int", "durum.pt")
     if os.path.exists(yol):
         d = torch.load(yol, map_location="cpu", weights_only=False)
         for k, (W, sw) in zip(K, d["agirlik"]):

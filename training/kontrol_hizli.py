@@ -9,7 +9,7 @@ import sys
 import random
 import torch
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "sistem"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "golden", "system"))
 import sistem_golden as S          # noqa: E402
 import dizi_golden as DG           # noqa: E402
 import hizli_model as H            # noqa: E402

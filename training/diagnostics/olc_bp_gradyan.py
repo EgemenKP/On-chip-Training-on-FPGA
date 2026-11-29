@@ -2,13 +2,14 @@
 #  olc_bp_gradyan.py — int8 BP hata nicemlemesi gradyanı nasıl bozuyor? (teşhis, 24.11; eğitim yok)
 #  Aynı ağırlık + aynı batch: karma bp_int=False (float BP) ile bp_int=True (int8 BP) karşılaştırılır.
 #  Katman başına: dW yönü (kosinüs), dW büyüklük oranı |q|/|f|, gelen hatanın sıfır oranı ve norm oranı.
-#  Kullanım: python olc_bp_gradyan.py [--goruntu_G] [--gms_yok] [--ae alg1|round|round_hepsi] [--durum sonuc/l_goruntu_G/durum.pt] [--batch_say 4]
+#  Kullanım: python olc_bp_gradyan.py [--goruntu_G] [--gms_yok] [--ae alg1|round|round_hepsi] [--durum results/l_goruntu_G/durum.pt] [--batch_say 4]
 # =============================================================================
 import argparse
 
 import torch
 import torch.nn.functional as F
 
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))  # training/ (hizli_model, egit, karma)
 import hizli_model as H
 from egit import veri
 from karma import KarmaAg

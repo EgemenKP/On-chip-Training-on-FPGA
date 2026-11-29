@@ -4,11 +4,12 @@
 #  Başlangıç ağırlıkları (aynı tohumla yeniden üretilir) ile bir koşunun durum.pt'sindeki ağırlıkları karşılaştırır.
 #  Katman başına: göreli değişim ||W1-W0||/||W0||, değişen eleman oranı, W0-W1 kosinüsü, ±127'deki eleman oranı.
 #  Kosinüs ~1: katman başlangıçtan pek ayrılmamış; ~0: başlangıçla ilişkisi kalmamış.
-#  Kullanım:  python teshis_agirlik.py sonuc/vgg16like_int [sonuc/vgg16like_float30]
+#  Kullanım:  python teshis_agirlik.py results/vgg16like_int [results/vgg16like_float30]
 #  Yazan: Claude, 10.11.2026
 # =============================================================================
 import sys
 import torch
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))  # training/ (hizli_model, egit, karma)
 import egit as E
 
 

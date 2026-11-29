@@ -17,6 +17,7 @@ import math
 import torch
 import torch.nn.functional as F
 
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))  # training/ (hizli_model, egit, karma)
 import hizli_model as H
 from egit import float_to_int8, int_ag_kur, veri
 from karma import KarmaAg

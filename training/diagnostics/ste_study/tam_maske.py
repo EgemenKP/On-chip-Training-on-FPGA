@@ -5,9 +5,9 @@ GMS'ten geçmiş aktivasyondan (X > 0, D86) değil, GMS öncesi LMS değerinden 
 ayrıca hesaplanır).
   python tam_maske.py test                 → bit-exact sağlama (MASKE=gms ↔ H._goruntu_adim) + maske farkı kapısı
   python tam_maske.py calistir <egit args> → H._goruntu_adim yerine _adim_lms (MASKE=lms) ile egit.main()
-Çalışma dizini final/models/cifar olmalı."""
+Çalışma dizini training/ olmalı (run çıktıları results/ altına)."""
 import sys, os, copy, torch, torch.nn.functional as F
-sys.path.insert(0, os.getcwd())
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))  # training/
 import hizli_model as H
 
 MASKE = "lms"
@@ -108,7 +108,7 @@ def test():
     yk, _ = E.veri(256, 0, 500); it = iter(yk)
     batchler = [tuple(t.to(H.DEV) for t in next(it)) for _ in range(2)]
     tamam, farklar = True, []
-    for ad, yol in [("başlangıç (tohum 1)", None), ("t200 son", "sonuc/t200_sifirdan_mu5_k4/durum.pt")]:
+    for ad, yol in [("başlangıç (tohum 1)", None), ("t200 son", "results/t200_sifirdan_mu5_k4/durum.pt")]:
         K0 = E.int_ag_kur("vgg16like", 1)
         if yol:
             d = torch.load(yol, map_location="cpu", weights_only=False)

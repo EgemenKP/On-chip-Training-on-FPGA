@@ -11,7 +11,7 @@
 #  Ayrıca: E'nin sıfır olmayan oranı (ReLU'su açık konumlarda), g8'in sıfır olmayan oranı.
 #  --adim N: N gerçek eğitim adımı boyunca katman başına net hareket oranı |sum dW| / sum |dW|
 #  (1'e yakın: güncellemeler aynı yönde birikiyor; 0'a yakın: gidip geliyor).
-#  Kullanım:  python teshis_gradyan.py [--durum sonuc/vgg16like_int/durum.pt] [--mu 2] [--batch_sayisi 4] [--adim 100]
+#  Kullanım:  python teshis_gradyan.py [--durum results/vgg16like_int/durum.pt] [--mu 2] [--batch_sayisi 4] [--adim 100]
 #  Yazan: Claude, 10.11.2026
 # =============================================================================
 import argparse
@@ -19,6 +19,7 @@ import copy
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))  # training/ (hizli_model, egit, karma)
 import egit as E
 import hizli_model as H
 
