@@ -1,7 +1,7 @@
 # golden/blocks/clu/: CLU golden modeli
 
-> **Durum:** ✅ Vektörler güncel; `rtl/blocks/clu/` testi bunlarla geçiyor (`tb_clu` PASS 40/40). Üretici betik bu haliyle
-> çalışmıyor (aşağıda).
+> **Durum:** ✅ Vektörler güncel; `rtl/blocks/clu/` testi bunlarla geçiyor (`tb_clu` PASS 40/40); üretici bunları
+> birebir yeniden üretir.
 > **Ne:** Cross-Entropy Loss Unit'in (son katman çıkışından hata vektörü e'yi hesaplayan birim) int8 bit-exact modeli ve test
 > vektörleri.
 > **Shao'daki karşılığı:** III-C, Algoritma 2, Fig. 7 (s. 257–258). **RTL:** [`rtl/blocks/clu/`](../../../rtl/blocks/clu/).
@@ -33,7 +33,7 @@ D60 maddelerinde.
 | Dosya | Görevi |
 |---|---|
 | `clu_golden.py` | CLU'nun bit-exact modeli (`clu_golden()`; eski adı `golden_model.py`) |
-| `clu_vektor_uret.py` | `vectors/vectors.txt`'yi üreten betik (eski adı `gen_vectors.py`). İçinde başka bir ortamın yolu var (`/home/claude/clu/`), bu haliyle çalışmaz |
+| `clu_vektor_uret.py` | `vectors/vectors.txt`'yi üreten betik (eski adı `gen_vectors.py`). 29.11'e kadar başka bir ortamın yolunu (`/home/claude/clu/`) içeriyordu; artık kendi klasörüne göre çalışır |
 | `vectors/vectors.txt` | `tb_clu`'nun okuduğu 40 test durumu |
 
 Bu vektörler ayrıca `golden/blocks/fe/fe_clu_vektor_uret.py`'ye girdi olur (`fe_top` testinin CLU yolu).
@@ -49,6 +49,8 @@ a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 sa y_idx e0 e1 e2 e3 e4 e5 e6 e7 e8 e9
 `y_idx` doğru sınıfın indeksi (0–9; testbench one-hot'a kendisi çevirir); e0..e9 modelin beklenen çıkışı.
 
 ## Çalıştırma ve doğrulama
+- Vektör üretimi (bu klasörde): `PYTHONUTF8=1 python clu_vektor_uret.py` → `vectors/vectors.txt` (deterministik, seed 42; repo'daki
+  dosyayı birebir üretir).
 - RTL testi: Vivado'da `source <repo>/rtl/blocks/clu/run_sim.tcl` → `SONUC tb_clu: PASS 40/40`.
 - `fe_clu_vektor_uret.py` bu 40 vektörün beklenenlerini kendi CLU modeliyle yeniden hesaplayıp dosyadakiyle karşılaştırır; iki CLU modeli 1500 inceleme
   vektöründe ve üretilen 1940 vektörün hepsinde birebir aynı (03.11).

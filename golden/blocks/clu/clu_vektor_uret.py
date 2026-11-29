@@ -9,8 +9,9 @@ Format (her satir bir test durumu, bosluklarla ayrilmis ondalik sayilar):
 y_idx: dogru sinifin indeksi (0-9) -- testbench bunu one-hot'a kendi cevirecek
 e0..e9: golden_model'in urettigi BEKLENEN cikis (RTL ile karsilastirilacak)
 """
-import sys, random
-sys.path.insert(0, "/home/claude/clu")
+import os, sys, random
+_KLASOR = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, _KLASOR)
 from clu_golden import clu_golden
 
 N = 10
@@ -45,7 +46,7 @@ for i in range(30):
     add(a, sa, y_idx, f"Rastgele #{i+1}")
 
 # --- Golden model ile beklenen ciktilari hesapla, dosyaya yaz ---
-out_path = "/home/claude/clu/vectors.txt"
+out_path = os.path.join(_KLASOR, "vectors", "vectors.txt")
 skipped = 0
 with open(out_path, "w") as f:
     for a, sa, y_idx, note in vectors:

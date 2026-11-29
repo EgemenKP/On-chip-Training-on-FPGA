@@ -26,9 +26,9 @@ geçmiş.
   satır [`_yol.py`](_yol.py)'yi yükler; `_yol.py` blok ve sistem klasörlerini import yoluna ekler (ör. `dizi_golden.py`,
   `sistem_golden`'ı `system_step4/`'ten, o da `pe_golden`'ı `blocks/pe/`'den alır).
 - **Vektör üretimi:** üreticiler kendi klasörlerinde çalıştırılır ve doğrudan `vectors/` altına yazar. Üreticiler deterministiktir
-  (sabit seed); bu makinede çalışabilen bütün üreticiler repo'daki vektörleri birebir üretir (29.11). İki üretici başka bir
-  ortamın yolunu (`/home/claude/...`) içerdiği için bu haliyle çalışmaz: `blocks/clu/clu_vektor_uret.py` ve
-  `blocks/sru/sru_array_vektor_uret.py`; ürettikleri vektörler repo'da hazır.
+  (sabit seed); 14 üreticinin hepsi repo'daki vektörleri birebir üretir (29.11). `blocks/clu/clu_vektor_uret.py` ve
+  `blocks/sru/sru_array_vektor_uret.py` başka bir ortamın yolunu (`/home/claude/...`) içeriyordu; 29.11'de yolları betiğin kendi
+  klasörüne göre düzeltildi.
 - **Windows notu:** üreticiler dosyalara UTF-8 karakterler yazar; Türkçe Windows'ta `PYTHONUTF8=1` ile çalıştırın, yoksa
   `UnicodeEncodeError` verir.
 - **Kontrol betikleri:** `blocks/pe/kontrol_pe.py` ve `blocks/sru/kontrol_sru.py` golden model değil; ilk model yazılırken kullanılan

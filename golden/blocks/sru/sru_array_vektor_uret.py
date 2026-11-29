@@ -4,7 +4,8 @@ calisir, ama PAYLASILAN G = max(tum 6 case'in B_global'i) olur --
 her case'in kendi G'si DEGIL. GMS sonuclari bu paylasilan G ile
 YENIDEN hesaplanir (LMS/B/l degismez, yalnizca GMS/delta degisir).
 """
-import sys
+import os, sys
+_V = os.path.join(os.path.dirname(os.path.abspath(__file__)), "vectors")
 
 def alg1(q32, bp):
     """SRU-a1=shao (h+1 bit alt yari), SRU-a3=doyma yok (8-bit sarma)."""
@@ -25,7 +26,7 @@ def alg1(q32, bp):
     return ((qs + 128) % 256) - 128   # 8-bit sarma, doyma yok
 
 # sru_katman.txt'yi parse et
-with open("/home/claude/clu/sru_katman.txt") as f:
+with open(os.path.join(_V, "sru_katman.txt")) as f:
     toks = f.read().split()
 idx = 0
 def rd():
@@ -58,7 +59,7 @@ print(f"Her birinin kendi B_global'i: {[c[3] for c in sel]}")
 print(f"Paylasilan B_max={B_max}, G_shared={G_shared}")
 
 # her case bir kanala (0..5) gidiyor; yeni GMS = alg1(lms_degeri, G_shared-l)
-with open("/home/claude/clu/sru_array_test.txt", "w") as out:
+with open(os.path.join(_V, "sru_array_test.txt"), "w") as out:
     out.write(f"{len(sel)} {G_shared}\n")
     for ch_idx, c in enumerate(sel):
         case_no, n_groups, G, Bglob, groups = c

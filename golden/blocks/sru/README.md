@@ -52,7 +52,7 @@ doyma = yok, gms = fark). Testbench bunu yazdırırsa yanlış sürüm dosyayla 
 |---|---|
 | `sru_golden.py` | Model ve vektör üreticisi (ek kütüphane gerekmez) |
 | `kontrol_sru.py` | Golden model değil: yukarıdaki ölçülmüş sayıları üreten ve NITI `PstoShift`/`RoundShift` mantığının elle yeniden yazımıyla karşılaştıran tek seferlik kontrol (yalnız standart Python) |
-| `sru_array_vektor_uret.py` | `vectors/sru_array_test.txt`'yi üretir: `sru_katman.txt`'nin 2 gruplu 6 case'i 6 SRU kanalında aynı anda, ortak G ile (16 kanallı `tb_sru_array` için). İçinde başka bir ortamın yolu var (`/home/claude/...`), bu haliyle çalışmaz |
+| `sru_array_vektor_uret.py` | `vectors/sru_array_test.txt`'yi üretir: `sru_katman.txt`'nin 2 gruplu 6 case'i 6 SRU kanalında aynı anda, ortak G ile (16 kanallı `tb_sru_array` için). 29.11'e kadar başka bir ortamın yolunu (`/home/claude/...`) içeriyordu; artık kendi klasörüne göre çalışır ve dosyayı birebir üretir |
 | `vectors/sru_bm.txt` | B(m) birimi (öncelik kodlayıcı) |
 | `vectors/sru_yuvarla.txt` | Alg. 1 yuvarlama birimi |
 | `vectors/sru_katman.txt` | LMS + GMS katman testi |

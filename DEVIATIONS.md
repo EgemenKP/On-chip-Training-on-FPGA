@@ -1824,3 +1824,7 @@ baş yorumu ve README'ler). Yukarıdaki tabloda `golden/...` ile biten yollar i�
 
 Doğrulama (29.11): taşımadan önce ve sonra RTL testleri (7 `run_sim.tcl`, 39 koşu, XSIM, davranışsal bölücü), Python testleri (7)
 ve bu makinede çalışabilen 12 vektör üreticisi tabanla birebir aynı sonucu verdi; dosya envanteri karşılaştırması: kayıp yok.
+
+**Ek (29.11, üretici yolları):** `golden/blocks/clu/clu_vektor_uret.py` ve `golden/blocks/sru/sru_array_vektor_uret.py`'deki
+`/home/claude/...` yolları betiğin kendi klasörüne göre düzeltildi (yalnız yol satırları; hesaplama aynı). İkisi de repo'daki
+`vectors/vectors.txt` ve `vectors/sru_array_test.txt`'yi byte byte aynı üretiyor; böylece 14 üreticinin hepsi çalışıyor.
