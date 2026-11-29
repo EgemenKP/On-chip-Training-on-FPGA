@@ -41,7 +41,7 @@ done
 log "l_shao_ag tamam ($(epoch_say results/l_shao_ag) epoch)"
 
 # 1) WG int32 taşma ölçümü (aday 3; eğitim yok)
-adim b_wg_tasma $PY olc_wg_tasma.py
+adim b_wg_tasma $PY diagnostics/olc_wg_tasma.py
 # 2) karma testleri (bağımsız geri geçiş + görüntü başına G dahil)
 adim test_karma $PY kontrol_karma.py
 # 3) Görüntü başına G (aday 2): T1 ayarı + --goruntu_G, 10 epoch

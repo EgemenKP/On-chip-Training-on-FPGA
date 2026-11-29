@@ -4,12 +4,12 @@
 #  Model: sistem golden modelindeki CLU yer tutucusu, D8 = (a) en yakına yuvarlama
 #         (Egemen'in clu_top.v'si ve golden_model.py'si böyle; 1500 vektörde birebir
 #         aynı olduğu 03.11'de ölçüldü). D1-D9 Egemen'in DEVIATIONS.md'sinden.
-#  Çıktı: fe_vektorleri/clu_vektorleri.txt — satır başına 22 sayı: a0..a9 s_a y e0..e9
+#  Çıktı: vectors/clu_vektorleri.txt — satır başına 22 sayı: a0..a9 s_a y e0..e9
 #    1) 1500 vektör: 03.11 inceleme vektörleri (tohum 303), a ∈ [-127, 127]
 #    2) 40 vektör: Egemen'in models/clu/vectors.txt'si (beklenenler burada yeniden hesaplanır
 #       ve dosyadakiyle karşılaştırılır)
 #    3) 400 vektör: a'da -128 olan durumlar (D59: doymasız SRU -128 üretebilir), tohum 2027
-#  Çalıştırma (models/fe klasöründe): python3 clu_vektor_uret.py ../clu/vectors.txt
+#  Çalıştırma (golden/fe klasöründe): python3 clu_vektor_uret.py ../clu/vectors/vectors.txt
 #  Ek kütüphane gerekmez.
 #  Yazan: Claude, 03.11.2026
 # =============================================================================

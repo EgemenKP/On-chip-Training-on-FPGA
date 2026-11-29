@@ -6,3 +6,10 @@ vivado_sim*/
 xsim.dir/
 project_*.gen/
 __pycache__/
+
+# Üretici yan dosyaları (pe/sru üreticileri vectors/ altına yazar; RTL bunları okumaz)
+golden/pe/vectors/CASE_LISTESI.txt
+golden/pe/vectors/OKUNUR_case0.txt
+golden/sru/vectors/CASE_LISTESI.txt
+golden/sru/vectors/OKUNUR.txt
+golden/sru/vectors/*.hex

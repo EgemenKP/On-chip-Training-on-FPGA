@@ -19,4 +19,4 @@
 `pe_golden`, `sru_golden`, `fe_golden` ve `clu_yuvarlama` modülleri kendi klasörlerinden alınır (`golden/_yol.py`).
 
 **Çalıştırma:** `cd golden/system && PYTHONUTF8=1 python dizi_sistem_golden.py` (Türkçe Windows'ta `PYTHONUTF8=1` gerekli).
-29.11'de bütün üreticiler yeniden çalıştırıldı; `vectors/` altındaki dosyaların hepsi birebir aynı çıktı.
+29.11'de bu klasördeki üreticilerin hepsi yeniden çalıştırıldı; `vectors/` altındaki dosyaların hepsi birebir aynı çıktı.

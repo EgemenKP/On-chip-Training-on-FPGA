@@ -16,7 +16,7 @@
 | `kontrol_karma.py`, `kontrol_goruntu_int.py`, `kontrol_maxpool_fc.py`, `kontrol_vgg_olcek.py` | Karma mod, görüntü başına G yolu, max-pool/FC ve VGG ölçeği doğruluk testleri |
 | [`diagnostics/`](diagnostics/) | Ölçüm ve teşhis betikleri |
 | [`tools/`](tools/) | Fig. 9 çizimi, gece run kuyruğu |
-| `results/` | Run çıktıları (eğri, checkpoint, log). Git'te yalnız belgelerde atıf yapılan 9 run'ın `egri.csv` ve `kaynak.txt`'si |
+| `results/` | Run çıktıları (eğri, checkpoint, log). Git'te yalnız belgelerde atıf yapılan 9 run'ın `egri.csv` ve `kaynak.txt`'si (17 dosya; `vgg16like_float200`'ün `kaynak.txt`'si yok) |
 
 ## Nasıl çalıştırılır
 Çalışma dizini `training/`. CIFAR-10 verisi repo'nun bir üstündeki `veri/` klasöründe beklenir (`egit.py` indirmez;

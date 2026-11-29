@@ -1803,4 +1803,5 @@ için bu tablo kullanılır. Geri dönüş etiketi: `once-yeniden-yapi`.
 | kök `models/` (03.11 öncesi) | `archive/models_2026-11-03/` |
 
 Doğrulama (29.11): taşımadan önce ve sonra bütün dosyaların envanteri (hash) karşılaştırıldı; RTL testleri (7 `run_sim.tcl`,
-39 koşu, XSIM, davranışsal bölücü), Python testleri (7) ve vektör üreticileri tabanla birebir aynı sonucu verdi.
+39 koşu, XSIM, davranışsal bölücü) ve Python testleri (7) tabanla birebir aynı sonucu verdi. Bu makinede çalışabilen 12 vektör
+üreticisinin hepsi (`fe/clu_vektor_uret.py` argümanıyla) yeni yapıda repo'daki vektörleri birebir üretti; `clu/gen_vectors.py` ve `sru/gen_array_test.py` başka bir ortamın yolunu (`/home/claude/...`) içerdiği için çalıştırılamadı.

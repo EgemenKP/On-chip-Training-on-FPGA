@@ -11,6 +11,8 @@
 | `rtl_2026-11-03/` | Tek tek bloklar (PE, SRU, CLU, fonksiyon motoru), SRU'nun hedefli ve 64 gruplu kopyaları, Adım 4 tam sistemi | `rtl/blocks/`, `rtl/system_step4/` |
 | `models_2026-11-03/` | Python golden modeller ve test vektörleri (Adım 4'e kadar) | `golden/` |
 
+**Not:** buradaki `run_sim.tcl` betikleri repo kökünü kendi konumlarına göre bulduğu için bu klasörden çalışmaz; çalıştırmak gerekirse `once-yeniden-yapi` etiketindeki hâlleri kullanın.
+
 Neden silinmedi: `DEVIATIONS.md`'nin 03.11 öncesi maddeleri bu klasörlerdeki dosyalara atıf yapıyor (ör. `rtl/sru_64/`,
 `rtl/sru_hedefli/`) ve eski/yeni karşılaştırması gerekirse elde dursun diye. Eski yolların yeni karşılıkları için
 `DEVIATIONS.md` sonundaki "Dosya yolu eşlemesi" tablosuna bakın.

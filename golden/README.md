@@ -21,8 +21,8 @@
   başındaki tek satır [`_yol.py`](_yol.py)'yi yükler ve kardeş klasörleri import yoluna ekler (ör. `sistem_golden.py`,
   `pe_golden`'ı `golden/pe/`'den alır).
 - **Vektör üretimi:** üreticiler kendi klasörlerinde çalıştırılır ve doğrudan `vectors/` altına yazar (ör. `cd golden/system &&
-  python dizi_sistem_golden.py`). Üreticiler deterministiktir (sabit seed); 29.11'de hepsi yeniden çalıştırıldı ve repo'daki
-  vektörleri birebir üretti.
+  python dizi_sistem_golden.py`). Üreticiler deterministiktir (sabit seed); 29.11'de bu makinede çalışabilen 12 üreticinin hepsi
+  yeniden çalıştırıldı ve repo'daki vektörleri birebir üretti; `clu/gen_vectors.py` ve `sru/gen_array_test.py` başka bir ortamın yolunu (`/home/claude/...`) içerdiği için çalıştırılamadı.
 - **Windows notu:** üreticiler dosyalara UTF-8 karakterler yazar; Türkçe Windows'ta `PYTHONUTF8=1` ile çalıştırın, yoksa
   `UnicodeEncodeError` verir.
 - `training/hizli_model.py`, `system/dizi_golden.py`'nin GPU'daki bit-exact kopyasıdır (`training/kontrol_hizli.py` doğrular).

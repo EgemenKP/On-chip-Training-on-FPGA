@@ -17,6 +17,8 @@
 | [`system_step4/`](system_step4/) | Adım 4: tek PE'li tam sistem (FSM + veri yolu) | Fig. 8 (denetleyici) | ⚠️ eski mimari, testleri geçiyor |
 | [`system_array/`](system_array/) | Adım 5: 16×16 PE dizili tam sistem, sentez betiği | III-D, Fig. 8 | ✅ güncel sistem |
 
+Durum işaretleri: ✅ güncel · ⚠️ eski mimari ama testli · 💤 hazır ama sistemde kullanılmıyor · 🗄️ arşiv.
+
 `project_2.gen/` (git dışı) Vivado'nun ürettiği bölücü IP çıktısıdır.
 
 ## Testler nasıl çalıştırılır
