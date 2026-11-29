@@ -51,6 +51,7 @@ import os
 import random
 import numpy as np            # yalnızca (III) float kontrolünde kullanılıyor
 
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")); import _yol  # kardeş golden klasörleri (golden/_yol.py)
 import pe_golden as PE
 import sru_golden as SRU
 import fe_golden as FE
@@ -953,7 +954,7 @@ def calistir(ag, klasor):
     return komutlar, y, t, olcum
 
 
-def main(klasor="adim4_vektorleri"):
+def main(klasor=os.path.join("vectors", "step4")):
     sonuc = calistir(AG1, klasor)                       # ana test ağı
     calistir(AG2, os.path.join(klasor, "ag2"))          # FSM testi için ikinci yapılandırma
     ag_kur(AG1)                                         # modül durumu ana ağa dönsün

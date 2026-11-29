@@ -41,7 +41,7 @@ INT32_MIN, INT32_MAX = -2**31, 2**31 - 1  # PE'nin içindeki toplamlar int32'ye 
 MOD_KODLARI = {"FP_S1": 0, "FP_S2": 1, "BP_S1": 2, "BP_S2": 3, "WG_S1": 4, "WG_S2": 5}
 N_CIKIS = {"FP_S1": 1, "FP_S2": 1, "BP_S1": 1, "BP_S2": 4, "WG_S1": 0, "WG_S2": 0}
 
-KLASOR = "pe_vektorleri"                  # vektör dosyalarının yazılacağı klasör
+KLASOR = "vectors"                  # vektör dosyalarının yazılacağı klasör
 
 
 # ----------------------------------------------------------------------------

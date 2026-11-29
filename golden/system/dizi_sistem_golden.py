@@ -586,7 +586,7 @@ AG6 = dict(ad="ag6", batch=4, tohum=66, katmanlar=[
 ])
 
 
-def main(klasor="adim5_vektorleri"):
+def main(klasor="vectors/array"):
     calistir(S.AG1, klasor)
     calistir(S.AG2, os.path.join(klasor, "ag2"))
     calistir(AG3, os.path.join(klasor, "ag3"))

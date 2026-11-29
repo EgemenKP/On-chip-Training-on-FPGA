@@ -475,7 +475,7 @@ def calistir(ag, klasor=None):
     return y, t
 
 
-def main(klasor="adim5_vektorleri"):
+def main(klasor="vectors/array"):
     import os
     calistir(S.AG1, klasor)
     calistir(S.AG2, os.path.join(klasor, "ag2"))

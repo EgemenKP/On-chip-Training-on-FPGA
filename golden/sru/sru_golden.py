@@ -35,7 +35,7 @@ GMS_KAYDIRMA = "fark"    # SRU-a8 (Ömer, 28.10): "fark" = Δ = G - l | "bit_far
 HEDEF = 7                # SRU-a4: bp = max(0, B - HEDEF); a ve e için 7 (g için m_u verilebilir)
 # SRU-a5 / D28 (Egemen tarafı): B(m) = m.bit_length()  -> aşağıdaki B() fonksiyonu
 
-KLASOR = "sru_vektorleri"
+KLASOR = "vectors"
 
 
 def ayar_kodu():

@@ -17,6 +17,7 @@
 import os          # os.makedirs: klasör oluşturur; os.path.join: dosya yolunu birleştirir
 import random      # random.seed(n): üreteci sabitler (her çalıştırmada AYNI vektörler)
                    # random.randint(a, b): a..b arası tamsayı
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")); import _yol  # kardeş golden klasörleri (golden/_yol.py)
 import sru_golden as SRU   # import ... as: modülü kısa adla (SRU.) kullan
 
 # ----------------------------------------------------------------------------
@@ -29,7 +30,7 @@ WU_DOYMA = True         # K2b (Ömer, 31.10): w - g sonucu ±127'ye doyurulur (N
 GMS_WU_ONCESI = True    # K3  (Claude, Ömer'in "Shao'ya en uygun olanı seç" talimatıyla, 31.10):
                         #     g'ye ağırlık güncellemeden önce GMS de uygulanır
 
-KLASOR = "fe_vektorleri"
+KLASOR = "vectors"
 
 
 def fe_ayar_kodu():

@@ -31,7 +31,7 @@ KAYDIRMA = 4                 # D5: CLU çıkışında >>4 (rastgele sayı da 4 b
 N_KANAL = 10                 # D6: sınıf sayısı
 ANA_TOHUM = 0xACE1           # kanal 0'ın LFSR tohumu (sıfır olmamalı)
 ARALIK = 65535 // N_KANAL    # kanal tohumları arasındaki uzaklık (LFSR adımı): 6553
-KLASOR = "vektorler"
+KLASOR = "vectors"
 
 
 # ----------------------------------------------------------------------------

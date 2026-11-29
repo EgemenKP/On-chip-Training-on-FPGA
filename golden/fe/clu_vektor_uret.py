@@ -80,8 +80,8 @@ def main():
         y = random.randint(0, 9)
         satirlar.append(a + [s_a, y] + clu_rtn(a, s_a, y))
 
-    os.makedirs("fe_vektorleri", exist_ok=True)
-    with open(os.path.join("fe_vektorleri", "clu_vektorleri.txt"), "w") as f:
+    os.makedirs("vectors", exist_ok=True)
+    with open(os.path.join("vectors", "clu_vektorleri.txt"), "w") as f:
         for s in satirlar:
             f.write(" ".join(map(str, s)) + "\n")
     n128 = sum(1 for s in satirlar if -128 in s[0:10])

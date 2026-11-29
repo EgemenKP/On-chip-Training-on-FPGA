@@ -164,6 +164,6 @@ def uret(klasor):
 
 
 if __name__ == "__main__":
-    klasorler = sys.argv[1:] or ["adim4_vektorleri", os.path.join("adim4_vektorleri", "ag2")]
+    klasorler = sys.argv[1:] or [os.path.join("vectors", "step4"), os.path.join("vectors", "step4", "ag2")]
     for k in klasorler:
         uret(k)
