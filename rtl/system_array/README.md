@@ -20,7 +20,8 @@
 | `veri_tamponu.v`, `agirlik_tamponu.v` | Çok bankalı veri ve ağırlık tamponları (D79–D82) |
 | `tb_*.sv` | Testbench'ler (`tb_pe_dizi`, `tb_grup_kurucu`, `tb_on_getirme`, `tb_dizi_motoru`, `tb_fsm_dizi`, `tb_sistem_dizi`) |
 | `run_sim.tcl` | Altı testi XSIM'de koşar |
-| `sentez.tcl` | Sentez/zamanlama/güç betiği; çıktıları `sentez_cikti/` (git dışı) |
+| `sentez.tcl` | Sentez/zamanlama/güç betiği; çıktıları `sentez_cikti/` |
+| [`sentez_cikti/`](sentez_cikti/) | Son sentezin raporları (RESULTS Table I/II'nin kaynağı); `.dcp`/`.log` git dışı |
 | `DESIGN.md` | Tasarım belgesi (tampon düzeni, komutlar, ön-getirme) |
 
 ## Nasıl test edilir

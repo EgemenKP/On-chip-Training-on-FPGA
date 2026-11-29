@@ -1,0 +1,39 @@
+# rtl/system_array/sentez_cikti/: son sentezin raporları
+
+> **Durum:** ✅ `RESULTS.md` Table I ve Table II'deki sentez sayılarının kaynağı.
+> **Ne:** `sentez.tcl`'in son çalıştırmasının Vivado 2026.1 raporları (parça xc7vx690tffg1761-2, VC709; saat 5,000 ns = 200 MHz).
+> **Tarih:** dizi parçası 06.11.2026, sistem parçası ve güç raporları 07.11.2026; ikisi de RTL'in son değişikliğinden sonra alındı.
+> 29.11'deki klasör taşımasından beri `sentez.tcl` yeniden çalıştırılmadı: rapor başlıklarındaki dosya yolları o günün yoludur
+> (`<repo>/final/rtl/dizi/...` = bugünkü `rtl/system_array/...`). Rapor başlıklarındaki bilgisayar adı `<host>`, yerel klasör
+> `<repo>` olarak gizlendi; sayılar değiştirilmedi.
+
+## Sentez neden iki parça
+
+Tam sistemin tek seferde sentezi 15 GB RAM'li bilgisayarda bellek sınırına dayandı (04.11). Bu yüzden:
+- **dizi:** `pe_dizi` (256 PE + PE içi Psum FIFO'lar) tek başına.
+- **sistem:** `sistem_dizi`, `pe_dizi` kara kutu olarak (`pe_dizi_kara_kutu.v`): FSM, ön-getirme, dizi motoru, tamponlar, CLU +
+  bölücü IP, weight update.
+
+Tam sistemin kaynağı = iki parçanın toplamı. Sentez bağlamsız (out-of-context): üst modülün portları pinlere atanmaz.
+Place & route yapılmadı; sayılar sentez sonrasıdır.
+
+## Dosyalar ve RESULTS karşılıkları
+
+| Dosya | İçerik | RESULTS'taki yeri |
+|---|---|---|
+| `kaynak_dizi_sentez.txt`, `kaynak_sistem_sentez.txt` | `report_utilization` | Table I: LUT 148.214 + 288.126, LUTRAM 44.032 + 1.142, FF 40.192 + 28.176, RAMB36 0 + 824, DSP 2.304 + 50 |
+| `kaynak_hiyerarsi_dizi_sentez.txt`, `kaynak_hiyerarsi_sistem_sentez.txt` | `report_utilization -hierarchical -hierarchical_depth 3` | Table I notları: blok başına LUT (16 LMS, ön-getirme + GMS, motor) |
+| `zamanlama_dizi_sentez.txt`, `zamanlama_sistem_sentez.txt` | `report_timing_summary -max_paths 10` | Table II: WNS −11,849 ns (sistem; en kötü yol CLU → bölücü), `pe_dizi` tek başına WNS +1,000 ns |
+| `guc_dizi_sentez.txt`, `guc_sistem_sentez.txt` | `report_power` (vektörsüz, güven "Medium") | Table II: dinamik 9,033 + 14,637 W, statik 0,618 W (bir kez sayılır) |
+| `saat.xdc` | 5 ns saat kısıtı | — |
+| `pe_dizi_kara_kutu.v` | sistem parçasında `pe_dizi`'nin kara kutu tanımı (`sentez.tcl` üretir) | — |
+
+`.dcp` checkpoint'leri, `.log` dosyaları ve ara aşamaların raporları (`3f_`, `ab_`, `cd_`, `f3once_`, `f4d106_` önekli; D94–D107
+ölçümleri) git dışıdır.
+
+## Yeniden üretmek
+
+Vivado Tcl Console: `set asama dizi ; source <repo>/rtl/system_array/sentez.tcl`, sonra `set asama sistem ; source ...` (ayrıntı
+`sentez.tcl`'in başında). "sistem" parçası varsayılan olarak hızlı sentezle koşar (`-directive RuntimeOptimized
+-no_timing_driven`); RESULTS'taki 288.126 LUT, 07.11'deki zamanlamaya duyarlı sentezdir (`set hizli 0`; DEVIATIONS D107 "Faz 4 ölçümü"). Yeniden koşmak bu dosyaların üzerine
+yazar ve başlıklara gerçek bilgisayar adını ve yolu geri koyar.

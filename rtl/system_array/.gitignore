@@ -1,4 +1,16 @@
-sentez_cikti/
+sentez_cikti/*
+# Son sentezin metin raporları izlenir (sentez_cikti/README.md); .dcp, .log ve ara aşama raporları git dışı
+!sentez_cikti/README.md
+!sentez_cikti/kaynak_dizi_sentez.txt
+!sentez_cikti/kaynak_sistem_sentez.txt
+!sentez_cikti/kaynak_hiyerarsi_dizi_sentez.txt
+!sentez_cikti/kaynak_hiyerarsi_sistem_sentez.txt
+!sentez_cikti/zamanlama_dizi_sentez.txt
+!sentez_cikti/zamanlama_sistem_sentez.txt
+!sentez_cikti/guc_dizi_sentez.txt
+!sentez_cikti/guc_sistem_sentez.txt
+!sentez_cikti/saat.xdc
+!sentez_cikti/pe_dizi_kara_kutu.v
 vivado_sim*/
 .Xil/
 *.jou

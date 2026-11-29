@@ -17,7 +17,7 @@
 #    Bu ayar kaynak sayisi icindir; gercek zamanlama place & route'tan alinir. Kapatmak icin: set hizli 0
 #  Kullanim (Vivado Tcl Console ya da vivado -mode batch -source sentez.tcl):
 #      set asama dizi ; source .../rtl/system_array/sentez.tcl
-#  Ciktilar: rtl/system_array/sentez_cikti/ (raporlar ve checkpoint'ler; git disi)
+#  Ciktilar: rtl/system_array/sentez_cikti/ (checkpoint'ler ve log'lar git disi; son sentezin metin raporlari git'te, bkz. sentez_cikti/README.md)
 #  Yazan: Claude, 04.11.2026 (final/, Adim 5b-3f)
 # =============================================================================
 

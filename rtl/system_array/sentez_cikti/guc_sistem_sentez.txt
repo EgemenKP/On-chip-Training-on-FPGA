@@ -1,0 +1,489 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version     : Vivado v.2026.1 (win64) Build 6511674 Tue Jun 16 11:02:23 MDT 2026
+| Date             : Sat Nov  7 00:31:41 2026
+| Host             : <host> running 64-bit major release  (build 9200)
+| Command          : report_power -file <repo>/final/rtl/dizi/sentez_cikti/guc_sistem_sentez.txt
+| Design           : sistem_dizi
+| Device           : xc7vx690tffg1761-2
+| Design State     : synthesized
+| Grade            : commercial
+| Process          : typical
+| Characterization : Production
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+
+Power Report
+
+Table of Contents
+-----------------
+1. Summary
+1.1 On-Chip Components
+1.2 Power Supply Summary
+1.3 Confidence Level
+2. Settings
+2.1 Environment
+2.2 Clock Constraints
+3. Detailed Reports
+3.1 By Hierarchy
+
+1. Summary
+----------
+
++--------------------------+--------------+
+| Total On-Chip Power (W)  | 15.255       |
+| Design Power Budget (W)  | Unspecified* |
+| Power Budget Margin (W)  | NA           |
+| Dynamic (W)              | 14.637       |
+| Device Static (W)        | 0.618        |
+| Effective TJA (C/W)      | 1.1          |
+| Max Ambient (C)          | 67.7         |
+| Junction Temperature (C) | 42.3         |
+| Confidence Level         | Medium       |
+| Setting File             | ---          |
+| Simulation Activity File | ---          |
+| Design Nets Matched      | NA           |
++--------------------------+--------------+
+* Specify Design Power Budget using, set_operating_conditions -design_power_budget <value in Watts>
+
+
+1.1 On-Chip Components
+----------------------
+
++--------------------------+-----------+----------+-----------+-----------------+
+| On-Chip                  | Power (W) | Used     | Available | Utilization (%) |
++--------------------------+-----------+----------+-----------+-----------------+
+| Clocks                   |     0.350 |        3 |       --- |             --- |
+| Slice Logic              |     5.115 |   395072 |       --- |             --- |
+|   LUT as Logic           |     4.908 |   286984 |    433200 |           66.25 |
+|   CARRY4                 |     0.166 |    17251 |    108300 |           15.93 |
+|   Register               |     0.026 |    28176 |    866400 |            3.25 |
+|   F7/F8 Muxes            |     0.013 |    11239 |    433200 |            2.59 |
+|   LUT as Distributed RAM |     0.002 |     1128 |    174200 |            0.65 |
+|   LUT as Shift Register  |    <0.001 |       14 |    174200 |           <0.01 |
+|   Others                 |     0.000 |     2699 |       --- |             --- |
+| Signals                  |     4.783 |   442253 |       --- |             --- |
+| Block RAM                |     4.367 |      824 |      1470 |           56.05 |
+| DSPs                     |     0.024 |       50 |      3600 |            1.39 |
+| Static Power             |     0.618 |          |           |                 |
+| Total                    |    15.255 |          |           |                 |
++--------------------------+-----------+----------+-----------+-----------------+
+
+
+1.2 Power Supply Summary
+------------------------
+
++-----------+-------------+-----------+-------------+------------+-------------+-------------+------------+
+| Source    | Voltage (V) | Total (A) | Dynamic (A) | Static (A) | Powerup (A) | Budget (A)  | Margin (A) |
++-----------+-------------+-----------+-------------+------------+-------------+-------------+------------+
+| Vccint    |       1.000 |    14.713 |      14.291 |      0.421 |       NA    | Unspecified | NA         |
+| Vccaux    |       1.800 |     0.061 |       0.000 |      0.061 |       NA    | Unspecified | NA         |
+| Vcco33    |       3.300 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| Vcco25    |       2.500 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| Vcco18    |       1.800 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| Vcco15    |       1.500 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| Vcco135   |       1.350 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| Vcco12    |       1.200 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| Vccaux_io |       1.800 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| Vccbram   |       1.000 |     0.397 |       0.346 |      0.052 |       NA    | Unspecified | NA         |
+| MGTAVcc   |       1.000 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| MGTAVtt   |       1.200 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| MGTVccaux |       1.800 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| MGTZVccl  |       1.075 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| MGTZAVcc  |       1.075 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| MGTZVcch  |       1.800 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| Vccadc    |       1.800 |     0.020 |       0.000 |      0.020 |       NA    | Unspecified | NA         |
++-----------+-------------+-----------+-------------+------------+-------------+-------------+------------+
+
+
+1.3 Confidence Level
+--------------------
+
++-----------------------------+------------+------------------------------------------------+------------------------------------------------------------------------------------------------------------+
+| User Input Data             | Confidence | Details                                        | Action                                                                                                     |
++-----------------------------+------------+------------------------------------------------+------------------------------------------------------------------------------------------------------------+
+| Design implementation state | Low        | Design is synthesized                          | Accuracy of the tool is not optimal until design is fully placed and routed                                |
+| Clock nodes activity        | High       | User specified more than 95% of clocks         |                                                                                                            |
+| I/O nodes activity          | High       | User specified more than 95% of inputs         |                                                                                                            |
+| Internal nodes activity     | Medium     | User specified less than 25% of internal nodes | Provide missing internal nodes activity with simulation results or by editing the "By Resource Type" views |
+| Device models               | High       | Device models are Production                   |                                                                                                            |
+|                             |            |                                                |                                                                                                            |
+| Overall confidence level    | Medium     |                                                |                                                                                                            |
++-----------------------------+------------+------------------------------------------------+------------------------------------------------------------------------------------------------------------+
+
+
+2. Settings
+-----------
+
+2.1 Environment
+---------------
+
++-----------------------+--------------------------+
+| Ambient Temp (C)      | 25.0                     |
+| ThetaJA (C/W)         | 1.1                      |
+| Airflow (LFM)         | 250                      |
+| Heat Sink             | medium (Medium Profile)  |
+| ThetaSA (C/W)         | 2.2                      |
+| Board Selection       | medium (10"x10")         |
+| # of Board Layers     | 12to15 (12 to 15 Layers) |
+| Board Temperature (C) | 25.0                     |
++-----------------------+--------------------------+
+
+
+2.2 Clock Constraints
+---------------------
+
++-------+--------+-----------------+
+| Clock | Domain | Constraint (ns) |
++-------+--------+-----------------+
+| clk   | clk    |             5.0 |
++-------+--------+-----------------+
+
+
+3. Detailed Reports
+-------------------
+
+3.1 By Hierarchy
+----------------
+
++-----------------------------+-----------+
+| Name                        | Power (W) |
++-----------------------------+-----------+
+| sistem_dizi                 |    14.637 |
+|   u_at                      |     1.580 |
+|   u_fe                      |     0.654 |
+|     u_clu                   |     0.651 |
+|       epu_teu_inst[0].u_epu |     0.005 |
+|       epu_teu_inst[1].u_epu |     0.005 |
+|       epu_teu_inst[2].u_epu |     0.005 |
+|       epu_teu_inst[3].u_epu |     0.005 |
+|       epu_teu_inst[4].u_epu |     0.005 |
+|       epu_teu_inst[5].u_epu |     0.005 |
+|       epu_teu_inst[6].u_epu |     0.005 |
+|       epu_teu_inst[7].u_epu |     0.005 |
+|       epu_teu_inst[8].u_epu |     0.006 |
+|       epu_teu_inst[9].u_epu |     0.006 |
+|       u_adder1              |     0.020 |
+|       u_adder2              |     0.016 |
+|       u_div                 |     0.398 |
+|       u_max_tree            |     0.040 |
+|   u_fsm                     |     0.010 |
+|   u_motor                   |     9.111 |
+|     lms[0].u_lms            |     0.268 |
+|       round_inst[0].u_sr    |     0.011 |
+|       round_inst[10].u_sr   |     0.010 |
+|       round_inst[11].u_sr   |     0.010 |
+|       round_inst[12].u_sr   |     0.009 |
+|       round_inst[13].u_sr   |     0.009 |
+|       round_inst[14].u_sr   |     0.009 |
+|       round_inst[15].u_sr   |     0.009 |
+|       round_inst[1].u_sr    |     0.011 |
+|       round_inst[2].u_sr    |     0.011 |
+|       round_inst[3].u_sr    |     0.011 |
+|       round_inst[4].u_sr    |     0.010 |
+|       round_inst[5].u_sr    |     0.010 |
+|       round_inst[6].u_sr    |     0.010 |
+|       round_inst[7].u_sr    |     0.010 |
+|       round_inst[8].u_sr    |     0.010 |
+|       round_inst[9].u_sr    |     0.010 |
+|       u_max                 |     0.007 |
+|     lms[10].u_lms           |     0.165 |
+|       round_inst[0].u_sr    |     0.007 |
+|       round_inst[10].u_sr   |     0.006 |
+|       round_inst[11].u_sr   |     0.006 |
+|       round_inst[12].u_sr   |     0.006 |
+|       round_inst[13].u_sr   |     0.006 |
+|       round_inst[14].u_sr   |     0.006 |
+|       round_inst[15].u_sr   |     0.006 |
+|       round_inst[1].u_sr    |     0.007 |
+|       round_inst[2].u_sr    |     0.007 |
+|       round_inst[3].u_sr    |     0.007 |
+|       round_inst[4].u_sr    |     0.006 |
+|       round_inst[5].u_sr    |     0.006 |
+|       round_inst[6].u_sr    |     0.006 |
+|       round_inst[7].u_sr    |     0.006 |
+|       round_inst[8].u_sr    |     0.006 |
+|       round_inst[9].u_sr    |     0.006 |
+|       u_max                 |     0.004 |
+|     lms[11].u_lms           |     0.159 |
+|       round_inst[0].u_sr    |     0.007 |
+|       round_inst[10].u_sr   |     0.006 |
+|       round_inst[11].u_sr   |     0.006 |
+|       round_inst[12].u_sr   |     0.006 |
+|       round_inst[13].u_sr   |     0.006 |
+|       round_inst[14].u_sr   |     0.006 |
+|       round_inst[15].u_sr   |     0.006 |
+|       round_inst[1].u_sr    |     0.007 |
+|       round_inst[2].u_sr    |     0.006 |
+|       round_inst[3].u_sr    |     0.006 |
+|       round_inst[4].u_sr    |     0.006 |
+|       round_inst[5].u_sr    |     0.006 |
+|       round_inst[6].u_sr    |     0.006 |
+|       round_inst[7].u_sr    |     0.006 |
+|       round_inst[8].u_sr    |     0.006 |
+|       round_inst[9].u_sr    |     0.006 |
+|       u_max                 |     0.003 |
+|     lms[12].u_lms           |     0.148 |
+|       round_inst[0].u_sr    |     0.006 |
+|       round_inst[10].u_sr   |     0.005 |
+|       round_inst[11].u_sr   |     0.005 |
+|       round_inst[12].u_sr   |     0.005 |
+|       round_inst[13].u_sr   |     0.005 |
+|       round_inst[14].u_sr   |     0.005 |
+|       round_inst[15].u_sr   |     0.005 |
+|       round_inst[1].u_sr    |     0.006 |
+|       round_inst[2].u_sr    |     0.006 |
+|       round_inst[3].u_sr    |     0.006 |
+|       round_inst[4].u_sr    |     0.006 |
+|       round_inst[5].u_sr    |     0.006 |
+|       round_inst[6].u_sr    |     0.006 |
+|       round_inst[7].u_sr    |     0.006 |
+|       round_inst[8].u_sr    |     0.005 |
+|       round_inst[9].u_sr    |     0.005 |
+|       u_max                 |     0.003 |
+|     lms[13].u_lms           |     0.143 |
+|       round_inst[0].u_sr    |     0.006 |
+|       round_inst[10].u_sr   |     0.005 |
+|       round_inst[11].u_sr   |     0.005 |
+|       round_inst[12].u_sr   |     0.005 |
+|       round_inst[13].u_sr   |     0.005 |
+|       round_inst[14].u_sr   |     0.005 |
+|       round_inst[15].u_sr   |     0.005 |
+|       round_inst[1].u_sr    |     0.006 |
+|       round_inst[2].u_sr    |     0.006 |
+|       round_inst[3].u_sr    |     0.006 |
+|       round_inst[4].u_sr    |     0.006 |
+|       round_inst[5].u_sr    |     0.006 |
+|       round_inst[6].u_sr    |     0.005 |
+|       round_inst[7].u_sr    |     0.005 |
+|       round_inst[8].u_sr    |     0.005 |
+|       round_inst[9].u_sr    |     0.005 |
+|       u_max                 |     0.003 |
+|     lms[14].u_lms           |     0.133 |
+|       round_inst[0].u_sr    |     0.006 |
+|       round_inst[10].u_sr   |     0.005 |
+|       round_inst[11].u_sr   |     0.005 |
+|       round_inst[12].u_sr   |     0.005 |
+|       round_inst[13].u_sr   |     0.005 |
+|       round_inst[14].u_sr   |     0.005 |
+|       round_inst[15].u_sr   |     0.005 |
+|       round_inst[1].u_sr    |     0.005 |
+|       round_inst[2].u_sr    |     0.005 |
+|       round_inst[3].u_sr    |     0.005 |
+|       round_inst[4].u_sr    |     0.005 |
+|       round_inst[5].u_sr    |     0.005 |
+|       round_inst[6].u_sr    |     0.005 |
+|       round_inst[7].u_sr    |     0.005 |
+|       round_inst[8].u_sr    |     0.005 |
+|       round_inst[9].u_sr    |     0.005 |
+|       u_max                 |     0.003 |
+|     lms[15].u_lms           |     0.129 |
+|       round_inst[0].u_sr    |     0.005 |
+|       round_inst[10].u_sr   |     0.005 |
+|       round_inst[11].u_sr   |     0.005 |
+|       round_inst[12].u_sr   |     0.005 |
+|       round_inst[13].u_sr   |     0.005 |
+|       round_inst[14].u_sr   |     0.005 |
+|       round_inst[15].u_sr   |     0.005 |
+|       round_inst[1].u_sr    |     0.005 |
+|       round_inst[2].u_sr    |     0.005 |
+|       round_inst[3].u_sr    |     0.005 |
+|       round_inst[4].u_sr    |     0.005 |
+|       round_inst[5].u_sr    |     0.005 |
+|       round_inst[6].u_sr    |     0.005 |
+|       round_inst[7].u_sr    |     0.005 |
+|       round_inst[8].u_sr    |     0.005 |
+|       round_inst[9].u_sr    |     0.005 |
+|       u_max                 |     0.003 |
+|     lms[1].u_lms            |     0.260 |
+|       round_inst[0].u_sr    |     0.011 |
+|       round_inst[10].u_sr   |     0.009 |
+|       round_inst[11].u_sr   |     0.009 |
+|       round_inst[12].u_sr   |     0.009 |
+|       round_inst[13].u_sr   |     0.009 |
+|       round_inst[14].u_sr   |     0.009 |
+|       round_inst[15].u_sr   |     0.009 |
+|       round_inst[1].u_sr    |     0.011 |
+|       round_inst[2].u_sr    |     0.010 |
+|       round_inst[3].u_sr    |     0.010 |
+|       round_inst[4].u_sr    |     0.010 |
+|       round_inst[5].u_sr    |     0.010 |
+|       round_inst[6].u_sr    |     0.010 |
+|       round_inst[7].u_sr    |     0.010 |
+|       round_inst[8].u_sr    |     0.010 |
+|       round_inst[9].u_sr    |     0.009 |
+|       u_max                 |     0.006 |
+|     lms[2].u_lms            |     0.244 |
+|       round_inst[0].u_sr    |     0.010 |
+|       round_inst[10].u_sr   |     0.009 |
+|       round_inst[11].u_sr   |     0.009 |
+|       round_inst[12].u_sr   |     0.008 |
+|       round_inst[13].u_sr   |     0.008 |
+|       round_inst[14].u_sr   |     0.008 |
+|       round_inst[15].u_sr   |     0.008 |
+|       round_inst[1].u_sr    |     0.010 |
+|       round_inst[2].u_sr    |     0.010 |
+|       round_inst[3].u_sr    |     0.010 |
+|       round_inst[4].u_sr    |     0.010 |
+|       round_inst[5].u_sr    |     0.009 |
+|       round_inst[6].u_sr    |     0.009 |
+|       round_inst[7].u_sr    |     0.009 |
+|       round_inst[8].u_sr    |     0.009 |
+|       round_inst[9].u_sr    |     0.009 |
+|       u_max                 |     0.006 |
+|     lms[3].u_lms            |     0.237 |
+|       round_inst[0].u_sr    |     0.010 |
+|       round_inst[10].u_sr   |     0.008 |
+|       round_inst[11].u_sr   |     0.008 |
+|       round_inst[12].u_sr   |     0.008 |
+|       round_inst[13].u_sr   |     0.008 |
+|       round_inst[14].u_sr   |     0.008 |
+|       round_inst[15].u_sr   |     0.008 |
+|       round_inst[1].u_sr    |     0.010 |
+|       round_inst[2].u_sr    |     0.010 |
+|       round_inst[3].u_sr    |     0.009 |
+|       round_inst[4].u_sr    |     0.009 |
+|       round_inst[5].u_sr    |     0.009 |
+|       round_inst[6].u_sr    |     0.009 |
+|       round_inst[7].u_sr    |     0.009 |
+|       round_inst[8].u_sr    |     0.009 |
+|       round_inst[9].u_sr    |     0.009 |
+|       u_max                 |     0.006 |
+|     lms[4].u_lms            |     0.222 |
+|       round_inst[0].u_sr    |     0.009 |
+|       round_inst[10].u_sr   |     0.008 |
+|       round_inst[11].u_sr   |     0.008 |
+|       round_inst[12].u_sr   |     0.008 |
+|       round_inst[13].u_sr   |     0.008 |
+|       round_inst[14].u_sr   |     0.008 |
+|       round_inst[15].u_sr   |     0.008 |
+|       round_inst[1].u_sr    |     0.009 |
+|       round_inst[2].u_sr    |     0.009 |
+|       round_inst[3].u_sr    |     0.009 |
+|       round_inst[4].u_sr    |     0.009 |
+|       round_inst[5].u_sr    |     0.009 |
+|       round_inst[6].u_sr    |     0.008 |
+|       round_inst[7].u_sr    |     0.008 |
+|       round_inst[8].u_sr    |     0.008 |
+|       round_inst[9].u_sr    |     0.008 |
+|       u_max                 |     0.005 |
+|     lms[5].u_lms            |     0.216 |
+|       round_inst[0].u_sr    |     0.009 |
+|       round_inst[10].u_sr   |     0.008 |
+|       round_inst[11].u_sr   |     0.008 |
+|       round_inst[12].u_sr   |     0.008 |
+|       round_inst[13].u_sr   |     0.007 |
+|       round_inst[14].u_sr   |     0.007 |
+|       round_inst[15].u_sr   |     0.007 |
+|       round_inst[1].u_sr    |     0.009 |
+|       round_inst[2].u_sr    |     0.009 |
+|       round_inst[3].u_sr    |     0.009 |
+|       round_inst[4].u_sr    |     0.008 |
+|       round_inst[5].u_sr    |     0.008 |
+|       round_inst[6].u_sr    |     0.008 |
+|       round_inst[7].u_sr    |     0.008 |
+|       round_inst[8].u_sr    |     0.008 |
+|       round_inst[9].u_sr    |     0.008 |
+|       u_max                 |     0.005 |
+|     lms[6].u_lms            |     0.202 |
+|       round_inst[0].u_sr    |     0.008 |
+|       round_inst[10].u_sr   |     0.007 |
+|       round_inst[11].u_sr   |     0.007 |
+|       round_inst[12].u_sr   |     0.007 |
+|       round_inst[13].u_sr   |     0.007 |
+|       round_inst[14].u_sr   |     0.007 |
+|       round_inst[15].u_sr   |     0.007 |
+|       round_inst[1].u_sr    |     0.008 |
+|       round_inst[2].u_sr    |     0.008 |
+|       round_inst[3].u_sr    |     0.008 |
+|       round_inst[4].u_sr    |     0.008 |
+|       round_inst[5].u_sr    |     0.008 |
+|       round_inst[6].u_sr    |     0.008 |
+|       round_inst[7].u_sr    |     0.008 |
+|       round_inst[8].u_sr    |     0.007 |
+|       round_inst[9].u_sr    |     0.007 |
+|       u_max                 |     0.005 |
+|     lms[7].u_lms            |     0.197 |
+|       round_inst[0].u_sr    |     0.008 |
+|       round_inst[10].u_sr   |     0.007 |
+|       round_inst[11].u_sr   |     0.007 |
+|       round_inst[12].u_sr   |     0.007 |
+|       round_inst[13].u_sr   |     0.007 |
+|       round_inst[14].u_sr   |     0.007 |
+|       round_inst[15].u_sr   |     0.007 |
+|       round_inst[1].u_sr    |     0.008 |
+|       round_inst[2].u_sr    |     0.008 |
+|       round_inst[3].u_sr    |     0.008 |
+|       round_inst[4].u_sr    |     0.008 |
+|       round_inst[5].u_sr    |     0.008 |
+|       round_inst[6].u_sr    |     0.007 |
+|       round_inst[7].u_sr    |     0.007 |
+|       round_inst[8].u_sr    |     0.007 |
+|       round_inst[9].u_sr    |     0.007 |
+|       u_max                 |     0.004 |
+|     lms[8].u_lms            |     0.184 |
+|       round_inst[0].u_sr    |     0.008 |
+|       round_inst[10].u_sr   |     0.007 |
+|       round_inst[11].u_sr   |     0.007 |
+|       round_inst[12].u_sr   |     0.006 |
+|       round_inst[13].u_sr   |     0.006 |
+|       round_inst[14].u_sr   |     0.006 |
+|       round_inst[15].u_sr   |     0.006 |
+|       round_inst[1].u_sr    |     0.008 |
+|       round_inst[2].u_sr    |     0.007 |
+|       round_inst[3].u_sr    |     0.007 |
+|       round_inst[4].u_sr    |     0.007 |
+|       round_inst[5].u_sr    |     0.007 |
+|       round_inst[6].u_sr    |     0.007 |
+|       round_inst[7].u_sr    |     0.007 |
+|       round_inst[8].u_sr    |     0.007 |
+|       round_inst[9].u_sr    |     0.007 |
+|       u_max                 |     0.004 |
+|     lms[9].u_lms            |     0.178 |
+|       round_inst[0].u_sr    |     0.007 |
+|       round_inst[10].u_sr   |     0.006 |
+|       round_inst[11].u_sr   |     0.006 |
+|       round_inst[12].u_sr   |     0.006 |
+|       round_inst[13].u_sr   |     0.006 |
+|       round_inst[14].u_sr   |     0.006 |
+|       round_inst[15].u_sr   |     0.006 |
+|       round_inst[1].u_sr    |     0.007 |
+|       round_inst[2].u_sr    |     0.007 |
+|       round_inst[3].u_sr    |     0.007 |
+|       round_inst[4].u_sr    |     0.007 |
+|       round_inst[5].u_sr    |     0.007 |
+|       round_inst[6].u_sr    |     0.007 |
+|       round_inst[7].u_sr    |     0.007 |
+|       round_inst[8].u_sr    |     0.007 |
+|       round_inst[9].u_sr    |     0.006 |
+|       u_max                 |     0.004 |
+|     u_G                     |     0.001 |
+|     u_og                    |     5.015 |
+|       gms[0].u_gms          |     0.288 |
+|       gms[10].u_gms         |     0.286 |
+|       gms[11].u_gms         |     0.285 |
+|       gms[12].u_gms         |     0.285 |
+|       gms[13].u_gms         |     0.285 |
+|       gms[14].u_gms         |     0.285 |
+|       gms[15].u_gms         |     0.285 |
+|       gms[1].u_gms          |     0.286 |
+|       gms[2].u_gms          |     0.286 |
+|       gms[3].u_gms          |     0.286 |
+|       gms[4].u_gms          |     0.286 |
+|       gms[5].u_gms          |     0.286 |
+|       gms[6].u_gms          |     0.285 |
+|       gms[7].u_gms          |     0.285 |
+|       gms[8].u_gms          |     0.285 |
+|       gms[9].u_gms          |     0.285 |
+|   u_vt                      |     3.026 |
+|   wu[0].u_wu                |     0.007 |
+|   wu[1].u_wu                |     0.007 |
+|   wu[2].u_wu                |     0.007 |
+|   wu[3].u_wu                |     0.007 |
+|   wu[4].u_wu                |     0.007 |
+|   wu[5].u_wu                |     0.007 |
+|   wu[6].u_wu                |     0.007 |
+|   wu[7].u_wu                |     0.007 |
+|   wu[8].u_wu                |     0.007 |
++-----------------------------+-----------+
+
+

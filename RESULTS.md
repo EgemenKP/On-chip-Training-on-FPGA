@@ -18,6 +18,8 @@ Etiketler: `[Ölçüldü]` araçla ölçülen sayı; `[Çıkarım]` makalede yaz
 | BRAM (RAMB36) | 896 | 824 | `[Ölçüldü]`; tampon boyu Shao'da yok, Table I'e yakın seçildi (D103, `[Çıkarım]`) |
 | DSP | 2.324 | 2.354 | `[Ölçüldü]` 2304 MAC (D105, DSP48E1'de) + 50 (SRU/CLU) |
 
+- Kaynak raporlar: [`rtl/system_array/sentez_cikti/`](rtl/system_array/sentez_cikti/) (`kaynak_dizi_sentez.txt` + `kaynak_sistem_sentez.txt`; blok
+  ayrıntısı `kaynak_hiyerarsi_*`). İki parçalı sentez: `pe_dizi` tek başına + sistem (`pe_dizi` kara kutu); toplam = toplam.
 - Sentez sonrası rapor; place & route yapılmadı (LUT %100,7: tasarım VC709'a sığmıyor; yerleştirme için ~%85 gerekir).
 - LUT farkının büyük kalemleri (D103–D106 ölçümü): 16 LMS ≈ 97k, ön-getirme + 16 GMS 86k, motor 68k. Shao'nun
   bu bloklar için ayrıntı vermemesi yüzünden farkın tam nedeni bilinmiyor `[Çıkarım]`.
@@ -35,6 +37,7 @@ Etiketler: `[Ölçüldü]` araçla ölçülen sayı; `[Çıkarım]` makalede yaz
 - 200 MHz: D107 motordaki yolu kırdı; en kötü yol artık CLU'da: `u_fe/a_r` → bölücü IP'sinin girişi, 68 seviye
   (46 CARRY4). Shao CLU için "multi-stage pipelines" eklediğini yazıyor (CLU bölümü, s. 5); bizim CLU'da bu yolda register yok.
   Sınırlama olarak yazıldı, değiştirilmedi (durdurma kuralı).
+- Kaynak raporlar: `rtl/system_array/sentez_cikti/zamanlama_{dizi,sistem}_sentez.txt` (WNS) ve `guc_{dizi,sistem}_sentez.txt` (güç).
 - Güç: sentez sonrası ve gerçek anahtarlama verisi olmadan; tasarım 200 MHz'i tutmadığı halde 200 MHz'de hesaplandı
   (Shao'yla aynı frekansta kıyas için). Shao ölçüm mü tahmin mi yazmıyor.
 
