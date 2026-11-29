@@ -14,14 +14,16 @@ Donanımlaştırma (Adım 5c, D94–D107): döngü sırası, register'lı komut 
 BP s2 çıkışları PE FIFO'sunda, tek GMS takımı, bank tarafında yazma, gereksiz sıfırlama kapıları yok, MAC seçicisi DSP48E1'de,
 pipeline aşaması.
 
-**Sentez** (VC709, 200 MHz hedefi, 07.11): LUT 436.340 (%100,7; Shao 171.248), RAMB36 824 (Shao 896), DSP 2.354 (Shao 2.324).
+**Sentez** (VC709, 200 MHz hedefi, 07.11): LUT 436.340 (%100,7; Shao 171.248), BRAM 824 tile = 816 RAMB36 + 16 RAMB18 (Shao 896),
+DSP 2.354 (Shao 2.324).
 WNS −11,85 ns (~59 MHz; en kötü yol CLU → bölücü). Güç ≈ 24,3 W (vektörsüz tahmin; Shao 16,27). Etkin 54,4 GOPS (D108;
-Shao 771). Ayrıntı: [`RESULTS.md`](RESULTS.md), DEVIATIONS D107 "Faz 4 ölçümü".
+Shao 771). Ayrıntı: [`RESULTS.md`](RESULTS.md); raporlar [`rtl/system_array/sentez_cikti/`](rtl/system_array/sentez_cikti/).
 
-**Training** ([`training/`](training/)): sıfırdan 200 epoch tam int8 VGG16-like test **%73,9**; aynı ağın float training'i
-%83,9 (Shao ~%88). Bu sonuç 22–26.11'deki "öğrenme etabı"nın üç değişikliğiyle geldi: SRU'nun ortak üssünü görüntü başına
-almak, a/e için round-to-nearest, kesir bitli weight update; ayrıca bir taşma hatası düzeltildi. Bu ayarlar şu an yazılım
-modelinin teşhis bayrakları; golden/RTL'e henüz taşınmadı. Kalan 10 puanlık açığın teşhisi (27–28.11): kayıp forward pass'te
+**Training** ([`training/`](training/)): sıfırdan 200 epoch int8 VGG16-like test **%73,9**; aynı ağın float training'i %83,9
+(Shao ~%88). **Bu sonuç donanımın birebir modeliyle değil, yazılım modelindeki üç teşhis ayarıyla alındı:** SRU'nun ortak üssünü
+görüntü başına almak, a/e için round-to-nearest, ağırlığı 4 kesir bitiyle tutmak (22–26.11 "öğrenme etabı"; ayrıca bir taşma hatası
+düzeltildi). Bu ayarlar golden/RTL'e taşınmadı. Donanımın bit-exact modeliyle aynı ağ 200 epoch'ta test %21,63'te kaldı. Ayarların
+listesi: [`training/README.md`](training/README.md). Kalan 10 puanlık açığın teşhisi (27–28.11): kayıp forward pass'te
 değil, training yolunda; tek seed'le en güçlü sinyal SRU'nun ortak G'si, ama seed variance ~2,3 puan. Deneylerin hikâyesi:
 [`docs/README.md`](docs/README.md).
 
@@ -53,7 +55,22 @@ Her klasörün kendi README'si var: ne yapar, Shao'daki karşılığı, dosyalar
 | Golden | `golden/blocks/pe`: `python kontrol_pe.py`; `golden/blocks/sru`: `python kontrol_sru.py` | hata vermeden biter; çıktıdaki karşılaştırmalar `True` / fark 0 (PASS satırı basmaz) |
 | Training modeli | `training/` içinde `python kontrol_hizli.py` (+ 4 `kontrol_*`) | `hizli_model` ↔ golden bit-exact, hepsi PASS |
 
-Simülasyonda DSP için davranışsal model kullanılır (`SIM_DAVRANISSAL`, D105).
+Simülasyonda DSP için davranışsal model kullanılır (`SIM_DAVRANISSAL`, D105). 29.11'de RTL testlerinin hepsi (7 betik, 39 test) XSIM'de
+davranışsal bölücüyle ve Ego'nun Vivado 2026.1 koşusunda gerçek `div_gen` IP'siyle geçti.
+
+![Fig. 9 karşılığı: epoch'a göre test hatası; VGG16-like int8 (teşhis ayarlarıyla) ve float32](training/results/fig9.png)
+
+## Sınırlamalar
+
+Ayrıntı ve kaynaklar: [`RESULTS.md`](RESULTS.md) §4, [`DEVIATIONS.md`](DEVIATIONS.md).
+
+1. **VC709'a sığmıyor:** sentez sonrası LUT %100,7; place & route yapılmadı (D107 Faz 4 ölçümü).
+2. **200 MHz tutmuyor:** WNS −11,85 ns, ~59 MHz; en kötü yol CLU → bölücü, Shao'nun anlattığı CLU pipeline'ı yok (D107).
+3. **Harici bellek (DDR) yok:** VGG ölçeğinde veri ve ağırlıklar çip üstü tampona sığmaz (D103).
+4. **Max-pool ve FC donanımda yok:** ağın sonu s2 conv (D39, D101); max-pool/FC'li ağlar yalnız yazılımda.
+5. **Training sonucu yazılım ayarlarına bağlı:** %73,9 golden/RTL'de olmayan üç ayarla; donanımın modeliyle %21,63.
+6. **Komutlar sırayla:** yükleme hesapla örtüşmüyor, etkin 54,4 GOPS (tepe 921,6; D50, D108).
+7. **Açık sorular:** WG'nin dizide açılımı (D73), CLU'nun son >>4'ü (D5).
 
 ## Geçmiş
 - **03.11:** PE, SRU, CLU, ReLU, weight update, function engine, Master Controller (FSM) ve Adım 4 tam sistemi Vivado'da
