@@ -50,7 +50,7 @@ Her klasörün kendi README'si var: ne yapar, Shao'daki karşılığı, dosyalar
 | Ne | Nasıl | Beklenen (29.11) |
 |---|---|---|
 | RTL | Vivado Tcl Console: `source <repo>/rtl/blocks/<blok>/run_sim.tcl` (5 blok) ve `rtl/system_step4/`, `rtl/system_array/` (7 betik) | hepsi PASS; sayılar [`rtl/README.md`](rtl/README.md)'de |
-| Golden | `golden/pe`: `python kontrol_pe.py`; `golden/sru`: `python kontrol_sru.py` | hata vermeden biter; çıktıdaki karşılaştırmalar `True` / fark 0 (PASS satırı basmaz) |
+| Golden | `golden/blocks/pe`: `python kontrol_pe.py`; `golden/blocks/sru`: `python kontrol_sru.py` | hata vermeden biter; çıktıdaki karşılaştırmalar `True` / fark 0 (PASS satırı basmaz) |
 | Training modeli | `training/` içinde `python kontrol_hizli.py` (+ 4 `kontrol_*`) | `hizli_model` ↔ golden bit-exact, hepsi PASS |
 
 Simülasyonda DSP için davranışsal model kullanılır (`SIM_DAVRANISSAL`, D105).

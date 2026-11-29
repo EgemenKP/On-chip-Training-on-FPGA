@@ -1805,3 +1805,22 @@ için bu tablo kullanılır. Geri dönüş etiketi: `once-yeniden-yapi`.
 Doğrulama (29.11): taşımadan önce ve sonra bütün dosyaların envanteri (hash) karşılaştırıldı; RTL testleri (7 `run_sim.tcl`,
 39 koşu, XSIM, davranışsal bölücü) ve Python testleri (7) tabanla birebir aynı sonucu verdi. Bu makinede çalışabilen 12 vektör
 üreticisinin hepsi (`fe/clu_vektor_uret.py` argümanıyla) yeni yapıda repo'daki vektörleri birebir üretti; `clu/gen_vectors.py` ve `sru/gen_array_test.py` başka bir ortamın yolunu (`/home/claude/...`) içerdiği için çalıştırılamadı.
+
+## Dosya yolu eşlemesi — golden eki (29.11.2026)
+
+Aynı gün `golden/` `rtl/` ile ayna yapıya getirildi (dosya içerikleri değişmedi; yalnız yol/import satırları, iki dosyanın
+baş yorumu ve README'ler). Yukarıdaki tabloda `golden/...` ile biten yollar için bu tablo uygulanır. Geri dönüş etiketi:
+`once-golden-yapi`.
+
+| Eski yol | Yeni yol |
+|---|---|
+| `golden/pe/` | `golden/blocks/pe/` |
+| `golden/sru/` (`gen_array_test.py`) | `golden/blocks/sru/` (`sru_array_vektor_uret.py`) |
+| `golden/clu/` (`golden_model.py`, `gen_vectors.py`) | `golden/blocks/clu/` (`clu_golden.py`, `clu_vektor_uret.py`) |
+| `golden/fe/` (`clu_vektor_uret.py`) | `golden/blocks/fe/` (`fe_clu_vektor_uret.py`) |
+| `golden/clu_round/` | `golden/blocks/clu_round/` |
+| `golden/system/sistem_golden.py`, `veriyolu_vektor_uret.py`, `sru_buyuk_uret.py`; `golden/system/vectors/step4/` | `golden/system_step4/`; `golden/system_step4/vectors/` |
+| `golden/system/dizi_golden.py`, `dizi_sistem_golden.py`, `performans_modeli.py`, `gops_modeli.py`; `golden/system/vectors/array/` | `golden/system_array/`; `golden/system_array/vectors/` |
+
+Doğrulama (29.11): taşımadan önce ve sonra RTL testleri (7 `run_sim.tcl`, 39 koşu, XSIM, davranışsal bölücü), Python testleri (7)
+ve bu makinede çalışabilen 12 vektör üreticisi tabanla birebir aynı sonucu verdi; dosya envanteri karşılaştırması: kayıp yok.

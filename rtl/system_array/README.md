@@ -25,7 +25,7 @@
 
 ## Nasıl test edilir
 Vivado Tcl Console: `source C:/<repo yolu>/rtl/system_array/run_sim.tcl` (yalnız bazı testler için önce
-`set sadece {tb_sistem_dizi}`). Vektörler: [`golden/system/vectors/array/`](../../golden/system/vectors/array/) (ag1–ag6).
+`set sadece {tb_sistem_dizi}`). Vektörler: [`golden/system_array/vectors/`](../../golden/system_array/vectors/) (ag1–ag6).
 
 Beklenen (29.11, davranışsal bölücüyle XSIM): `tb_pe_dizi` 2.363.392/2.363.392 · `tb_grup_kurucu` 664/664 ·
 `tb_on_getirme` 25.054.785/25.054.785 · `tb_dizi_motoru` 57.957/57.957 · `tb_fsm_dizi` 80.832/80.832 ·
@@ -36,4 +36,4 @@ Sentez, zamanlama, güç ve GOPS: [`RESULTS.md`](../../RESULTS.md) (Table I/II).
 
 ## Bağımlılıklar
 `blocks/pe/` (`mac`, `mac_dsp`, `pe_birlesik`), `blocks/sru/` (bütün `.v`), `blocks/fe/`, `blocks/clu/`,
-`system_step4/psum_fifo.v`. Golden model: [`golden/system/`](../../golden/system/) (`dizi_golden.py`, `dizi_sistem_golden.py`).
+`system_step4/psum_fifo.v`. Golden model: [`golden/system_array/`](../../golden/system_array/) (`dizi_golden.py`, `dizi_sistem_golden.py`).

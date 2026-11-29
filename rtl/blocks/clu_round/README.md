@@ -14,7 +14,7 @@
 
 ## Nasıl test edilir
 Vivado Tcl Console: `source C:/<repo yolu>/rtl/blocks/clu_round/run_sim.tcl`. Vektörler:
-[`golden/clu_round/vectors/`](../../../golden/clu_round/vectors/). Beklenen: `tb_stok_yuvarla` 40.960/40.960.
+[`golden/blocks/clu_round/vectors/`](../../../golden/blocks/clu_round/vectors/). Beklenen: `tb_stok_yuvarla` 40.960/40.960.
 
 ## Bağımlılıklar
-Golden model: [`golden/clu_round/`](../../../golden/clu_round/).
+Golden model: [`golden/blocks/clu_round/`](../../../golden/blocks/clu_round/).

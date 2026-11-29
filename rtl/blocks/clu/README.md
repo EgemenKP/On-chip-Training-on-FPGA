@@ -21,9 +21,9 @@
 | `tb_clu.sv` | Testbench |
 
 ## Nasıl test edilir
-Vivado Tcl Console: `source C:/<repo yolu>/rtl/blocks/clu/run_sim.tcl`. Vektörler: [`golden/clu/vectors/vectors.txt`](../../../golden/clu/vectors/).
+Vivado Tcl Console: `source C:/<repo yolu>/rtl/blocks/clu/run_sim.tcl`. Vektörler: [`golden/blocks/clu/vectors/vectors.txt`](../../../golden/blocks/clu/vectors/).
 Beklenen: `tb_clu` "TUM TESTLER GECTI". Betik önce gerçek bölücü IP'sini üretmeyi dener; olmazsa davranışsal modeli kullanır
 ve özetin başında hangisinin kullanıldığını yazar.
 
 ## Bağımlılıklar
-Golden model: [`golden/clu/`](../../../golden/clu/).
+Golden model: [`golden/blocks/clu/`](../../../golden/blocks/clu/).

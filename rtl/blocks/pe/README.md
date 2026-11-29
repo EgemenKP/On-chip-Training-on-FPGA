@@ -19,9 +19,9 @@
 | `run_sim.tcl` | Testleri iki kaynak setiyle koşar (eski devreler ve `pe_birlesik`) |
 
 ## Nasıl test edilir
-Vivado Tcl Console: `source C:/<repo yolu>/rtl/blocks/pe/run_sim.tcl`. Vektörler: [`golden/pe/vectors/`](../../../golden/pe/vectors/).
+Vivado Tcl Console: `source C:/<repo yolu>/rtl/blocks/pe/run_sim.tcl`. Vektörler: [`golden/blocks/pe/vectors/`](../../../golden/blocks/pe/vectors/).
 Beklenen: 7 testbench'in her biri iki kaynak setinde `HATALI=0` (ör. `tb_pe_fp_s1_run` 38/38, `tb_pe_wg_s1` 5/5 case).
 
 ## Bağımlılıklar
-Golden model: [`golden/pe/`](../../../golden/pe/). Bu blok tek başına test edilir; sistemlerde `system_step4` ve
+Golden model: [`golden/blocks/pe/`](../../../golden/blocks/pe/). Bu blok tek başına test edilir; sistemlerde `system_step4` ve
 `system_array` tarafından kullanılır.

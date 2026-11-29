@@ -5,7 +5,7 @@
 > `tb_pe_birlesik` 80.357, `tb_veriyolu` 71.048, `tb_sistem` 21.415; 29.11, davranışsal bölücüyle XSIM). `psum_fifo.v` güncel
 > sistemde de kullanılıyor.
 > **Shao'daki karşılığı:** Fig. 8'in ana denetleyicisi (FSM) ve veri yolu, tek PE ile. **Kararlar:** D64–D67.
-> **Test:** `source C:/<repo yolu>/rtl/system_step4/run_sim.tcl`; vektörler `golden/system/vectors/step4/`.
+> **Test:** `source C:/<repo yolu>/rtl/system_step4/run_sim.tcl`; vektörler `golden/system_step4/vectors/`.
 > **Not:** Aşağıdaki metin 02–03.11'de yazıldı; içindeki `rtl/sistem/`, `models/sistem/` gibi yollar eski (eski yolların karşılıkları için `DEVIATIONS.md` sonundaki "Dosya yolu eşlemesi" tablosuna bakın).
 > Bu klasördeki diğer belgeler: [`FSM_DESIGN.md`](FSM_DESIGN.md) (FSM tasarımı), [`INTERFACE.md`](INTERFACE.md) (arayüz sözleşmesi).
 

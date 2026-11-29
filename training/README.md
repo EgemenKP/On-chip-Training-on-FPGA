@@ -10,7 +10,7 @@
 | Dosya | Görevi |
 |---|---|
 | `egit.py` | Training betiği: `--mod int` (tam int8), `--mod float`, `--mod karma` (forward int8, backward/update float) |
-| `hizli_model.py` | `golden/system/dizi_golden.py`'nin GPU'daki bit-exact kopyası; teşhis bayrakları (`GORUNTU_G`, `GUNCELLEME` vb.) varsayılanda kapalı |
+| `hizli_model.py` | `golden/system_array/dizi_golden.py`'nin GPU'daki bit-exact kopyası; teşhis bayrakları (`GORUNTU_G`, `GUNCELLEME` vb.) varsayılanda kapalı |
 | `karma.py` | Karma mod: forward int8 (bit-exact), backward float32 autograd (STE) |
 | `kontrol_hizli.py` | `hizli_model` ↔ dizi golden bit-exact |
 | `kontrol_karma.py`, `kontrol_goruntu_int.py`, `kontrol_maxpool_fc.py`, `kontrol_vgg_olcek.py` | Karma mod, görüntü başına G yolu, max-pool/FC ve VGG ölçeği doğruluk testleri |
