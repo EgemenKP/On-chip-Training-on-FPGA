@@ -65,6 +65,9 @@ durum**. Kanıt seviyesini etiketle: `[PDF tam]` (makale metninden doğrudan),
 referansı, dosya adı + satır belirt), `[Ölçüldü]` (bir kontrol betiğiyle
 sayısal olarak doğrulanmış), `[Çıkarım]` (hiçbir kaynağa dayanmayan mühendislik
 tercihi), `[Varsayım]` (geçici, netleşmemiş).
+Başlığın hemen altına tek satırlık sade bir özet yaz: `> **Özet:** <Shao ne diyor ya da neyi söylemiyor> → <ne seçildi>,
+<neden> (<kanıt türü>). Durum: <geçerli / değişti / açık / Adım 4 / bilgi>.` Özete proje içi ad (test ağı adları, dosya ve
+modül adları, kişi adları) yazma; maddeyi aynı anda dosyanın başındaki D dizinine de ekle.
 
 **Dosya yolları (29.11.2026):** repo yeniden düzenlendi (`final/` → kök: `rtl/`, `golden/`, `training/`; eski kök
 `rtl/` ve `models/` → `archive/`). Aşağıdaki maddelerdeki yollar yazıldıkları günün yollarıdır; yeni karşılıkları
