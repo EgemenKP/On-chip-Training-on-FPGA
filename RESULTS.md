@@ -1,9 +1,9 @@
 # Sonuçlar: Shao (ISVLSI 2021) çıktılarının yeniden üretimi
 
 > **Durum (30.11.2026):** Table I ve Table II (bölüm 1–2) 07.11'deki son sentezin ölçümleri; raporlar
-> [`rtl/system_array/sentez_cikti/`](rtl/system_array/sentez_cikti/). Fig. 9 (bölüm 3) 26–29.11'deki training run'ları: sıfırdan 200
-> epoch int8 VGG16-like test hatası %26,1 (doğruluk %73,9), **yazılım modelindeki üç teşhis ayarıyla**; donanımın bit-exact modeliyle
-> %78,4 hata (doğruluk %21,63). RTL testlerinin hepsi 29.11'de Vivado'da gerçek bölücü IP'siyle geçti (39/39). Training deneylerinin
+> [`rtl/system_array/sentez_cikti/`](rtl/system_array/sentez_cikti/). Fig. 9 (bölüm 3) 25–29.11'deki training run'ları: sıfırdan 200
+> epoch int8 VGG16-like test hatası %26,1 (doğruluk %73,9), **yazılım modelindeki üç teşhis ayarıyla ve m_u 5 → 4 → 3 takvimiyle**;
+> donanımın bit-exact modeliyle (m_u 2 → 1) %78,4 hata (doğruluk %21,63). RTL testlerinin hepsi 29.11'de Vivado'da gerçek bölücü IP'siyle geçti (39/39). Training deneylerinin
 > ayrıntısı: [`docs/README.md`](docs/README.md), run'lar: [`training/results/README.md`](training/results/README.md). Bu belgede geçen eski
 > yollar (`final/...`) için `DEVIATIONS.md` sonundaki eşleme tablolarına bakın.
 
@@ -23,7 +23,7 @@ Etiketler: `[Ölçüldü]` araçla ölçülen sayı; `[Çıkarım]` makalede yaz
 
 - Kaynak raporlar: [`rtl/system_array/sentez_cikti/`](rtl/system_array/sentez_cikti/) (`kaynak_dizi_sentez.txt` + `kaynak_sistem_sentez.txt`; blok
   ayrıntısı `kaynak_hiyerarsi_*`). İki parçalı sentez: `pe_dizi` tek başına + sistem (`pe_dizi` kara kutu); toplam = toplam.
-- Sentez sonrası rapor; place & route yapılmadı (LUT %100,7: tasarım VC709'a sığmıyor; yerleştirme için ~%85 gerekir).
+- Sentez sonrası rapor; place & route yapılmadı (LUT %100,7: tasarım VC709'a sığmıyor; yerleştirme için hedef ~%85).
 - LUT farkının büyük kalemleri (D103–D106 ölçümü, 06.11 hızlı sentez): 16 LMS ≈ 97k, ön-getirme + 16 GMS 86k, motor 68k (izlenen
   07.11 raporunda 98k, 86k, 81k). Shao'nun
   bu bloklar için ayrıntı vermemesi yüzünden farkın tam nedeni bilinmiyor `[Çıkarım]`.
@@ -56,8 +56,8 @@ Etiketler: `[Ölçüldü]` araçla ölçülen sayı; `[Çıkarım]` makalede yaz
 
 | | Shao (şekilden okunmuş, yaklaşık) | Bizim, 29.11 |
 |---|---|---|
-| VGG16-like int8, 30. epoch | ~%20 | %36,5 (test doğruluğu %63,48) `[Ölçüldü]` |
-| VGG16-like int8, 200. epoch | ~%12 | **%26,1** (test doğruluğu %73,88; en iyi %74,6, 157. epoch) `[Ölçüldü]` |
+| VGG16-like int8 (teşhis ayarlarıyla), 30. epoch | ~%20 | %36,5 (test doğruluğu %63,48) `[Ölçüldü]` |
+| VGG16-like int8 (teşhis ayarlarıyla), 200. epoch | ~%12 | **%26,1** (test doğruluğu %73,88; en iyi %74,6, 157. epoch) `[Ölçüldü]` |
 | VGG16-like float32, 200. epoch (iskeletin tavanı) | — | %16,1 (test doğruluğu %83,9) `[Ölçüldü]` |
 
 Bu int8 sonucu `hizli_model`'in teşhis bayraklarıyla alındı (görüntü başına G, a/e için round-to-nearest, m_u 5 → 4 → 3 ile
@@ -89,15 +89,17 @@ Aşağıdaki tablo 06–07.11'deki ilk durumdur (tarihsel; bayraksız, yani dona
 - Ağın sonu: son max-pool + FC, Shao'nun kuralıyla tek s2 conv (D101) `[Çıkarım]`.
 
 ## 4. Bilinen sınırlamalar
-1. Yerleştirme (place & route) yok; Table I sentez sonrası. LUT %100,7: tasarım VC709'a sığmıyor (yerleştirme için ~%85 gerekir).
+1. Yerleştirme (place & route) yok; Table I sentez sonrası. LUT %100,7: tasarım VC709'a sığmıyor (yerleştirme için hedef ~%85).
 2. 200 MHz tutmuyor: WNS −11,85 ns (~59 MHz); en kötü yol CLU → bölücü IP'si (68 mantık seviyesi). Shao CLU için "multi-stage pipelines"
    yazıyor; bizim CLU'da bu yolda register yok. Sınırlama olarak yazıldı (D107).
 3. Pooling birimi yok (D39); ağın sonu s2 conv (D101). VGG16 (max-pool'lu) referansı yalnızca yazılımda (hizli_model'in maxpool/FC yolu).
 4. Harici bellek / DDR yok; VGG ölçeği veri çip üstüne sığmaz (D103).
 5. Komutlar sırayla, yükleme ile hesap örtüşmüyor (D50) → etkin GOPS düşük (D108).
-6. Fig. 9'daki %73,9 golden/RTL'de olmayan üç ayarla alındı (görüntü başına G, a/e round, kesir 4 bitli ağırlık); donanımın bit-exact
-   modeliyle %21,63. Ayarlar ve run'lar: [`training/README.md`](training/README.md).
+6. Fig. 9'daki %73,9 golden/RTL'de olmayan üç ayarla (görüntü başına G, a/e round, kesir 4 bitli ağırlık) ve m_u 5 → 4 → 3 takvimiyle
+   alındı; donanımın bit-exact modeliyle (m_u 2 → 1) %21,63.
 7. Açık sorular: WG'nin dizide açılımı (D73); CLU'nun son >>4'ü Shao'da çizilmemiş (D5).
+8. RTL'in bit-exact doğruluğu test ağlarında (ag1–ag6; en çok 48 kanal, batch 4) gösterildi; VGG16-like ölçeği yalnız `hizli_model` ↔
+   golden karşılaştırmasıyla sınandı; 54,4 GOPS çevrim modelinin tahmini (D103, D108). Ayarlar ve run'lar: [`training/README.md`](training/README.md).
 
 **Kapananlar:** gerçek bölücü IP'siyle sistem koşusu (Ego, 07.11, `dizi/run_sim.tcl`, altı test PASS; 29.11'de bütün RTL testleri,
 39/39, gerçek IP'yle yeniden geçti).

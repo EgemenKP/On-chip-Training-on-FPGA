@@ -1,7 +1,8 @@
 # training/results/: run sonuçları
 
-> **Durum:** ✅ Git'teki 9 run'ın dizini. Ana sonuç `t200_sifirdan_mu5_k4` (int8 training, teşhis ayarlarıyla, 200 epoch, test %73,88); float referansı
-> `vgg16like_float200` (%83,91). Diğer yedisi 30 epoch'luk teşhis run'larıdır, ana sonuç değildir.
+> **Durum:** ✅ Git'teki 10 run'ın dizini. Ana sonuç `t200_sifirdan_mu5_k4` (int8 training, teşhis ayarlarıyla, 200 epoch, test %73,88); float referansı
+> `vgg16like_float200` (%83,91); donanımın bit-exact modeliyle aynı ağ `vgg16like_int` (%21,63). Diğer yedisi 30 epoch'luk teşhis
+> run'larıdır, ana sonuç değildir.
 > **Önemli:** ana sonuç ve teşhis run'ları golden/RTL'de olmayan ayarlarla alındı (aşağıda **kalın**: golden/RTL'de olmayan modlar, bayraklar ve mask değişiklikleri; anlamları
 > [`../README.md`](../README.md) bayrak tablosunda). Bayraksız `--mod int` donanımın bit-exact modelidir.
 > **Ne var:** her run klasöründe `egri.csv` (epoch başına training/test doğruluğu, test hatası, süre, m_u) ve `kaynak.txt` (kodun
@@ -16,6 +17,7 @@ yetersiz bulundu (ölçüm defterinin son bölümü): 2–3 puanın altındaki t
 | Run | Ne sınadı | Ayarlar | Epoch | Son | En iyi | Ep. 25–30 | Anlatıldığı yer | Durum |
 |---|---|---|---|---|---|---|---|---|
 | `t200_sifirdan_mu5_k4` | int8 VGG16-like, sıfırdan (Shao Fig. 9'un karşılığı); 2. epoch'tan sürdürüldü (`kaynak.txt`) | `--mod int` **`--goruntu_G --ae round --guncelleme kesir --kesir 4`** `--mu 5 --epoch 200` | 200 | %73,88 | %74,60 | %62,91 | `RESULTS.md` Fig. 9; DEVIATIONS D102 ekleri; [`docs/denetim/2026-11-25-int8-av.md`](../../docs/denetim/2026-11-25-int8-av.md) | ana sonuç |
+| `vgg16like_int` | Aynı ağ, donanımın bit-exact modeliyle (hiçbir teşhis ayarı yok); 24. ve 86. epoch'larda sürdürüldü (`devam_kaydi.txt`) | `--mod int --mu 2 --epoch 200` (m_u 2 → 1) | 200 | %21,63 | %31,16 | %22,82 | `RESULTS.md` Fig. 9 (ilk durum); DEVIATIONS D102 | bit-exact referans |
 | `vgg16like_float200` | Aynı ağın float32 training'i (tavan) | **`--mod float`** `--epoch 200` | 200 | %83,91 | %84,10 | %70,43 | `RESULTS.md` Fig. 9; DEVIATIONS D102 eki (float tavanı) | float referansı |
 | `f2_t200_tohum2` | Ana sonucun ayarı, seed 2 (seed variance) | `--mod int` **`--goruntu_G --ae round --guncelleme kesir --kesir 4`** `--mu 5 --tohum 2 --dur 30` | 30 | %66,31 | %66,31 | %65,17 | [`docs/denetim/2026-11-28-olcum-defteri.md`](../../docs/denetim/2026-11-28-olcum-defteri.md) §7 | teşhis |
 | `f2_K0_karma_T1` | K0: forward int8, backward ve update float (STE) | **`--mod karma --goruntu_G --ae round`** `--dur 30` | 30 | %66,39 | %67,08 | %65,39 | [`docs/plans/2026-11-27-egitim-yolu-olcum.md`](../../docs/plans/2026-11-27-egitim-yolu-olcum.md); defter §2 | teşhis |
@@ -39,4 +41,4 @@ değildir.
 
 **Git dışı (yalnız yerelde):** 22–26.11 öğrenme etabının ve önceki denemelerin run'ları (`l_*`, `av_*`, `abl_*`, `v_*`, `t3_*`,
 `vgg16like_int*`, `niti_vggsmall7_b128` …). Belgelerde atıf yapılanlar adlarıyla geçer; git'e yalnız belgelerde sonucu kullanılan
-bu 9 run eklendi.
+bu 10 run eklendi.

@@ -22,7 +22,7 @@
 | `kontrol_karma.py`, `kontrol_goruntu_int.py`, `kontrol_maxpool_fc.py`, `kontrol_vgg_olcek.py` | Karma mod, görüntü başına G yolu, max-pool/FC ve VGG ölçeği doğruluk testleri |
 | [`diagnostics/`](diagnostics/) | Ölçüm ve teşhis betikleri |
 | [`tools/`](tools/) | Fig. 9 çizimi, gece run kuyruğu |
-| [`results/`](results/) | Run çıktıları. Git'te yalnız belgelerde atıf yapılan 9 run'ın `egri.csv` ve `kaynak.txt`'si (`vgg16like_float200`'ün `kaynak.txt`'si yok), run dizini ([`results/README.md`](results/README.md)) ve Fig. 9 grafiği ([`results/fig9.png`](results/fig9.png)) |
+| [`results/`](results/) | Run çıktıları. Git'te yalnız belgelerde atıf yapılan 10 run'ın `egri.csv` ve `kaynak.txt`'si (`vgg16like_float200`'ün `kaynak.txt`'si yok), run dizini ([`results/README.md`](results/README.md)) ve Fig. 9 grafiği ([`results/fig9.png`](results/fig9.png)) |
 
 ## `egit.py` bayrakları
 

@@ -22,7 +22,8 @@ Shao 771). Ayrıntı: [`RESULTS.md`](RESULTS.md); raporlar [`rtl/system_array/se
 **Training** ([`training/`](training/)): sıfırdan 200 epoch int8 VGG16-like test **%73,9**; aynı ağın float training'i %83,9
 (Shao ~%88). **Bu sonuç donanımın birebir modeliyle değil, yazılım modelindeki üç teşhis ayarıyla alındı:** SRU'nun ortak üssünü
 görüntü başına almak, a/e için round-to-nearest, ağırlığı 4 kesir bitiyle tutmak (22–26.11 "öğrenme etabı"; ayrıca bir taşma hatası
-düzeltildi). Bu ayarlar golden/RTL'e taşınmadı. Donanımın bit-exact modeliyle aynı ağ 200 epoch'ta test %21,63'te kaldı. Ayarların
+düzeltildi). Bu ayarlar golden/RTL'e taşınmadı. Donanımın bit-exact modeliyle aynı ağ 200 epoch'ta test %21,63'te kaldı; iki run m_u takviminde
+de ayrılıyor (ana sonuç 5 → 4 → 3, bit-exact run 2 → 1), yani fark yalnız üç ayara bağlanamaz. Ayarların
 listesi: [`training/README.md`](training/README.md). Kalan 10 puanlık açığın teşhisi (27–28.11): kayıp forward pass'te
 değil, training yolunda; tek seed'le en güçlü sinyal SRU'nun ortak G'si, ama seed variance ~2,3 puan. Deneylerin hikâyesi:
 [`docs/README.md`](docs/README.md).
@@ -65,12 +66,15 @@ davranışsal bölücüyle ve Ego'nun Vivado 2026.1 koşusunda gerçek `div_gen`
 Ayrıntı ve kaynaklar: [`RESULTS.md`](RESULTS.md) §4, [`DEVIATIONS.md`](DEVIATIONS.md).
 
 1. **VC709'a sığmıyor:** sentez sonrası LUT %100,7; place & route yapılmadı (D107 Faz 4 ölçümü).
-2. **200 MHz tutmuyor:** WNS −11,85 ns, ~59 MHz; en kötü yol CLU → bölücü, Shao'nun anlattığı CLU pipeline'ı yok (D107).
+2. **200 MHz tutmuyor:** WNS −11,85 ns, ~59 MHz; en kötü yol CLU → bölücü, bizim CLU'da bu yolda register yok (Shao CLU için "multi-stage pipelines" yazıyor; D107).
 3. **Harici bellek (DDR) yok:** VGG ölçeğinde veri ve ağırlıklar çip üstü tampona sığmaz (D103).
 4. **Max-pool ve FC donanımda yok:** ağın sonu s2 conv (D39, D101); max-pool/FC'li ağlar yalnız yazılımda.
-5. **Training sonucu yazılım ayarlarına bağlı:** %73,9 golden/RTL'de olmayan üç ayarla; donanımın modeliyle %21,63.
+5. **Training sonucu yazılım ayarlarına bağlı:** %73,9 golden/RTL'de olmayan üç ayarla ve m_u 5 → 4 → 3 takvimiyle; donanımın modeliyle
+   (m_u 2 → 1) %21,63.
 6. **Komutlar sırayla:** yükleme hesapla örtüşmüyor, etkin 54,4 GOPS (tepe 921,6; D50, D108).
 7. **Açık sorular:** WG'nin dizide açılımı (D73), CLU'nun son >>4'ü (D5).
+8. **Ölçek:** RTL'in bit-exact doğruluğu test ağlarında (ag1–ag6; en çok 48 kanal, batch 4) gösterildi; VGG16-like ölçeği yalnız
+   `hizli_model` ↔ golden karşılaştırmasıyla sınandı, 54,4 GOPS RTL'den çıkarılmış çevrim modelinin tahmini (D103, D108).
 
 ## Geçmiş
 - **03.11:** PE, SRU, CLU, ReLU, weight update, function engine, Master Controller (FSM) ve Adım 4 tam sistemi Vivado'da
