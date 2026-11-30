@@ -18,14 +18,24 @@ anlamıyla kullanılır):
 | Terim | Anlamı |
 |---|---|
 | golden (model) | Donanımın bit bit doğru çıktısını hesaplayan Python referans modeli; RTL testleri bunun ürettiği vektörlerle karşılaştırılır |
-| ag1–ag6 | Testlerde kullanılan küçük test ağları (ag1, ag2 küçük; ag3 16×16 giriş; ag4 16'dan fazla kanal; ag5 32×32; ag6 VGG ölçeğine yakın) |
+| ag1–ag6 | Donanım testlerinde kullanılan küçük test ağları (ag1, ag2 küçük; ag3 16×16 giriş, 16 PE satırının hepsi dolu; ag4 16'dan fazla kanal; ag5 32×32 giriş; ag6 32×32 giriş, 8 katman, en çok 48 kanal, batch 4, VGG'nin 2×2 → 1×1 stride 2 sonu) |
 | AKT[l], HATA[l], GRAD[l] | l. katmanın aktivasyonu, hatası (backward'daki gradyan sinyali) ve ağırlık gradyanı; tampondaki bölgelerin adları |
 | ℓ (l), G, Δ | ℓ: LMS'in bir gruba uyguladığı kaydırma; G: bütün gruplar için ortak kaydırma (ortak üs); Δ = G − ℓ: GMS'in ek kaydırması |
 | bp, B | bp: Alg. 1'deki kaydırma miktarı; B: bir değeri temsil etmek için gereken bit sayısı |
 | m_u | Ağırlık güncellemesinin bit genişliği (NITI): gradyan en çok m_u bitlik bir sayıya indirilir |
 | s_a, s_w | Aktivasyonun ve ağırlığın ölçek üssü (int8 değer × 2^s) |
 | karma mod | Teşhis için: forward int8, backward ve güncelleme float |
-| Adım 4 / 5 / 5c / 6 | Projenin aşamaları: 4 tek PE'li sistem, 5 16×16 dizili sistem, 5c donanımlaştırma, 6 CIFAR-10 training |
+| STE | Straight-through estimator: forward'da yuvarlanan değerin gradyanının yuvarlama yokmuş gibi geçirilmesi (karma modda) |
+| RTN, round | Round-to-nearest, en yakına yuvarlama (NITI'nin aktivasyon/hata yuvarlaması) |
+| görüntü başına G / batch G | GMS'in ortak üssünün her görüntü için ayrı (teşhis ayarı) ya da bütün batch için tek (donanım) hesaplanması |
+| kesir N | Ağırlığın N ek alt bitle tutulduğu teşhis ayarı (donanımda ağırlık int8) |
+| bit-exact, bayraksız | Training modelinin hiçbir teşhis ayarı açılmadan, donanımla bit bit aynı hesap yapan hâli |
+| T1, T2, A1, A2, K0–K4 | Training teşhis deneylerinin kol (arm) adları; tanımları ilgili maddede ve `docs/` belgelerinde |
+| karo | 16'şar kanal ya da 16'şar satırlık parça; 16×16 dizi büyük katmanları karolar hâlinde işler |
+| şerit | PE'nin bir çevrimde verdiği kısmi toplamlardan biri (BP stride 2'de dört şerit) |
+| T | Bir geçişte PE dizisine verilen akışın çevrim sayısı |
+| DİZİ, ÖLÇEK, SA, CLU, WU, İŞ_BAŞLA, BİTTİ, KOPYA | Denetleyicinin komutları: dizi geçişi; işin ortak üssünü kaydetme; s_a güncelleme; CLU; ağırlık güncelleme; iş başlangıcı; adımın sonu; (yalnız tek PE'li sistemde) GMS'li kopyalama |
+| Adım 3 / 4 / 5 (5a, 5b) / 5c / 6 | Projenin aşamaları: 3 function engine ve SRU düzeltmeleri, 4 tek PE'li sistem, 5 16×16 dizili sistem (5a dizi, 5b tam sistem), 5c donanımlaştırma (Faz 2–7 alt adımları), 6 CIFAR-10 training |
 | `final/`, `rtl/sistem/`, `models/…` | Maddelerin yazıldığı günlerdeki klasör adları; bugünkü karşılıkları dosyanın sonundaki eşleme tablolarında |
 | Ömer, Egemen (Ego) | Projede çalışan iki kişi; bazı maddeler kimin karar verdiğini kaydeder |
 
@@ -227,7 +237,7 @@ kullanılmadı.
   `[PDF tam + PDF şekil]`.
 
 ### D5 — Son >>4 kaydırma + int8 kırpma (Shao'da çizilmemiş) — AÇIK, Shao'ya mail atıldı
-> **Özet:** Fig. 7'de CLU'nun çıkışı int8'e indirilmeden (yaklaşık ±2048) çıkıyor → NITI'deki gibi sona 4 bit sağa kaydırma ve ±127'ye kırpma eklendi; Shao'ya soruldu, cevap gelmedi (NITI kodu, bizim çıkarımımız). Durum: açık.
+> **Özet:** Fig. 7'de CLU'nun çıkışı int8'e indirilmeden (yaklaşık ±2048) çıkıyor; Shao CLU'nun yazılımla aynı sonucu verdiğini söylediği için bu adımın bir yerde olması gerekiyor → NITI'deki gibi sona 4 bit sağa kaydırma ve ±127'ye kırpma eklendi; Shao'ya soruldu, cevap gelmedi (makale metni, NITI kodu). Durum: açık.
 - **Ne:** CLU çıkışının (e_i) son mux'tan sonra hâlâ ~12-bit (±2048
   civarı) olması, int8'e (-127..127) hiç indirgenmemesi.
 - **Kanıt:** `[NITI GitHub]` son adım `StoShift(out_grad, 4)` + int8 clip
@@ -268,7 +278,7 @@ kullanılmadı.
 - **Güncelleme (03.11):** Ömer şimdilik (a)'ya döndü; bkz. D60.
 
 ### D9 — int8 aralığı simetrik: -127..127 (-128 değil)
-> **Özet:** Shao int8 aralığını açıkça vermiyor → NITI'deki gibi simetrik −127..127 kabul edildi (NITI). Durum: geçerli.
+> **Özet:** Shao int8 aralığını açıkça vermiyor → NITI'deki gibi simetrik −127..127 kabul edildi (NITI); ancak doymasız SRU (D59) −128 üretebilir, alt bloklar −128'i de doğru işler. Durum: geçerli.
 - **Kanıt:** `[NITI GitHub]` NITI metni açıkça "±127" doyma ve "a_i<=127" diyor.
 - **Durum:** Kesinleşti.
 
@@ -430,7 +440,7 @@ Bu dört karar, `sru_yuvarla.txt`/`sru_katman.txt` dosyalarının ilk satırınd
 `sru_yuvarla.txt` ile **2297/2297** doğrulandı.
 
 ### D24 (SRU-a1 kanıt detayı)
-> **Özet:** SRU yuvarlamasında (Alg. 1 satır 6) alt yarının bit aralığı Shao'da f[bp/2, 0], NITI'de f[bp/2 − 1, 0] → Shao'nun yazdığı harfiyen alındı; bunun yuvarlamayı biraz aşağı yönde kaydırdığı ölçüldü (makale, ölçüm). Durum: geçerli.
+> **Özet:** SRU yuvarlamasında (Alg. 1 satır 6) alt yarının bit aralığı Shao'da f[bp/2, 0], NITI'de f[bp/2 − 1, 0] → Shao'nun yazdığı harfiyen alındı; bunun yuvarlamayı biraz sıfıra doğru kaydırdığı ölçüldü (makale, ölçüm). Durum: geçerli.
 - **Kanıt:** `[Ölçüldü]` (`kontrol_sru.py`): Shao'nun yazımı bp=2'de hiç
   yukarı yuvarlamıyor (oran 0.000); NITI aralığıyla oran 0.249. bp=8'de
   ort. hata Shao-yazımı -0.28 LSB, NITI aralığı -0.03 LSB.
@@ -467,7 +477,7 @@ Bu dört karar, `sru_yuvarla.txt`/`sru_katman.txt` dosyalarının ilk satırınd
 - **Kanıt:** `[NITI GitHub]` `torch.max(torch.abs(input))`.
 
 ### D30 (SRU-a7) — "Grup" tanımı — KISMEN ÇÖZÜLDÜ (mimari kararla)
-> **Özet:** Shao LMS'in çalıştığı "grup"u "katman çıktısının bir parçası" diye tanımlıyor, boyunu vermiyor; Fig. 8'de her PE satırının sonunda bir SRU var → grup bir PE satırının ürettiği değerler olarak alındı; tanım sonradan 16×16 dizi için daraltıldı (D63, D76) (makale, şekil, bizim çıkarımımız). Durum: geçerli.
+> **Özet:** Shao LMS'in çalıştığı "grup"u "katman çıktısının bir parçası" diye tanımlıyor, boyunu vermiyor; Fig. 8'de her PE satırının sonunda bir SRU var → grup bir PE satırının ürettiği değerler olarak alındı; tek PE'li sistemde grup tamponu büyütüldü (D63), 16×16 dizide tanım daraltıldı (D76) (makale, şekil, bizim çıkarımımız). Durum: geçerli.
 - **Ne:** LMS'in üzerinde çalıştığı "grup"un tanımı.
 - **Kanıt:** `[PDF tam: III-B]` "PEs finish their computation and produce a
   group of int32 output data, which is part of the full-layer outputs".
@@ -491,7 +501,7 @@ Bu dört karar, `sru_yuvarla.txt`/`sru_katman.txt` dosyalarının ilk satırınd
   sonuç veriyor.
 
 ### D32 (SRU-a9) — Ölçek üssü güncellemesi: s_çıkış = s_giriş + G
-> **Özet:** SRU'dan çıkan değerin ölçek üssü, girişin üssüne yapılan toplam kaydırma (G) eklenerek güncellenir (NITI Alg. 2, Shao ile uyumlu). Durum: geçerli.
+> **Özet:** SRU'dan çıkan değerin ölçek üssü, girişin üssüne yapılan toplam kaydırma (G) eklenerek güncellenir (NITI Alg. 2). Durum: geçerli.
 - **Kanıt:** `[NITI GitHub + makale]` Alg.2 satır 1: "sq <- sq32 + bp".
 
 ### D33 (SRU-a10) — a ve e için yuvarlama tipi Algoritma 1
@@ -630,7 +640,7 @@ Ayrıntılı tasarım: Adım 4 tasarım belgesi `rtl/sistem/TASARIM_FSM.md` (T m
 - **Durum:** Ömer, Adım 4.
 
 ### D45 — Ağırlık güncelleme tampona doğrudan yazar; GMS + w − g + yazma tek geçişte (K6b, T9)
-> **Özet:** Shao güncellenen ağırlığın nereye yazıldığını çizmiyor → ağırlık güncellemesi tek geçişte GMS, w − g ve tampona geri yazmayı yapar (bizim çıkarımımız). Durum: geçerli.
+> **Özet:** Güncellenen ağırlığın nereye yazılacağı belirlendi: ağırlık güncellemesi tek geçişte GMS, w − g ve tampona geri yazmayı yapar (bizim tercihimiz). Durum: geçerli.
 - **Durum:** Ömer, Adım 4.
 
 ### D46 — Faz sırası: BP eski ağırlıkla, sonra WG, sonra WU; 1. katmanda BP yok (K7, T3)
@@ -639,7 +649,7 @@ Ayrıntılı tasarım: Adım 4 tasarım belgesi `rtl/sistem/TASARIM_FSM.md` (T m
 - **Durum:** Kesinleşti.
 
 ### D47 — Döngü sırası: örnek döngüsü kanal çiftinin içinde (T1)
-> **Özet:** Tek PE'li sistemde FP, BP ve WG için döngü sırası, Shao'nun "ağırlıklar kanal bitene kadar sabit" kuralına göre seçildi (makale III-A, III-D). 16×16 sistemde döngü sırası D85 ve D94'te. Durum: Adım 4.
+> **Özet:** Tek PE'li sistemde döngü sırası Shao'nun "ağırlıklar kanal bitene kadar sabit" kuralına göre seçildi: FP çıkış kanalı → giriş kanalı → örnek → satır, BP giriş kanalı → çıkış kanalı → örnek → satır, WG FP gibi; bedeli kısmi toplam kuyruğunun 128 değere büyümesi (makale III-A, III-D). 16×16 sistemde döngü sırası D85 ve D94'te. Durum: Adım 4.
 - **Ne:** FP o→c→b→r, BP c→o→b→p, WG o→c→b→r.
 - **Kanıt:** `[PDF tam]` III-D (s. 258): girişler batch ya da satır boyunca PE
   satırlarına, ağırlıklar çıkış kanalı boyunca sütunlara açılır. III-A-1:
@@ -731,7 +741,7 @@ Ayrıntılı tasarım: Adım 4 tasarım belgesi `rtl/sistem/TASARIM_FSM.md` (T m
 ## Adım 3 kararları (03.11.2026)
 
 ### D59 — SRU-a3 yeniden: doyma yok (D38 geri alındı)
-> **Özet:** Shao'nun Alg. 1'inde kırpma adımı yok → yuvarlama 128 üretirse sonuç kırpılmaz, 8 bitte sarılır (+128 → −128); makaleye sadakat için D38'deki doyurma geri alındı. Bedeli: nadiren bir grubun en büyük değeri işaret değiştirir (makale, ölçüm). Durum: geçerli.
+> **Özet:** Shao'nun Alg. 1'inde kırpma adımı yok → yuvarlama 128 üretirse sonuç kırpılmaz, 8 bitte sarılır (+128 → −128); makaleye sadakat için D38'deki doyurma geri alındı. Bedeli: test ağlarında training adımlarının %7–18,5'inde aktivasyonların %10'dan fazla saptığı ölçüldü (makale, ölçüm). Durum: geçerli.
 - **Ne:** Alg. 1'in yukarı yuvarlaması 128 üretirse sonuç kırpılmaz, 8 bitte sarılır
   (+128 → −128). 28.10'daki "SRU-a3: YOK" kaydının davranışı.
 - **Neden:** Ömer, 03.11: "makaleye sadık kalıp doymasız yapalım, en kötü sonra yine
@@ -750,7 +760,7 @@ Ayrıntılı tasarım: Adım 4 tasarım belgesi `rtl/sistem/TASARIM_FSM.md` (T m
   4 satır (D38'deki `q[6:0] | {7{q[7]}}`).
 
 ### D60 — D8: şimdilik (a), en yakına yuvarlama (D57 askıda)
-> **Özet:** CLU'nun son 4 bitlik kaydırması en yakına yuvarlanır; NITI stokastik yuvarlamayı ancak 1000 sınıflı veri kümeleri için gerekli görüyor, bizim ağımız 10 sınıflı (NITI makalesi, bizim tercihimiz; farkın etkisi ölçülmedi). Durum: geçerli.
+> **Özet:** CLU'nun son 4 bitlik kaydırması en yakına yuvarlanır; NITI stokastik yuvarlamanın 1000 sınıflı veri kümelerinde gerekli olduğunu söylüyor, bizim ağımız 10 sınıflı (NITI makalesi, bizim tercihimiz; farkın etkisi ölçülmedi). Durum: geçerli.
 - **Ne:** CLU'nun son >>4'ü `(e + 8) >> 4` ile en yakına yuvarlanır (Egemen'in
   `clu_top.v`'si ve `golden_model.py`'si böyle).
 - **Neden:** Ömer, 03.11. `[PDF tam: NITI §3.5, s. 3255]` "For a dataset with 1000
@@ -779,7 +789,7 @@ Ayrıntılı tasarım: Adım 4 tasarım belgesi `rtl/sistem/TASARIM_FSM.md` (T m
   - Bilerek sokulan 4 hatanın 4'ü yakalandı.
 
 ### D62 — CLU'nun "hazır" sinyali: sabit gecikme, Egemen'in koduna dokunmadan
-> **Özet:** CLU'nun sonucu ne zaman hazır olduğunu bildiren bir sinyali yok → CLU başlatıldıktan sonra sabit 77 çevrim beklenip çıkış alınır; 77 bölücünün en uzun gecikmesinden hesaplandı (bizim tercihimiz, ölçüm). Durum: geçerli.
+> **Özet:** CLU'nun sonucu ne zaman hazır olduğunu bildiren bir sinyali yok → CLU başlatıldıktan sonra sabit 77 çevrim beklenip çıkış alınır; 77 = bölücünün 66 çevrimlik gecikmesi + 10 kanalın sırayla girişi + 1 (bizim tercihimiz, ölçüm). Durum: geçerli.
 - **Ne:** `fe_top.v`, `clu_basla`'da girişleri tutuyor, 77 çevrim sayıp çıkışları yakalıyor
   ve `clu_bitti` veriyor. Egemen'in `valid`'i (ilk dolumdan sonra hep 1) kullanılmıyor.
 - **Neden:** Ömer, 03.11 (seçenek a: "zorunda kalmadıkça değişiklik yok"). Egemen'in kendi
@@ -834,7 +844,7 @@ Ayrıntılı tasarım: Adım 4 tasarım belgesi `rtl/sistem/TASARIM_FSM.md` (T m
   vektörlerle 6206/6206 (Icarus).
 
 ### D66 — PE motoru: satır tamponlu ön-getirme, golden'la çevrim çevrim aynı akış
-> **Özet:** Tek PE'li sistemde bir PE komutunun yürütülmesi: ağırlıklar, giriş satırları (dolgu ve kaydırma yerleşmiş hâlde), kısmi toplamlar ve akış sırası; akış referans modelle çevrim çevrim aynı (bizim tasarımımız, ölçüm). Durum: Adım 4.
+> **Özet:** Tek PE'li sistemde bir PE komutu, ön-getirmeyle satır tamponu üzerinden yürütülür: dolgu ve kaydırma satırlar tampona yazılırken yerleşir ve akış referans modelle çevrim çevrim aynıdır (bizim tasarımımız, ölçüm). Durum: Adım 4.
 - **Ne:** Bir PE komutu (`pe_motoru.v`) sırayla: 9 ağırlık (1 çevrim), 3 kaynak satır (3 çevrim;
   dolgu ve sütun kayması satır tamponuna yazılırken yerleşir), WG'de hata satırı (1 çevrim),
   `ilk = 0` ise kısmi toplamlar Psum FIFO'dan, akış, sonra `son = 0` ise çıkışlar FIFO'ya ya da
@@ -852,7 +862,7 @@ Ayrıntılı tasarım: Adım 4 tasarım belgesi `rtl/sistem/TASARIM_FSM.md` (T m
 - **Durum:** Claude, 03.11, Paket 2. Icarus'ta ve Vivado'da (Ömer, 03.11, gerçek bölücü IP'siyle) geçti.
 
 ### D67 — Test belleği ve komut yürütücüsünün ayrıntıları (A2, A5'in uygulanması)
-> **Özet:** Tek PE'li sistemde test belleği tek bir bayt dizisi; okuma/yazma portları ve komut yürütücünün ayrıntıları (bizim tasarımımız). 16×16 sistemde yerini çok bankalı tamponlar aldı. Durum: Adım 4.
+> **Özet:** Tek PE'li sistemin testinde veri, ayrı tamponlar yerine tek bir bayt dizisi biçiminde test belleğinde tutulur; komut yürütücü bu belleği iki okuma ve bir yazma portuyla kullanır (bizim tasarımımız). 16×16 sistemde yerini çok bankalı tamponlar aldı. Durum: Adım 4.
 - **Ne:**
   - Tek bayt dizisi (`bellek.v`, 8 KB). Bir çevrimde art arda 16 bayt okunur ya da yazılır. İki
     okuma portu (A: PE motoru ve yürütücü, B: CLU'nun etiketi), bir yazma portu. Bölge tabanları
@@ -895,7 +905,7 @@ bölücü IP'li `run_sim.tcl` koşusu Ego'da (Claude'un başlattığı batch Viv
 "Spawn failed" veriyor).
 
 ### D69 — Tek PE: Shao Fig. 2'nin 9 MAC'i, 6 mod (`final/rtl/pe/pe_birlesik.v`)
-> **Özet:** Shao Fig. 2'deki gibi 9 MAC'lik tek bir yeniden yapılandırılabilir PE altı modun (FP/BP/WG × stride 1/2) hepsini yapar; önceden her mod için ayrı devre (toplam 45 MAC) vardı (makale III-A, Fig. 2). Durum: geçerli.
+> **Özet:** Shao Fig. 2'deki gibi 9 MAC'lik tek bir yeniden yapılandırılabilir PE altı modun (FP/BP/WG × stride 1/2) hepsini yapar; önceden beş ayrı devre (toplam 45 MAC) vardı (makale III-A, Fig. 2). Durum: geçerli.
 - **Ne:** Sistemdeki PE, Egemen'in beş ayrı devresini (45 MAC) seçen `pe_sarmalayici` yerine 9 MAC'lik
   tek bir yeniden yapılandırılabilir PE. Portları sarmalayıcıyla aynı; `pe_motoru.v`'de yalnızca modül
   adı değişti. `mac.v` değişmedi.
@@ -1095,7 +1105,7 @@ dizi için yeni FSM komutları, tam sistem testi). NITI'nin kaynak kodu bu karar
 `grad_calc`); grup kavramı yok. Bu yüzden aşağıdaki kararlarda NITI hakem olamıyor `[NITI GitHub]`.
 
 ### D78 — GMS, Fig. 6'daki yerinde: tampondan PE'ye giderken uygulanır (D44'ü geri alır)
-> **Özet:** Shao "değerler bir sonraki aşama için PE'lere verilmeden önce GMS ile ölçeklenir" diyor ve Fig. 6'da GMS tampon ile PE arasında → LMS çıkışı tampona yazılır, GMS ön-getirme sırasında PE'ye giderken uygulanır; tek PE'li sistemdeki ayrı kopyalama geçişi kalktı (makale III-B, Fig. 6). Durum: geçerli.
+> **Özet:** Shao "değerler bir sonraki aşama için PE'lere verilmeden önce GMS ile ölçeklenir" diyor ve Fig. 6'da GMS tampon ile PE arasında → LMS çıkışı tampona yazılır, GMS ön-getirme sırasında PE'ye giderken uygulanır; tek PE'li sistemdeki ayrı kopyalama geçişi kalktı (makale III-B, Fig. 6). Shao'nun "iki aşama aynı birimde" cümlesiyle gerilim D83'te açık soru. Durum: geçerli.
 - **Ne:** SRU'nun LMS çıkışı (int8) çıkış tamponuna yazılır, grubun l'si saklanır. Sonraki işte ön-getirme
   her değere kendi grubunun Δ = G − l kaydırmasını uygulayarak PE'ye verir. Adım 4'teki ayrı KOPYA
   geçişi (D44, D64 A3) dizi sisteminde yok.
@@ -1116,7 +1126,7 @@ dizi için yeni FSM komutları, tam sistem testi). NITI'nin kaynak kodu bu karar
 - **Durum:** Ego, 04.11. Uygulama 5b-3'te.
 
 ### D80–D86 — Dizili sistemin tampon, ön-getirme ve komut kararları (Ego onayı, 04.11)
-> **Özet:** Shao 16×16 sistemin tampon düzenini, ön-getirmesini ve komutlarını ayrıntılı vermiyor → yedi karar: giriş ve çıkış tamponu tek bir tamponun iki yüzü (D80); tampon kelimesi bir SRU grubu ve grubun kaydırması (D81); ağırlık bankı = çıkış kanalı mod 16 (D82); LMS sonucu doğrudan tampona (D83); ön-getirmenin yapısı (D84); komut seti ve döngüler (D85); ReLU-geri maskesi GMS'ten geçmiş değerden (D86) (hepsi bizim çıkarımımız). Durum: geçerli; D84'ün yapısı D97 ve D100 ile, D85'in döngü sırası D94 ile değişti.
+> **Özet:** Shao 16×16 sistemin tampon kullanımını, ön-getirmesini ve komutlarını ayrıntılı vermiyor → yedi karar: Fig. 8'de ayrı çizilen giriş ve çıkış tamponu tek bir tamponun iki yüzü olarak yorumlandı (D80); tampon kelimesi bir SRU grubu ve grubun kaydırması (D81); ağırlık bankı = çıkış kanalı mod 16 (D82); LMS sonucu doğrudan tampona, GMS ön-getirmede (D83) — Shao'nun "iki aşama aynı birimde" cümlesiyle gerilim açık soru; ön-getirmenin yapısı (D84); komut seti ve döngüler (D85); ReLU-geri maskesi GMS'ten geçmiş değerden (D86) (hepsi bizim çıkarımımız). Durum: geçerli; D84'ün yapısı D97 ve D100 ile, D85'in döngü sırası D94 ile değişti.
 Ayrıntı ve gerekçeler: `final/rtl/dizi/TASARIM_DIZI.md` (§2–§7). Hepsi `[Çıkarım]`; Shao'nun dayanak cümleleri
 belgede. Özet:
 - **D80:** Fig. 8'in giriş ve çıkış tamponları aynı çok bankalı veri tamponunun okuma (ön-getirme) ve yazma
@@ -1202,7 +1212,7 @@ belgede. Özet:
 - **Durum:** Claude, 04.11.
 
 ### D92 — FSM'in dizi hâli (`master_controller_dizi.v`, Adım 5b-3d) ve AG4
-> **Özet:** Denetleyicinin 16×16 dizi için hâli: tek PE'li sistemin komut yerine dizi geçiş komutları ve 16'lık karo döngüleri; 16'dan fazla kanallı bir test ağıyla doğrulandı (bizim tasarımımız). Durum: geçerli.
+> **Özet:** Denetleyicinin 16×16 dizi için hâli: tek PE'li sistemin komutları yerine dizi geçiş komutları ve 16'şar kanallık parçalar (karo) üzerinden döngüler; 16'dan fazla kanallı bir test ağıyla doğrulandı (bizim tasarımımız). Durum: geçerli.
 - **Ne:** Adım 4'ün `master_controller.v`'sinin (değişmeden duruyor) D85 komut setiyle kopyası: KOPYA yok, PE
   komutu yerine DİZİ geçişi ve karo döngüleri (FP o-karo → c → b → r-karo; BP c-karo → o → b → m/p-karo; WG c-karo
   → o-karo → b → r; WU o-karo → c), ÖLÇEK'ten sonra FP → SA, BP → aynı katmanın WG'si, WG → WU'lar. Portlar ve el
@@ -1272,7 +1282,7 @@ sığmıyor. Plan: (e) döngü sırası, (a) sabitler register'da, (b) sayaçlı
 - **Durum:** Claude, 05.11.
 
 ### D95 — Komut sabitleri basla'da register'a, "/ s" kaydırma (Adım 5c-a)
-> **Özet:** Katman boyutlarından türeyen değerler her çevrimde değil komut başında bir kez hesaplanıp register'da tutulur; stride 1 ya da 2 olduğu için bölme bir kaydırmaya indi. Davranış aynı, donanım küçüldü (bizim tercihimiz, ölçüm). Durum: geçerli.
+> **Özet:** Katman boyutlarından türeyen değerler her çevrimde değil komut başında bir kez hesaplanıp register'da tutulur; stride 1 ya da 2 olduğu için bölme bir kaydırmaya indi. Davranış aynı; donanım etkisi D96 ile birlikte ölçüldü (bizim tercihimiz). Durum: geçerli.
 - **Ne:** `on_getirme.v` ve `dizi_motoru.v`: katmanın boyutları (cin, cout, h, w, s, p, Ho, Wo), ön-getirmede
   etkin satır/sütun sayıları (nr, nc ≤ 16) ve akış boyu T, motorda ReLU bayrakları komutun `basla`'sında komut
   girişlerinden bir kez hesaplanıp register'da tutulur. `s ∈ {1, 2}` olduğundan Ho = (H + 2p − 3)/s + 1 bir
@@ -1406,7 +1416,7 @@ LUT hücreleri sinyal adına göre sayıldı: ~1.024.000 hücre `v_yaz_veri` (ta
 - **Durum:** Claude, 05.11.
 
 ### D103 — VGG ölçeği parametreler: kanal ve batch alanları 16 bit, LMAX 15, AW 13 (Faz 2)
-> **Özet:** Shao'nun VGG ölçeğindeki ağının (512 kanal, batch 256, 15 katmana kadar) donanımın yapılandırma alanlarına sığması için alanlar genişletildi; tampon boyu Shao'nun BRAM sayısına yakın seçildi. Bu ölçekte veri çip üstüne sığmaz, harici bellek yok (bizim çıkarımımız, ölçüm). Durum: geçerli.
+> **Özet:** D101'deki VGG16 benzeri ağın (14 katman, 512 kanal, NITI'nin batch 256'sı) donanımın yapılandırma alanlarına sığması için alanlar genişletildi (katman alanı 4 bit, en çok 15 katman); tampon boyu Shao'nun BRAM sayısına yakın seçildi. Bu ölçekte veri çip üstüne sığmaz, harici bellek yok (bizim çıkarımımız, ölçüm). Durum: geçerli.
 - **Ne:** VGG16-like'ın (D101: 14 katman, 512 kanal, batch 256) donanımın yapılandırma alanlarına sığması için:
   - `cfg_cin`, `cfg_cout` katman başına 8 → 16 bit; `cfg_batch` 8 → 16 bit; komutun k1'i (FP/BP kanal, WG o-karo,
     WU kanal) 8 → 16 bit. `cfg_h/w/s/p/relu/sw`, b, k0, z 8 bitte kaldı (VGG16-like'ta en çok 32, 255, 32, 1).
@@ -1539,7 +1549,7 @@ eğitimin FPGA'da mı yazılım modelinde mi yapıldığı metinde yazmıyor. NI
   VGG-small-7/8/9, NITI makalesi Tablo 5), Shao'nun NITI ile eğittiği VGG16'nın tanımını vermiyor.
 
 ### D88 — Eğitim ayarları NITI'den
-> **Özet:** Shao training ayarlarını vermiyor → NITI'nin ayarları alındı (başlatma, batch, m_u takvimi 5 → 4 → 3) (NITI kodu). Ana sonuç bu takvimle alındı; D102'deki 3 → 2 → 1 önerisi kullanılmadı. Durum: geçerli.
+> **Özet:** Shao training ayarlarını vermiyor → NITI'nin ayarları alındı (başlatma, batch 256, m_u takvimi 5 → 4 → 3) (NITI kodu). Ana sonuç (%73,9) bu takvimle ama RTL'de olmayan teşhis ayarları ve ağırlıkta 4 kesir bitiyle alındı; D102'nin m_u 3 önerisi denendi, bit-exact run ise 2 → 1 kullandı. Durum: geçerli.
 - **Ne:** batch 256, 200 epoch, m_u 5 → 4 (100. epoch) → 3 (150. epoch), ağırlık başlatma xavier-uniform →
   `weight_quant` (round(W / max|W| · 127), s_w = ⌈log2 max|W|⌉ − 7), giriş `TiFloatToInt8` (batch başına,
   −128..127, D23), veri çoğaltma: 4 piksel dolgulu rastgele kırpma + yatay çevirme + normalizasyon. Öğrenme oranı
@@ -1548,7 +1558,7 @@ eğitimin FPGA'da mı yazılım modelinde mi yapıldığı metinde yazmıyor. NI
   `[PDF tam]` NITI §4.3 (s. 3255).
 
 ### D89 — Hızlı model (`final/models/cifar/hizli_model.py`)
-> **Özet:** CIFAR-10 training'i donanım simülasyonuyla günler süreceği için donanımın bit bit aynısını hesaplayan hızlı bir GPU modeli yazıldı; donanımın referans modeliyle bit bit aynı olduğu doğrulandı (ölçüm). Durum: geçerli.
+> **Özet:** CIFAR-10 training'i için donanımın bit bit aynısını hesaplayan hızlı bir GPU modeli yazıldı; donanımın referans modeliyle bit bit aynı olduğu doğrulandı (ölçüm). Durum: geçerli.
 - **Ne:** Dizi golden'ının tensör düzeyinin (II') GPU'daki kopyası: konvolüsyonlar im2col + `torch._int_mm`
   (int8 × int8 → int32 birikim, PE'nin MAC'i gibi taşmada sarar), SRU (D76 grupları, Alg. 1, doymasız), CLU yer
   tutucusu, ReLU-geri maskesi (D86), WU (D41). Max-pool (FP: en büyük, BP: hata en büyüğün konumuna) ve FC (çıktı
@@ -1560,7 +1570,7 @@ eğitimin FPGA'da mı yazılım modelinde mi yapıldığı metinde yazmıyor. NI
 - **Süre:** RTX 3060 Laptop'ta VGG16 benzeri, int: 1,65 s/adım (200 epoch ≈ 18 saat); float: 0,16 s/adım.
 
 ### D101 — VGG16-like tamamen konvolüsyonel: son max-pool + FC yerine tek s2 conv (D87'nin sonunun yerine)
-> **Özet:** Shao, ağında max-pooling yerine stride 2 konvolüsyon kullandığını söylüyor ama son max-pool ve FC katmanının ne olduğunu yazmıyor → aynı kuralla ağın sonu da tek bir stride 2 konvolüsyon yapıldı; ağ tamamen konvolüsyonel (makale IV'ten çıkarım). Durum: geçerli.
+> **Özet:** Shao, ağında max-pooling yerine stride 2 konvolüsyon kullandığını söylüyor ama son max-pool ve FC katmanının ne olduğunu yazmıyor → aynı kuralla ağın sonu da tek bir stride 2 konvolüsyon yapıldı; ağ tamamen konvolüsyonel (makale IV'ten çıkarım). Sonradan FC'li son da denendi ve daha kötü sonuç verdi (D102 eki). Durum: geçerli.
 - **Ne:** D87'deki "maxpool (2×2 → 1×1), FC 512 → 10" çifti, Shao'nun kuralı aynen uygulanarak tek bir 3×3, s2, p1
   conv 512 → 10 (2×2 → 1×1, ReLU yok) olur. Ağ: 13 conv (D87'deki gibi) + bu son conv = 14 katman, hepsi 3×3 conv,
   s ∈ {1, 2}: her katman RTL'in modlarında, 4 bitlik katman alanına sığar. Eski hâli `egit.py --ag vgg16like_d87`.
@@ -1576,7 +1586,7 @@ eğitimin FPGA'da mı yazılım modelinde mi yapıldığı metinde yazmıyor. NI
 - **Durum:** Claude, 05.11.
 
 ### D102 — m_u takvimi 14 katmanlı ağlar için 3 → 2 → 1 (D88'deki NITI 5 → 4 → 3 yerine)
-> **Özet:** 14 katmanlı ağda NITI'nin m_u takvimiyle (5 → 4 → 3) bazı katmanlar öğrenmiyor gibi göründüğü için 3 → 2 → 1 önerildi; sonraki training teşhis deneyleri (ekler) ana sonucu yine 5 → 4 → 3 ile ve yazılım ayarlarıyla verdi, bu takvim fiilen kullanılmıyor (ölçüm). Durum: açık.
+> **Özet:** VGG16 benzeri 14 katmanlı ağ NITI'nin m_u takvimiyle (5 → 4 → 3) hiç öğrenmedi (%12–20), m_u 3 ile %69'a çıktı → 3 → 2 → 1 önerildi (ölçüm). Sonraki teşhis deneylerinde (ekler) ana sonuç (%73,9) yine 5 → 4 → 3 ile ama RTL'de olmayan ayarlarla (görüntü başına ortak üs, a/e için en yakına yuvarlama, ağırlıkta 4 kesir biti) alındı; RTL'e bit bit eşit ayarla %21,63. Bu takvim fiilen kullanılmıyor. Durum: açık.
 - **Ne:** `egit.py --mu 3`: güncelleme bit genişliği m_u ilk yarıda 3, 100. epoch'ta 2, 150. epoch'ta 1 (NITI'nin takvim
   biçimi aynı, başlangıç 2 bit aşağıda). VGG16-like ve Fig. 9'un VGG16 referansı için. vggsmall7 için 5 kalır.
 - **Neden:** İlk 2 epoch'luk deneme (m_u 5) öğrenmedi (test %11,2 / %9,8, rastgele %10). Kök neden araştırması
@@ -1882,7 +1892,7 @@ eğitimin FPGA'da mı yazılım modelinde mi yapıldığı metinde yazmıyor. NI
     durdu, checkpoint'ten sürdürüldü. D86 değişmedi; sonraki adım danışmanla.
 
 ### D108 — Table II'nin GOPS'u: RTL'in komut başına çevrim modeli, tepe ve etkin GOPS (Faz 5)
-> **Özet:** Shao 771 GOPS'u nasıl hesapladığını yazmıyor → tepe başarım 2304 MAC × 2 işlem × 200 MHz = 921,6 GOPS, etkin başarım bir training adımının yararlı işlemi bölü süresi olarak tanımlandı; süre, donanımın komut izine komut komut eşit bir modelden (bizim çıkarımımız, ölçüm). Durum: geçerli.
+> **Özet:** Shao 771 GOPS'u nasıl hesapladığını yazmıyor → tepe başarım 2304 MAC × 2 işlem × 200 MHz = 921,6 GOPS, etkin başarım bir training adımının yararlı işlemi bölü süresi olarak tanımlandı; süre, donanımın komut izine eşit bir modelden. Sonuç: etkin 54,4 GOPS (tepenin %5,9'u; Shao 771) (bizim çıkarımımız, ölçüm). Durum: geçerli.
 - **Ne:** `final/models/sistem/gops_modeli.py`. Bir eğitim adımının çevrimi = FSM'in komut listesi (golden'ın
   `komut_sablonu` döngüleri, analitik sayılır) × komut başına çevrim formülü (RTL'in durum sırasından):
   FP 12 + w·⌈h/16⌉ + T; BP 27 + wo·⌈ho/16⌉ + T (+ s2 son geçişte 4(T−1), etkin satır > 8 ise ×2); WG
