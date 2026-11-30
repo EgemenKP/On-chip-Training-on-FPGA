@@ -2069,3 +2069,17 @@ ve bu makinede çalışabilen 12 vektör üreticisi tabanla birebir aynı sonucu
 **Ek (29.11, üretici yolları):** `golden/blocks/clu/clu_vektor_uret.py` ve `golden/blocks/sru/sru_array_vektor_uret.py`'deki
 `/home/claude/...` yolları betiğin kendi klasörüne göre düzeltildi (yalnız yol satırları; hesaplama aynı). İkisi de repo'daki
 `vectors/vectors.txt` ve `vectors/sru_array_test.txt`'yi byte byte aynı üretiyor; böylece 14 üreticinin hepsi çalışıyor.
+
+## Commit kimliği eşlemesi (30.11.2026)
+
+30.11'de commit geçmişi yeniden yazıldı: yalnız commit mesajları düzenlendi; dosyaların içeriği, yazarlar ve tarihler aynı. Bu yüzden
+commit kimlikleri (hash) değişti. Belgelerde ve `training/results/*/kaynak.txt` dosyalarında geçen eski kimliklerin karşılıkları:
+
+| Eski | Yeni | Geçtiği yer |
+|---|---|---|
+| `ecbcede` | `a3ff4ab` | `docs/denetim/2026-11-25-gece-logu.md` |
+| `2174600` | `2f5d67d` | `training/results/t200_sifirdan_mu5_k4/kaynak.txt` |
+| `dc7a0e8` | `b020b16` | DEVIATIONS (D102 eki), `training/results/t200_sifirdan_mu5_k4/kaynak.txt` |
+| `3864d86` | `99c179c` | DEVIATIONS (D102 eki), `docs/denetim/2026-11-28-olcum-defteri.md`, `training/results/*/kaynak.txt` (8 run) |
+
+Geri dönüş etiketleri (`once-…`, `onceki-main-22.11`) yeni kimliklere taşındı; içerikleri aynı.
