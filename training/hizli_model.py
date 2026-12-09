@@ -23,9 +23,12 @@ DEV = "cuda" if torch.cuda.is_available() else "cpu"
 DOYMA = False              # D59: SRU doymasız (True: ±127, D38 — yalnızca ablasyon için)
 GRUP = 16                  # D76: grup = 16 kanal (0: bütün tensör tek grup — NITI tarzı ablasyon)
 YUVARLAMA_AE = "alg1"      # D33: a ve e için Alg. 1 | "round": NITI'nin RoundShift'i (ablasyon)
+GRUP_G = None              # g (WG) için SRU grup boyu; None = GRUP (C2c teşhisi, 06.12)
+G_LMS = None               # g (WG) LMS hedefi; None = m_u (tek hedef). 7: LMS 7 bit, m_u'ya GMS'te inilir (C2d, 06.12)
+GMS_YUV = "alg1"           # GMS aşaması (Δ = G − l): Alg. 1 (Shao: LMS ile aynı birim) | "round": RoundShift (C2b′ teşhisi, 06.12)
 ALT_YARI = "shao"          # SRU-a1: Alg. 1 satır 6'nın alt yarısı. "shao" = f[bp/2, 0] (golden/RTL, Shao'nun yazımı)
                            # | "niti" = f[bp/2-1, 0] (NITI Alg. 3; ablasyon, 06.11)
-GUNCELLEME = "shao"        # ağırlık güncellemesi: "shao" (golden/RTL) | "sr" | "kesir" (teşhis deneyi, 10.11; _guncelle)
+GUNCELLEME = "shao"        # ağırlık güncellemesi: "shao" (golden/RTL) | "sr" | "kesir" | "sr_kesir" (teşhis deneyleri; _guncelle)
 KESIR = 3                  # "kesir" için ağırlığın ek alt bit sayısı
 GORUNTU_G = False          # True: GMS'in ortak G'si görüntü başına (öğrenme etabı 24.11; golden/RTL DEĞİL). _goruntu_* bkz.
 _GW_KAYIT = None           # test için: liste verilirse egitim_adimi her katmanın Gw'sini (li, Gw) ekler
@@ -145,10 +148,10 @@ def conv_wg(X, E, s, p):
 # ----------------------------------------------------------------------------
 # SRU: LMS -> paylaşılan G -> GMS, grup = kanal ekseninde 16'lık parçalar (D76)
 # ----------------------------------------------------------------------------
-def sru_katman(Y, hedef):
+def sru_katman(Y, hedef, grup=None, lms=None):
     """Y (N, C, ...) int32. Dönüş: (GMS sonrası int8 değerler, G). Grup: aynı (n, konum)daki 16 kanal."""
     N, C = Y.shape[0], Y.shape[1]
-    g = GRUP if GRUP else None
+    g = (GRUP if grup is None else grup) or None
     if g is None:                                                         # NITI tarzı: tek grup
         M = Y.abs().max()
         l = (B(M.view(1)) - hedef).clamp(min=0)
@@ -160,17 +163,17 @@ def sru_katman(Y, hedef):
     Yg = Yp.view(N, T, g, *Y.shape[2:])
     M = Yg.abs().amax(2, keepdim=True)
     Bv = B(M)
-    l = (Bv - hedef).clamp(min=0)
+    l = (Bv - (hedef if lms is None else lms)).clamp(min=0)          # lms >= hedef → G − l >= 0
     yuv = sru_yuvarla if YUVARLAMA_AE == "alg1" or hedef != 7 else round_shift
     c8 = yuv(Yg, l)
     G = max(0, int(Bv.max().item()) - hedef)
-    out = sru_yuvarla(c8, G - l)
+    out = (round_shift if GMS_YUV == "round" else sru_yuvarla)(c8, G - l)
     return out.view(N, T * g, *Y.shape[2:])[:, :C].contiguous(), G
 
 
 def sru_wg(Gw, m_u):
     """WG gradyanı (Cout, Cin, 3, 3): grup = aynı (c, ki, kj)deki 16 çıkış kanalı, hedef m_u."""
-    g8, G = sru_katman(Gw.permute(1, 0, 2, 3).contiguous(), m_u)
+    g8, G = sru_katman(Gw.permute(1, 0, 2, 3).contiguous(), m_u, GRUP_G, G_LMS)
     return g8.permute(1, 0, 2, 3).contiguous(), G
 
 
@@ -258,7 +261,7 @@ def egitim_adimi(katmanlar, A0, s_a0, y, m_u):
             E[li] = dX8
         if k.tur == "fc":
             Gw = int_mm(El.reshape(El.shape[0], -1).t().contiguous(), X.reshape(X.shape[0], -1))
-            g8, G = sru_katman(Gw.t().contiguous().view(Gw.shape[1], Gw.shape[0]), m_u)
+            g8, G = sru_katman(Gw.t().contiguous().view(Gw.shape[1], Gw.shape[0]), m_u, GRUP_G, G_LMS)
             g8 = g8.t()
         else:
             Gw = conv_wg(X, El, k.s, k.p)
@@ -276,6 +279,8 @@ def egitim_adimi(katmanlar, A0, s_a0, y, m_u):
 #             olasılıkla ±1 alır; beklenen değer yansız). Ağırlık int8 kalır.
 #   "kesir" : ağırlığın KESIR bitlik alt kısmı ayrıca tutulur (W_k = W * 2^KESIR); g8 W_k'den çıkarılır,
 #             ileri/geri geçişte W = round(W_k / 2^KESIR) kullanılır (adım büyüklüğü m_u'dan ayrılır).
+#   "sr_kesir" (04.12): kesir + g8 yerine "sr"deki gerçek stokastik yuvarlama (Alg. 1, m < 2^(bp/2) değerleri hep
+#             0'a götürür; olc_g8_stokastik.py). Golden/RTL'de YOK; donanımda LFSR ister.
 # ----------------------------------------------------------------------------
 def _guncelle(k, Gw, g8, m_u):
     if GUNCELLEME == "shao":
@@ -287,13 +292,16 @@ def _guncelle(k, Gw, g8, m_u):
         g8 = (torch.floor(g.abs() + torch.rand_like(g)) * torch.sign(g)).clamp(-(2 ** m_u - 1), 2 ** m_u - 1).long()
         k.W = (k.W - g8).clamp(-127, 127)
         return
-    if GUNCELLEME == "kesir":
-        if getattr(k, "Wk", None) is None:
-            k.Wk = k.W.long() << KESIR
-        k.Wk = (k.Wk - g8).clamp(-(127 << KESIR), 127 << KESIR)
-        k.W = ((k.Wk + (1 << (KESIR - 1))) >> KESIR).clamp(-127, 127)
-        return
-    raise ValueError(GUNCELLEME)
+    if GUNCELLEME == "sr_kesir":                                # 04.12 teşhis: g8 yerine aynı G ile gerçek stokastik
+        G = max(0, int(B(Gw.abs().max().view(1)).item()) - m_u)  # (sru_wg'nin G'si; olc_g8_stokastik.py), sonra kesir
+        g = Gw.double() / 2.0 ** G
+        g8 = (torch.floor(g.abs() + torch.rand_like(g)) * torch.sign(g)).clamp(-(2 ** m_u - 1), 2 ** m_u - 1).long()
+    elif GUNCELLEME != "kesir":
+        raise ValueError(GUNCELLEME)
+    if getattr(k, "Wk", None) is None:
+        k.Wk = k.W.long() << KESIR
+    k.Wk = (k.Wk - g8).clamp(-(127 << KESIR), 127 << KESIR)
+    k.W = ((k.Wk + (1 << (KESIR - 1))) >> KESIR).clamp(-127, 127)
 
 
 def _relu_once(katmanlar, li):

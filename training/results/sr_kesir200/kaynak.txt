@@ -1,0 +1,1 @@
+kod: 80e2de7 + hizli_model sr_kesir kolu + egit.py (commit edilmedi), 04.12.2026 02:30; Ego: '4. nokta bitince başlasın koşu' (04.12); çift kopya hatası sonrası temiz yeniden başlatma; plan docs/plans/2026-12-04-sr-kesir-deneyi.md

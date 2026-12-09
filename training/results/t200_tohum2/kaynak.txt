@@ -1,0 +1,1 @@
+t200 tekrarı, tohum 2, 200 epoch; kod 80e2de7 + sr_kesir kolu (commit edilmedi, kesir yolu aynı), 04.12.2026 22:07; Ego: 'faz 2'yi başlat, karar kuralını yaz'; plan docs/plans/2026-12-04-t200-tohum2.md

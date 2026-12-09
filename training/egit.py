@@ -86,7 +86,19 @@ def float_to_int8(x):
     return torch.round(x * 2.0 ** (7 - bw)).clamp(-128, 127).long(), bw - 7
 
 
-def int_ag_kur(ad, tohum):
+def baslat_(W, init="xavier"):
+    """Ağırlık başlatma. xavier: NITI (D88, varsayılan); he: kaiming uniform, ReLU kazancı (danışman önerisi, 03.12; teşhis).
+    Aynı tohumda ikisi aynı rastgele sayıları sabit bir katsayıyla ölçekler: weight_quant'tan sonra int8 ağırlıklar aynı
+    kalır, yalnız sw (ölçek üssü) değişir."""
+    if init == "xavier":
+        nn.init.xavier_uniform_(W)
+    elif init == "he":
+        nn.init.kaiming_uniform_(W, nonlinearity="relu")
+    else:
+        raise ValueError(init)
+
+
+def int_ag_kur(ad, tohum, init="xavier"):
     torch.manual_seed(tohum)
     katmanlar, cin, hw = [], 3, 32
     for t in ag_tanimi(ad):
@@ -96,13 +108,13 @@ def int_ag_kur(ad, tohum):
             continue
         if t[0] == "conv":
             Wf = torch.empty(t[1], cin, 3, 3)
-            nn.init.xavier_uniform_(Wf)
+            baslat_(Wf, init)
             k = H.Katman("conv", cin, t[1], t[2], 1, t[3] if len(t) > 3 else True)
             cin = t[1]
             hw = (hw + 2 - 3) // t[2] + 1
         else:
             Wf = torch.empty(t[1], cin * hw * hw)
-            nn.init.xavier_uniform_(Wf)
+            baslat_(Wf, init)
             k = H.Katman("fc", cin * hw * hw, t[1], relu=len(t) > 2 and t[2])
             cin, hw = t[1], 1
         W8, sw = weight_quant(Wf)
@@ -115,7 +127,7 @@ def int_ag_kur(ad, tohum):
 # float referans
 # ----------------------------------------------------------------------------
 class FloatAg(nn.Module):
-    def __init__(self, ad):
+    def __init__(self, ad, init="xavier"):
         super().__init__()
         L, cin, hw = [], 3, 32
         for t in ag_tanimi(ad):
@@ -138,7 +150,7 @@ class FloatAg(nn.Module):
         self.ag = nn.Sequential(*L)
         for m in self.modules():
             if isinstance(m, (nn.Conv2d, nn.Linear)):
-                nn.init.xavier_uniform_(m.weight)
+                baslat_(m.weight, init)
 
     def forward(self, x):
         return self.ag(x)
@@ -247,8 +259,9 @@ def model_kur(a):
     """float: FloatAg; karma: aynı başlatmayla KarmaAg (aynı tohumda float koşuyla birebir aynı ana ağırlıklar)."""
     if a.mod == "karma":
         from karma import KarmaAg          # karma.py egit'i içe aktarır; döngüsel içe aktarmayı önlemek için burada
+        assert a.init == "xavier", "--init he karma modda desteklenmiyor"
         return KarmaAg(a.ag, a.bp_int, gms=not a.gms_yok, goruntu=a.goruntu_G).to(H.DEV)
-    return FloatAg(a.ag).to(H.DEV)
+    return FloatAg(a.ag, a.init).to(H.DEV)
 
 
 def main():
@@ -266,6 +279,10 @@ def main():
     ap.add_argument("--doyma", action="store_true", help="SRU ±127 doyması (D38; ablasyon)")
     ap.add_argument("--alt", default="shao", choices=["shao", "niti"], help="Alg. 1 satır 6 alt yarısı (SRU-a1)")
     ap.add_argument("--ae", default="alg1", choices=["alg1", "round"], help="a/e yuvarlaması (D33; round = NITI)")
+    ap.add_argument("--grup_g", type=int, default=-1, help="g (WG) için SRU grup boyu; -1 = --grup (C2c teşhisi, 06.12)")
+    ap.add_argument("--g_lms", type=int, default=0, help="g (WG) LMS hedefi; 0 = m_u. 7: m_u'ya GMS'te inilir (C2d teşhisi, 06.12)")
+    ap.add_argument("--gms_yuv", default="alg1", choices=["alg1", "round"],
+                    help="int, batch G: GMS aşamasının yuvarlaması; round yalnızca teşhis (C2b′, 06.12)")
     ap.add_argument("--cikti", default="results/deneme")
     ap.add_argument("--olcum", type=int, default=0, help=">0: yalnızca bu kadar adımın süresini ölç")
     ap.add_argument("--devam", action="store_true", help="çıktı klasöründeki durum.pt'den sürdür")
@@ -273,10 +290,12 @@ def main():
     ap.add_argument("--test_batch", type=int, default=500, help="test batch'i (int: giriş ölçeği batch başına, D23)")
     ap.add_argument("--log", default="", help="çıktıyı bu dosyaya yaz (konsolsuz pythonw koşusu için)")
     ap.add_argument("--isci", type=int, default=2, help="veri yükleyici işçi sayısı (her biri ~0,76 GB RAM, 05.11)")
-    ap.add_argument("--guncelleme", default="shao", choices=["shao", "sr", "kesir"],
-                    help="ağırlık güncellemesi (hizli_model._guncelle); sr/kesir yalnızca teşhis deneyi (10.11)")
+    ap.add_argument("--guncelleme", default="shao", choices=["shao", "sr", "kesir", "sr_kesir"],
+                    help="ağırlık güncellemesi (hizli_model._guncelle); sr/kesir/sr_kesir yalnızca teşhis deneyi (10.11, 04.12)")
     ap.add_argument("--kesir", type=int, default=3, help="--guncelleme kesir: ağırlığın ek alt bit sayısı")
     ap.add_argument("--dur", type=int, default=0, help=">0: takvim --epoch'a göre kalır, bu kadar epoch sonra durur")
+    ap.add_argument("--init", default="xavier", choices=["xavier", "he"],
+                    help="ağırlık başlatma (D88: xavier = NITI); he yalnızca teşhis deneyi (danışman, 03.12)")
     ap.add_argument("--saglik_dur", type=int, default=2,
                     help="int: <cikti>/saglik.csv her epoch yazılır; art arda bu kadar epoch alarm → dur (0: durma)")
     a = ap.parse_args()
@@ -284,6 +303,9 @@ def main():
         import sys
         sys.stdout = sys.stderr = open(a.log, "a", buffering=1, encoding="utf-8")
     H.GRUP, H.DOYMA, H.YUVARLAMA_AE, H.ALT_YARI = a.grup, a.doyma, a.ae, a.alt
+    H.GMS_YUV = a.gms_yuv
+    H.GRUP_G = None if a.grup_g < 0 else a.grup_g
+    H.G_LMS = a.g_lms or None
     H.GUNCELLEME, H.KESIR = a.guncelleme, a.kesir
     H.GORUNTU_G = a.goruntu_G and a.mod == "int"   # tam int: görüntü başına G (24.11, teşhis)
     torch.backends.cudnn.allow_tf32 = False
@@ -294,7 +316,7 @@ def main():
         x = torch.randn(a.batch, 3, 32, 32, device=H.DEV)
         y = torch.randint(0, 10, (a.batch,), device=H.DEV)
         if a.mod == "int":
-            K = int_ag_kur(a.ag, a.tohum)
+            K = int_ag_kur(a.ag, a.tohum, a.init)
             for i in range(a.olcum + 1):
                 if i == 1:
                     torch.cuda.synchronize(); t0 = time.time()
@@ -315,7 +337,7 @@ def main():
 
     egit_y, test_y = veri(a.batch, a.isci, a.test_batch)
     if a.mod == "int":
-        K = int_ag_kur(a.ag, a.tohum)
+        K = int_ag_kur(a.ag, a.tohum, a.init)
     else:
         torch.manual_seed(a.tohum)
         m = model_kur(a)
@@ -327,7 +349,7 @@ def main():
     assert not (a.devam and a.mod == "karma"), "--devam karma modda desteklenmiyor"
     if a.devam and os.path.exists(durum_yolu):
         d = torch.load(durum_yolu, map_location="cpu", weights_only=False)
-        assert d["ag"] == a.ag and d["mod"] == a.mod and d["epoch_toplam"] == a.epoch, "durum.pt başka bir koşunun"
+        assert d["ag"] == a.ag and d["mod"] == a.mod and d["epoch_toplam"] == a.epoch             and d.get("init", "xavier") == a.init, "durum.pt başka bir koşunun"
         ilk_ep = d["epoch"]
         if a.mod == "int":
             for k, (W, sw) in zip(K, d["agirlik"]):
@@ -335,7 +357,7 @@ def main():
                     k.W, k.sw = W.to(H.DEV), sw
             # Kesir bitli ağırlık (H._guncelle'nin Wk'si; 25.11'den önceki durum.pt'lerde yok → kesir bitleri bir kez
             # sıfırlanır, ağırlık başına ≤ ±0,5 LSB). Kayıttaki kesir farklıysa ölçek tutmaz, yüklenmez.
-            if d.get("Wk") is not None and d.get("kesir") == H.KESIR and H.GUNCELLEME == "kesir":
+            if d.get("Wk") is not None and d.get("kesir") == H.KESIR and H.GUNCELLEME in ("kesir", "sr_kesir"):
                 for k, Wk in zip(K, d["Wk"]):
                     if Wk is not None:
                         k.Wk = Wk.to(H.DEV)
@@ -393,7 +415,7 @@ def main():
         sure = time.time() - t0
         yaz.writerow([ep + 1, f"{100.0 * dogru / n:.2f}", f"{td:.2f}", f"{100 - td:.2f}", f"{sure:.0f}", mu])
         kayit.flush()
-        d = dict(ag=a.ag, mod=a.mod, epoch_toplam=a.epoch, epoch=ep + 1, rng=torch.get_rng_state(),
+        d = dict(ag=a.ag, mod=a.mod, epoch_toplam=a.epoch, init=a.init, epoch=ep + 1, rng=torch.get_rng_state(),
                  rng_cuda=torch.cuda.get_rng_state() if torch.cuda.is_available() else None)
         if a.mod == "int":
             d["agirlik"] = [(k.W.cpu() if k.W is not None else None, k.sw if k.W is not None else None) for k in K]

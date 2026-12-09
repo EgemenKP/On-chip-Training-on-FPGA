@@ -22,7 +22,7 @@
 | `kontrol_karma.py`, `kontrol_goruntu_int.py`, `kontrol_maxpool_fc.py`, `kontrol_vgg_olcek.py` | Karma mod, görüntü başına G yolu, max-pool/FC ve VGG ölçeği doğruluk testleri |
 | [`diagnostics/`](diagnostics/) | Ölçüm ve teşhis betikleri |
 | [`tools/`](tools/) | Fig. 9 çizimi, gece run kuyruğu |
-| [`results/`](results/) | Run çıktıları. Git'te yalnız belgelerde atıf yapılan 10 run'ın `egri.csv` ve `kaynak.txt`'si (`vgg16like_float200`'ün `kaynak.txt`'si yok), run dizini ([`results/README.md`](results/README.md)) ve Fig. 9 grafiği ([`results/fig9.png`](results/fig9.png)) |
+| [`results/`](results/) | Run çıktıları. Git'te yalnız belgelerde atıf yapılan 16 run'ın `egri.csv` ve `kaynak.txt`'si (`vgg16like_float200`'ün `kaynak.txt`'si yok), run dizini ([`results/README.md`](results/README.md)) ve Fig. 9 grafiği ([`results/fig9.png`](results/fig9.png)) |
 
 ## `egit.py` bayrakları
 
@@ -51,14 +51,18 @@ anahtarları olarak duruyor).
 | Bayrak | Varsayılan (= golden/RTL) | Teşhis değeri | Ne değiştirir | Git'teki run'larda |
 |---|---|---|---|---|
 | `--goruntu_G` | kapalı (SRU'nun ortak G'si batch boyunca) | açık | GMS'in ortak G'si görüntü başına | ana sonuç, `f2_t200_tohum2`, K0, K1, K3, K4 |
-| `--ae` | `alg1` (Shao Alg. 1, D33) | `round` | a/e yuvarlaması NITI'nin round-to-nearest'i | ana sonuç, `f2_t200_tohum2`, K0–K4 |
-| `--guncelleme` | `shao` (w − g8, ±127; D41) | `kesir`, `sr` | `kesir`: ağırlık `--kesir` kadar ek alt bitle tutulur (ağırlık deposu int8'den geniş); `sr`: stokastik yuvarlamalı güncelleme | `kesir`: ana sonuç, `f2_t200_tohum2`, K4 |
+| `--ae` | `alg1` (Shao Alg. 1, D33) | `round` | a/e yuvarlaması NITI'nin round-to-nearest'i | ana sonuç, `f2_t200_tohum2`, K0–K4, `kopru_*` |
+| `--guncelleme` | `shao` (w − g8, ±127; D41) | `kesir`, `sr`, `sr_kesir` | `kesir`: ağırlık `--kesir` kadar ek alt bitle tutulur (ağırlık deposu int8'den geniş); `sr`: stokastik yuvarlamalı güncelleme; `sr_kesir`: g8 gerçek stokastik yuvarlama + kesir | `kesir`: ana sonuç, `f2_t200_tohum2`, K4 |
 | `--kesir` | 3 | 4 | `--guncelleme kesir`'in ek bit sayısı | 4: ana sonuç, `f2_t200_tohum2`, K4 |
 | `--gms_yok` | kapalı | açık (karma) | SRU'nun ortak G'si yok, her 16'lık grup kendi ölçeğinde | K2 |
 | `--bp_int` | kapalı | açık (karma) | karma'da backprop hatası da int8 | K1 |
-| `--grup` | 16 (D76) | 0 | SRU grup boyu; 0 = tensör başına tek grup (NITI tarzı) | — |
+| `--grup` | 16 (D76) | 0 | SRU grup boyu; 0 = tensör başına tek grup (NITI tarzı) | 0: `kopru_c1_200*` |
 | `--doyma` | kapalı (D59) | açık | SRU'da ±127 doyması (D38) | — |
-| `--alt` | `shao` (SRU-a1) | `niti` | Alg. 1 satır 6'nın alt yarısı | — |
+| `--alt` | `shao` (SRU-a1) | `niti` | Alg. 1 satır 6'nın alt yarısı | `kopru_c1_200*`, `kopru_c2d_200` |
+| `--grup_g` | -1 (= `--grup`) | 16, 0 | yalnız g (WG) için SRU grup boyu | — (köprü C2c, yerel) |
+| `--g_lms` | 0 (= m_u) | 7 | g'nin LMS hedefi; 7: LMS'te 7 bite, m_u'ya GMS'te inilir | `kopru_c2d_200` (Final Model) |
+| `--gms_yuv` | `alg1` | `round` | batch G'li int'te GMS aşamasının yuvarlaması | — (köprü C2b′, yerel) |
+| `--init` | `xavier` (D88) | `he` | ağırlık başlatma (danışman önerisi, 03.12) | `he_float200` |
 
 Run başına ayarlar: [`results/README.md`](results/README.md).
 

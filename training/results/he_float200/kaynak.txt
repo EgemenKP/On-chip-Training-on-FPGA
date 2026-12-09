@@ -1,0 +1,1 @@
+kod: 80e2de7 + egit.py --init bayrağı (commit edilmedi), 03.12.2026 05:56; Ego: 'testleri yap, sabah bakarım' (03.12); sıra ve kural docs/plans/2026-12-03-he-init-deneyi.md

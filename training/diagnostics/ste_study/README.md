@@ -12,6 +12,7 @@ Yalnızca ölçüm ve test arm'ları; `hizli_model.py`, `karma.py`, `egit.py` de
 | `gms_mekanizma.py` | Common G'nin STE mask'inde kestiği pozitif activation oranı | `gms_mekanizma_sonuc.txt` |
 | `maske_kolu.py` | K3: karma, ReLU-backward mask LMS'ten (`test` / `calistir <egit args>`) | `results/f2_K3_maske` |
 | `tam_maske.py` | K4: full int8, mask LMS'ten (`test` / `calistir <egit args>`) | `results/f2_K4_tam_maske*` |
+| `maske_sadakat.py` | Maske sadakati (04.12): dört gradyanın (karma/int × GMS/LMS maskesi) saf float gradyanına kosinüsü; K3 karma'da kazanç verip K4 tam int8'de neden tutarsız | Henüz kayda geçmedi (yerel çıktı) |
 | `bekci.sh` | Run watchdog: `BITIS=30 bash diagnostics/ste_study/bekci.sh results/<run> <epoch sınırı s> <takılma s>` | — |
 
 Plan: `docs/plans/2026-11-27-egitim-yolu-olcum.md` · Defter (kurallar run'lardan önce yazıldı):

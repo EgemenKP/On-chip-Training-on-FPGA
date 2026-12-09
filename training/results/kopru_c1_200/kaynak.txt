@@ -1,0 +1,2 @@
+Faz C1: vgg16like + NITI modu (satır 3-8), 30 epoch, tohum 1; 05.12 18:19; Ego: 'vgg16like + NITI modu'
+C1-200: kopru_c1_vgg16like_niti ep30 kopyası --devam ile 200'e; 05.12 20:18; Ego: '200 epoch doğrulama'
