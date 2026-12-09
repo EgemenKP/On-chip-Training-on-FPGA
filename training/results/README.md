@@ -1,6 +1,6 @@
 # training/results/: run sonuçları
 
-> **Durum:** ✅ Git'teki 16 run'ın dizini (10'u 22–28.11, 6'sı 03–08.12; ikinci tablo). Ana sonuç `t200_sifirdan_mu5_k4` (int8 training, teşhis ayarlarıyla, 200 epoch, test %73,88); float referansı
+> **Durum:** ✅ Git'teki 17 run'ın dizini (10'u 22–28.11, 7'si 03–09.12; ikinci tablo). Ana sonuç `t200_sifirdan_mu5_k4` (int8 training, teşhis ayarlarıyla, 200 epoch, test %73,88); float referansı
 > `vgg16like_float200` (%83,91); donanımın bit-exact modeliyle aynı ağ `vgg16like_int` (%21,63). Diğer yedisi 30 epoch'luk teşhis
 > run'larıdır, ana sonuç değildir.
 > **Önemli:** ana sonuç ve teşhis run'ları golden/RTL'de olmayan ayarlarla alındı (aşağıda **kalın**: golden/RTL'de olmayan modlar, bayraklar ve mask değişiklikleri; anlamları
@@ -37,7 +37,7 @@ mask'ten (K3 − K0, +3,6); mask düzeltmesi tam int8'de iki seed'de kazanç gö
 seed 2'de K4_tohum2 − `f2_t200_tohum2` = −0,1). Seed variance ~2,3 puan olduğu için tek seed'li yorumlar kesin
 değildir.
 
-## 03–08.12: tekrar, He init, köprü deneyi
+## 03–09.12: tekrar, He init, köprü deneyi
 
 "T" = ep191–200 ortalama test doğruluğu (200 epoch'luk run'ların kıyas ölçütü; epoch başına ~0,3 puanlık oynamayı süzer).
 Ayarlar yine bayrak tablosunda ([`../README.md`](../README.md)); **kalın** = golden/RTL'de olmayan.
@@ -49,9 +49,10 @@ Ayarlar yine bayrak tablosunda ([`../README.md`](../README.md)); **kalın** = go
 | `he_float200` | Float, He init (danışman önerisi, 03.12) | **`--mod float --init he`** | %88,01 | %88,26 | %81,64 | %88,07 | [`docs/plans/2026-12-03-he-init-deneyi.md`](../../docs/plans/2026-12-03-he-init-deneyi.md) | teşhis (float tavanı He ile) |
 | `kopru_c1_200` | NITI modu: NITI'nin aritmetik ayarları, aynı ağ; 30. epoch'tan sürdürüldü (`devam_kaydi.txt`) | `--mod int` **`--grup 0 --ae round --alt niti`** `--mu 2` | %84,45 | %84,68 | %71,77 | %84,17 | [`docs/plans/2026-12-04-kopru-fark-tablosu.md`](../../docs/plans/2026-12-04-kopru-fark-tablosu.md) (Faz C1-200) | köprü: 84,31 ± 0,14 (2 seed) |
 | `kopru_c1_200_t2` | NITI modu, seed 2 | `kopru_c1_200` + `--tohum 2` | %84,04 | %85,14 | %74,23 | %84,45 | köprü planı | köprü |
-| `kopru_c2d_200` | Final Model (C2d): Shao'dan en az sapmayla öğrenen yapılandırma | `--mod int --grup 16` **`--g_lms 7 --ae round --alt niti`** `--mu 2` | %85,60 | %85,60 | %71,82 | %85,16 | köprü planı (Faz C2d-200) | köprü, tek seed (seed 2 sürüyor: `kopru_c2d_200_t2`, bitince eklenecek) |
+| `kopru_c2d_200` | Final Model (C2d): Shao'dan en az sapmayla öğrenen yapılandırma | `--mod int --grup 16` **`--g_lms 7 --ae round --alt niti`** `--mu 2` | %85,60 | %85,60 | %71,82 | %85,16 | köprü planı (Faz C2d-200) | köprü: 84,99 ± 0,17 (2 seed) |
+| `kopru_c2d_200_t2` | Final Model, seed 2; ep134/154/155/160'tan sürdürüldü (`devam_kaydi.txt`), ep156'dan `--isci 0` | `kopru_c2d_200` + `--tohum 2` | %84,64 | %85,56 | %68,79 | %84,81 | köprü planı (Faz C2d-200 tohum 2) | köprü |
 
-Bu altı run'ın `kaynak.txt`'sinde commit yazmıyorsa kod, bu tablonun eklendiği commit'teki `egit.py` / `hizli_model.py`'dir (bayraklar
+Bu yedi run'ın `kaynak.txt`'sinde commit yazmıyorsa kod, bu tablonun eklendiği commit'teki `egit.py` / `hizli_model.py`'dir (bayraklar
 o güne kadar yerelde, commit edilmemişti). Köprü serisinin 30 epoch'luk teşhis run'ları (`kopru_c2_*`, `kopru_c2b_*` …) ve He init'in
 30 epoch'luk run'ları yalnız yerelde; sonuçları köprü ve He init planlarında.
 

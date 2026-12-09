@@ -16,14 +16,14 @@ kullanmaktadır. Yapılandırmalar yalnızca aritmetik parametreleri bakımında
 |---|---|---|---|
 | Tanım | Donanımın bit düzeyinde birebir modeli: parametresiz `hizli_model.py` ≡ golden ≡ RTL | RTL'de bulunmayan üç ayar ile elde edilen en yüksek tam int8 sonucu | Shao mimarisinden en az sapma ile öğrenmeyi sağlayan yapılandırma (köprü deneyi) |
 | Komut satırı parametreleri | `--mod int --mu 2 --epoch 200` | `--mod int --goruntu_G --ae round --guncelleme kesir --kesir 4 --mu 5 --epoch 200` | `--mod int --grup 16 --g_lms 7 --ae round --alt niti --guncelleme shao --mu 2 --epoch 200` |
-| Sonuç klasörü (`training/results/`) | `vgg16like_int` (06–07.11) | `t200_sifirdan_mu5_k4` (26–27.11), `t200_tohum2` | `kopru_c2d_200` (08.12), `kopru_c2d_200_t2` (devam ediyor) |
-| **Test doğruluğu, T = son 10 epoch ortalaması** | **%20,70** (son epoch %21,63) | **%74,07 / %74,50** (2 seed) | **%85,16** (tek seed, [Geçici]) |
-| Eğitim doğruluğu, son 10 epoch ortalaması | %22,26 | %97,37 / %97,64 | %96,71 |
+| Sonuç klasörü (`training/results/`) | `vgg16like_int` (06–07.11) | `t200_sifirdan_mu5_k4` (26–27.11), `t200_tohum2` | `kopru_c2d_200` (08.12), `kopru_c2d_200_t2` (09.12) |
+| **Test doğruluğu, T = son 10 epoch ortalaması** | **%20,70** (son epoch %21,63) | **%74,07 / %74,50** (2 seed) | **%85,16 / %84,81** (2 seed, [Kesin]) |
+| Eğitim doğruluğu, son 10 epoch ortalaması | %22,26 | %97,37 / %97,64 | %96,71 / %95,65 |
 | Golden model / RTL karşılığı | Mevcut (tanım gereği) | Mevcut değil (görüntü başına G, a/e için RTN, ağırlıkta 4 kesir biti) | Mevcut değil (g için LMS 7, a/e için RTN, Alg. 1 satır 6'da NITI alt yarı sınırı) |
 
 Referans değerler (aynı ağ, aynı betik): float32 `vgg16like_float200` için T %83,96 (tek seed); NITI modu `kopru_c1_200`
 (`--grup 0 --ae round --alt niti --guncelleme shao --mu 2`) için T %84,17 / %84,45. Karşılaştırmalı T değerleri:
-83,96 (float32) · 84,31 (C1, 2 seed ortalaması) · 85,16 (C2d, 1 seed) · 74,3 (t200) · 20,7 (RTL bit-exact).
+83,96 (float32) · 84,31 (C1, 2 seed ortalaması) · 84,99 (C2d, 2 seed ortalaması) · 74,3 (t200) · 20,7 (RTL bit-exact).
 
 ## Ağ ve eğitim parametreleri
 

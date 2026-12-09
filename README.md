@@ -30,8 +30,8 @@ değil, training yolunda; tek seed'le en güçlü sinyal SRU'nun ortak G'si, ama
 
 **03–09.12 güncellemesi:** ana sonuç ikinci seed'le T (ep191–200 ort.) 74,29 ± 0,22. "Köprü deneyi"nde NITI'nin aritmetik ayarları
 aynı ağda float'a yetişti (T 84,31 ± 0,14, 2 seed). Shao'dan en az sapan öğrenen yapılandırma (C2d, "Final Model": SRU 16'lık
-gruplar ve batch boyunca ortak G korunur; g LMS 7, a/e RTN, Alg. 1 satır 6 NITI alt yarısı) ilk seed'de T **%85,16** [Geçici, tek
-seed; ikinci seed sürüyor]. Bu üç ayar da golden/RTL'de yok. Ayrıntı: [köprü planı](docs/plans/2026-12-04-kopru-fark-tablosu.md),
+gruplar ve batch boyunca ortak G korunur; g LMS 7, a/e RTN, Alg. 1 satır 6 NITI alt yarısı) iki seed'de T **%84,99 ± 0,17**
+(85,16 / 84,81) [Kesin]. Bu üç ayar da golden/RTL'de yok. Ayrıntı: [köprü planı](docs/plans/2026-12-04-kopru-fark-tablosu.md),
 run dizini [`training/results/README.md`](training/results/README.md).
 
 ## Repo haritası

@@ -1,0 +1,10 @@
+C2d-200 tohum 2: grup 16 + g LMS 7, satır 5/6 NITI, kesirsiz, m_u 2; 200 epoch sıfırdan; 08.12 17:31
+PID 2316
+SÜRDÜRME --devam (ep134 sonrası); 09.12 04:23
+PID 27736
+SÜRDÜRME --devam (ep154 sonrası); 09.12 05:58
+PID 19912
+SÜRDÜRME --devam (ep155 sonrası); 09.12 06:05
+PID 2392
+SÜRDÜRME --devam (ep160 sonrası); 09.12 08:46
+PID 24732

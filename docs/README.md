@@ -14,7 +14,7 @@ bayrakları; donanıma (golden/RTL) taşınmadı.
 
 03–09.12: danışmanın He init önerisi denendi (float'ta büyük kazanç, int8'de etkisiz), ana sonuç ikinci seed'le tekrarlandı
 (T 74,29 ± 0,22) ve "köprü deneyi"yle NITI'nin aritmetik ayarlarının aynı ağda float'a yetiştiği gösterildi (84,31 ± 0,14).
-Shao'dan en az sapan öğrenen yapılandırma (C2d, "Final Model") ilk seed'de T %85,16 [Geçici]; ikinci seed sürüyor. Bu ayarlar
+Shao'dan en az sapan öğrenen yapılandırma (C2d, "Final Model") iki seed'de T %84,99 ± 0,17 [Kesin]. Bu ayarlar
 da henüz golden/RTL'de değil.
 
 ## Hangi sırayla okunmalı
@@ -30,7 +30,7 @@ da henüz golden/RTL'de değil.
 | 03.12 | [He init deneyi](plans/2026-12-03-he-init-deneyi.md) | Tıkanmanın sebebi init mi (danışman)? | Float'ta He ep25–30'da +8–12 puan, 200 epoch'ta %88,0 (Xavier %83,9); int8'de etki eşik altı: `weight_quant` ve SRU init'i siliyor | ✅ | Float tavanı yükseldi, int8 açığı init dışında |
 | 04.12 | [sr_kesir deneyi](plans/2026-12-04-sr-kesir-deneyi.md) | g8 için gerçek stokastik yuvarlama açığı kapatır mı? | T %76,35 (t200'ün iki seed ort.'ndan +2,06), tek seed | ⚠️ tek seed | t200 tohum 2 ile kıyas |
 | 04.12 | [t200 tohum 2](plans/2026-12-04-t200-tohum2.md) | Ana sonucun 200 epoch seed farkı? | T 74,50 (seed 1: 74,07) → 74,29 ± 0,22 | ✅ | Köprü deneyi |
-| 04–09.12 | [Köprü deneyi](plans/2026-12-04-kopru-fark-tablosu.md) | int8 ↔ float açığı NITI'den ayrıldığımız hangi yerden? Shao'ya en yakın öğrenen ayar hangisi? | NITI modu C1-200 84,31 ± 0,14 ≈ float; C2d-200 T 85,16 (tek seed); Shao'nun Alg. 1 alt yarısı bu rejimde öğrenmeyi bozuyor | ⚠️ C2d tek seed, seed 2 sürüyor | Final Model; golden/RTL'ye taşıma kararı (açık) |
+| 04–09.12 | [Köprü deneyi](plans/2026-12-04-kopru-fark-tablosu.md) | int8 ↔ float açığı NITI'den ayrıldığımız hangi yerden? Shao'ya en yakın öğrenen ayar hangisi? | NITI modu C1-200 84,31 ± 0,14 ≈ float; C2d-200 T 84,99 ± 0,17 (2 seed); Shao'nun Alg. 1 alt yarısı bu rejimde öğrenmeyi bozuyor | ✅ C2d 2 seed [Kesin] | Final Model; golden/RTL'ye taşıma kararı (açık) |
 | 08.12 | [Parametre karşılaştırma tablosu](denetim/2026-12-08-parametre-tablosu.md) | Ağ ve eğitim parametrelerinin Shao et al., NITI ve bu çalışmadaki karşılıkları; testlerde kullanılan Python dosyaları | Üç yapılandırma, aritmetik farklar, kod satırları | ⚠️ taslak (Shao/NITI değerleri makaleden okunacak) | — |
 
 ## Durum işaretleri

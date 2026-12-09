@@ -1,6 +1,6 @@
 # Köprü deneyi, Faz A: bizim int8 kurulumu ↔ NITI farkları (04.12)
 
-> **Durum (09.12):** Faz A–C2 koşuldu; her fazın kuralı koşudan önce, sonucu altında. Son durum: NITI modu C1-200 T 84,31 ± 0,14 (2 seed) ≈ float; C2d-200 (Final Model) tohum 1 T 85,16 **[Geçici, tek tohum]**, tohum 2 sürüyor (en alttaki bölümler). C2d'nin üç ayarı (g LMS 7, a/e RTN, Alg. 1 satır 6 NITI) golden/RTL'de yok.
+> **Durum (09.12):** Faz A–C2 koşuldu; her fazın kuralı koşudan önce, sonucu altında. Son durum: NITI modu C1-200 T 84,31 ± 0,14 (2 seed) ≈ float; C2d-200 (Final Model) T 84,99 ± 0,17 (2 tohum: 85,16 / 84,81) **[Kesin]** (en alttaki bölümler). C2d'nin üç ayarı (g LMS 7, a/e RTN, Alg. 1 satır 6 NITI) golden/RTL'de yok.
 > İlk hâli: Faz A (masa başı, koşu yok). Ego onayı: "Evet, Faz A" (04.12 akşam). Faz B/C için koşu onayı ayrıca istenir.
 > Yeni D kararı yok; tablo mevcut D maddelerini ve kaynakları bir araya getirir.
 
@@ -824,3 +824,24 @@ Revize anında C2h epoch 4'teydi; yalnız ep1 değerleri görülmüştü (ep2–
 - `durum.pt` sağlam (epoch 134; ağırlık, RNG). Yedek: `durum_ep134_yedek.pt`, `egri_ep134_yedek.csv`.
 - 04:23'te Ego onayıyla `--devam` ile sürdürüldü (`kopru_c2d_200_t2_devam.sh`). "Wk yok → kesir bitleri sıfırdan" uyarısı bu koşuda etkisiz: `--guncelleme shao` Wk'yi kullanmıyor (`hizli_model.py:286-288`).
 - Etki: ep135'ten sonra veri sırası kesintisiz koşudan farklı (yeni karıştırma tohumu); aritmetik ve m_u takvimi aynı. Önceden yazılmış kural gereği ana kural geçerli; sonuçta "ep134'ten sürdürüldü" notu düşülür.
+- **İkinci kesinti (09.12, 05:56):** disk yine 7 GB altına indi; koruma ep154 bitince durdurdu, 05:58'de `--devam` ile sürdürüldü (yedek `durum_ep154_yedek.pt`). Neden `[Ölçüldü]`: eğitim sürecinin özel belleği epoch içinde 6,9 → 10,5 GB zirve yapıyor (+ 4 veri işçisi ~5,6 GB); sistem commit'i 39,7 / 41,6 GB'a çıkınca Windows sayfa dosyasını 15 → 27 GB büyütüyor, disk boşu düşüyor. Süreç kapanınca sayfa dosyası küçülüp disk 23 GB'a döndü. Aynı ayarlarla sürdürüldü (`--isci` değiştirilmedi); bu ritimle ~1,5 saatte bir durma beklenir, her biri `--devam` ile sürdürülür. Gece yetkisi: Ego "bir sıkıntı olursa çöz, koşuları bitirelim".
+- **Üçüncü kesinti (06:03, ep155) ve kalıcı çözüm:** ep154'ten sürdürülen koşu ilk epoch'ta yine durduruldu: 7 GB eşiği sayfa dosyasının epoch içi salınımına (~16 GB) göre yüksek. Koruma eşiği değiştirilmedi. Bunun yerine bellek zirvesi küçültüldü: 06:05'te `--isci 0` ile sürdürüldü (veri yükleme ana süreçte; 4 işçi süreci ve ~5,6 GB commit yok). `[Ölçüldü]` ep156: 262 s (yavaşlama yok), epoch boyunca en düşük disk boşu 16 GB. `--isci` aritmetiği değiştirmez; yalnız veri çoğaltmanın rastgele akışını değiştirir (sürdürmeyle zaten bit-aynılık yoktu). Yedekler: `durum_ep134/154/155_yedek.pt`.
+- **Dördüncü kesinti (06:29, ep160 sonrası): Windows Update yeniden başlatması.** `[Ölçüldü]` Olay günlüğü: 05:41'den itibaren güncellemeler indirildi/kuruldu (KB5135566 güvenlik güncellemesi, KB5137299 .NET); 06:29 oturum kapatma, 06:30 ve 06:32'de TrustedInstaller kaynaklı iki yeniden başlatma ("İşletim Sistemi: Yükseltme (Planlı)"). Son `durum.pt` 06:27:39 (epoch 160, CPU'da yüklenip doğrulandı); ep161'in ~2 dakikası kayıp. 08:48'de `--devam --isci 0` ile sürdürüldü (yedek `durum_ep160_yedek.pt`). [Çıkarım] 04:12 ve 05:52'deki disk düşüşlerinde güncellemenin indirme/hazırlık alanı da pay sahibi olabilir (05:41–06:00 arası WinRE scratch ve paket hazırlığı).
+
+### Faz C2d-200 tohum 2 sonucu (09.12, 11:53 bitti) — **Ö**; iki tohumda Ö → **[Kesin]**
+
+| ep | C2d-200 tohum 2 | C2d-200 tohum 1 |
+|---|---|---|
+| 10 | 53,11 | 56,16 |
+| 30 | 70,42 | 73,07 |
+| 100 | 82,02 | 83,40 |
+| 150 | 84,99 | 84,80 |
+| **T (191–200)** | **84,81** | 85,16 |
+| en iyi | 85,56 (ep148) | 85,60 (ep200) |
+
+- 200 epoch tamamlandı, egri.csv'de ep1–200 eksiksiz ve tekrarsız. **SAGLIK DUR yok** (log ve .out'ta 0). ep200: ölü kanal %0, değişen min %34,3, s_a[-1] min −2, "ölü görüntü" %70,7. Eğitim T %95,65.
+- **Kural: T 84,81 ≥ 83,3 ve SAGLIK DUR yok → Ö.** Tohum 1 de Ö → önceden yazılan kurala göre **[Kesin]**: C2d yapılandırması (grup 16 + batch boyunca ortak G korunarak; g LMS 7, a/e RTN, Alg. 1 satır 6 NITI) 200 epoch'ta öğreniyor.
+- **İki tohum:** C2d-200 T **84,99 ± 0,17** (C1 ile aynı gösterim: ortalama ± yarı fark). C1-200 84,31 ± 0,14; float 83,96 (tek tohum). C2d ile C1 arası 0,68 puan; n = 2'şer ile "C1'den iyi" denemez, "C1 düzeyinde" denir.
+- **Kesinti notu (önceden yazılan kural gereği):** dört kez `--devam` ile sürdürüldü (ep134, 154, 155, 160 sonrası); ep156'dan itibaren `--isci 0`. Veri sırası kesintisiz koşudan farklı, aritmetik ve m_u takvimi aynı. ep141–150 ara bakışı tohum 2'de 84,92 (tohum 1 84,96): sürdürmeler eğriyi kaydırmadı [Çıkarım, n = 1].
+- Koşu sonrası `training/kontrol_hizli.py`: **PASS** (6 ağ, hizli_model ↔ golden bit bit aynı); varsayılan yol bozulmadı.
+- **Sınırlar (değişmedi):** C2d'nin üç ayarı golden/RTL'de yok; RTL'ye taşıma bir D maddesi (taslak D109) ve danışman onayı gerektirir.
