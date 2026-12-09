@@ -12,6 +12,11 @@ kesir 4). Ayrıca bir taşma hatası bulundu. Sonuç: sıfırdan 200 epoch tam i
 **%83,9**. 27–28.11'de kalan 10 puanlık açığın nerede doğduğu ölçüldü. Bu ayarlar şu an yalnız yazılım modelinin teşhis
 bayrakları; donanıma (golden/RTL) taşınmadı.
 
+03–09.12: danışmanın He init önerisi denendi (float'ta büyük kazanç, int8'de etkisiz), ana sonuç ikinci seed'le tekrarlandı
+(T 74,29 ± 0,22) ve "köprü deneyi"yle NITI'nin aritmetik ayarlarının aynı ağda float'a yetiştiği gösterildi (84,31 ± 0,14).
+Shao'dan en az sapan öğrenen yapılandırma (C2d, "Final Model") ilk seed'de T %85,16 [Geçici]; ikinci seed sürüyor. Bu ayarlar
+da henüz golden/RTL'de değil.
+
 ## Hangi sırayla okunmalı
 
 | Tarih | Belge | Sorduğu soru | Bulduğu | Durum | Bizi nereye götürdü |
@@ -22,6 +27,11 @@ bayrakları; donanıma (golden/RTL) taşınmadı.
 | 25.11 | [int8 adım denemeleri](denetim/2026-11-25-int8-av.md) | 200 epoch'ta adım m_u ile mi kesirle mi küçültülmeli? | Arm'lar "küçük adım daha iyi" dedi; NITI takvimi seçildi; adım 1472 → 878 ms | ⚠️ hız ✅, arm'lar WG hatasıyla alındı ve doğrulanmadı, takvim korundu | 200 epoch çöktü → WG taşma hatası bulundu ve düzeltildi → %73,9 |
 | 27.11 | [Training yolu ölçüm planı](plans/2026-11-27-egitim-yolu-olcum.md) | %73,9 ile %83,9 arasındaki açık nerede doğuyor? | Forward temsilde kayıpsız; ilk 30 epoch'ta (m_u 5) tek adımda yönü bozan aşama yok; en büyük pay int8 forward ile eğitmek (STE) | ⚠️ Faz 1 ✅, Faz 2 eşikleri tek seed'e dayanıyordu | STE incelemesi |
 | 28.11 | [Ölçüm defteri](denetim/2026-11-28-olcum-defteri.md) | STE'nin maliyeti nereden geliyor, tam int8'de düzeltilebilir mi? | Karma'da ortak G (+4,4) ve bunun içinde ReLU mask'i (+3,6), tek seed; tam int8'de mask düzeltmesi iki seed'de kazanç göstermedi; seed variance ~2,3 | ⚠️ kayıt doğru, yorumlar seed tekrarıyla zayıfladı | Danışman görüşmesi (açık) |
+| 03.12 | [He init deneyi](plans/2026-12-03-he-init-deneyi.md) | Tıkanmanın sebebi init mi (danışman)? | Float'ta He ep25–30'da +8–12 puan, 200 epoch'ta %88,0 (Xavier %83,9); int8'de etki eşik altı: `weight_quant` ve SRU init'i siliyor | ✅ | Float tavanı yükseldi, int8 açığı init dışında |
+| 04.12 | [sr_kesir deneyi](plans/2026-12-04-sr-kesir-deneyi.md) | g8 için gerçek stokastik yuvarlama açığı kapatır mı? | T %76,35 (t200'ün iki seed ort.'ndan +2,06), tek seed | ⚠️ tek seed | t200 tohum 2 ile kıyas |
+| 04.12 | [t200 tohum 2](plans/2026-12-04-t200-tohum2.md) | Ana sonucun 200 epoch seed farkı? | T 74,50 (seed 1: 74,07) → 74,29 ± 0,22 | ✅ | Köprü deneyi |
+| 04–09.12 | [Köprü deneyi](plans/2026-12-04-kopru-fark-tablosu.md) | int8 ↔ float açığı NITI'den ayrıldığımız hangi yerden? Shao'ya en yakın öğrenen ayar hangisi? | NITI modu C1-200 84,31 ± 0,14 ≈ float; C2d-200 T 85,16 (tek seed); Shao'nun Alg. 1 alt yarısı bu rejimde öğrenmeyi bozuyor | ⚠️ C2d tek seed, seed 2 sürüyor | Final Model; golden/RTL'ye taşıma kararı (açık) |
+| 08.12 | [Parametre tablosu](denetim/2026-12-08-parametre-tablosu.md) | Danışmanın listesi: Shao, NITI ve bizde ağ ve eğitim parametreleri; hangi py dosyaları? | Üç yapılandırma, aritmetik farklar, kod satırları | ⚠️ taslak (Shao/NITI değerleri makaleden okunacak) | — |
 
 ## Durum işaretleri
 
