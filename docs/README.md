@@ -31,7 +31,7 @@ da henüz golden/RTL'de değil.
 | 04.12 | [sr_kesir deneyi](plans/2026-12-04-sr-kesir-deneyi.md) | g8 için gerçek stokastik yuvarlama açığı kapatır mı? | T %76,35 (t200'ün iki seed ort.'ndan +2,06), tek seed | ⚠️ tek seed | t200 tohum 2 ile kıyas |
 | 04.12 | [t200 tohum 2](plans/2026-12-04-t200-tohum2.md) | Ana sonucun 200 epoch seed farkı? | T 74,50 (seed 1: 74,07) → 74,29 ± 0,22 | ✅ | Köprü deneyi |
 | 04–09.12 | [Köprü deneyi](plans/2026-12-04-kopru-fark-tablosu.md) | int8 ↔ float açığı NITI'den ayrıldığımız hangi yerden? Shao'ya en yakın öğrenen ayar hangisi? | NITI modu C1-200 84,31 ± 0,14 ≈ float; C2d-200 T 85,16 (tek seed); Shao'nun Alg. 1 alt yarısı bu rejimde öğrenmeyi bozuyor | ⚠️ C2d tek seed, seed 2 sürüyor | Final Model; golden/RTL'ye taşıma kararı (açık) |
-| 08.12 | [Parametre tablosu](denetim/2026-12-08-parametre-tablosu.md) | Danışmanın listesi: Shao, NITI ve bizde ağ ve eğitim parametreleri; hangi py dosyaları? | Üç yapılandırma, aritmetik farklar, kod satırları | ⚠️ taslak (Shao/NITI değerleri makaleden okunacak) | — |
+| 08.12 | [Parametre karşılaştırma tablosu](denetim/2026-12-08-parametre-tablosu.md) | Ağ ve eğitim parametrelerinin Shao et al., NITI ve bu çalışmadaki karşılıkları; testlerde kullanılan Python dosyaları | Üç yapılandırma, aritmetik farklar, kod satırları | ⚠️ taslak (Shao/NITI değerleri makaleden okunacak) | — |
 
 ## Durum işaretleri
 
