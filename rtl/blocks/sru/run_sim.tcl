@@ -10,6 +10,7 @@
 #    tb_sru_top         : tek kanal SRU, sru_katman.txt (hedef = 7)
 #    tb_lms_uc          : LMS'in B ve l'si, uc degerler (|-2^31|, D71)
 #    tb_sru_gradyan     : g'nin m_u hedefiyle gecisi + agirlik guncelleme (D40, D61)
+#    tb_sr8_esdeger     : GMS'in 8 bit yuvarlayicisi = stochastic_round, butun girdi uzayi (D110)
 #  Vektorler: golden/blocks/sru/vectors/*.txt, golden/blocks/fe/vectors/wu_katman.txt
 #  Kullanim:
 #    1) Repo klasorunu bosluk ve Turkce karakter icermeyen bir yola koy.
@@ -24,6 +25,7 @@
 #    SONUC tb_sru_top: PASS 52/52
 #    SONUC tb_lms_uc: PASS 20013/20013
 #    SONUC tb_sru_gradyan: PASS 1865/1865
+#    SONUC tb_sr8_esdeger: PASS 16384/16384
 #  Egemen'in testbench'leri sonuc dosyasi yazmiyor; sonuc simulate.log'daki TOPLAM ya da SONUC
 #  satirindan okunur. Script bu klasorde gecici bir proje (vivado_sim/) kurar.
 #  Yazan: Claude, 03.11.2026 (final/)
@@ -65,7 +67,7 @@ proc log_sonucu {tb log} {
 }
 
 set testler {tb_bm_official tb_global_max_b tb_sround_official tb_sru_array tb_sru_katman tb_sru_top \
-             tb_lms_uc tb_sru_gradyan}
+             tb_lms_uc tb_sru_gradyan tb_sr8_esdeger}
 set ozet {}
 foreach tb $testler {
     set ss "sim_$tb"
