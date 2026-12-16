@@ -10,7 +10,9 @@
 //  Uyaran: her komut rastgele mod (0..5), 0..3 boş çevrim, WG'de %50 rst, 3..40 akış çevrimi.
 //  Her satıra ve sütuna her çevrim farklı rastgele değer. FIFO kontrolleri rastgele, ama
 //  testbench boş FIFO'dan okumaz/seçmez, dolu FIFO'ya yazmaz (bayraklar 0 kalmalı). Arada
-//  rastgele ps_temizle.
+//  rastgele ps_temizle. D111 (17.12.2026): FIFO BRAM'da, baş kayıt saatli okunur; bir kenarda yazılan
+//  kayıt o kenarda baş olduysa bir sonraki çevrimde okunmaz/seçilmez (en erken iki kenar sonra; motor da
+//  böyle çalışıyor). Bu kuralın ihlalini psum_bellek'in `gecersiz` bayrağı ps_tasma'da raporlar.
 //  Her çevrim 256 PE'nin cikis_flat ve g_flat'ı karşılaştırılır.
 //  Sonuç: "SONUC tb_pe_dizi: PASS n/n" (+ VEKTOR_DIZINI varsa sonuc_tb_pe_dizi.txt)
 //  Yazan: Claude, 04.11.2026 (final/, Adım 5a)
@@ -72,6 +74,7 @@ module tb_pe_dizi;
     reg [127:0] rb [0:N-1];
     reg [127:0] rcik_kenar [0:N-1];   // ps_yaz'ın yazacağı değer: kenardan önceki referans çıkışı
     integer doluluk;             // bütün PE'lerde aynı (aynı kontrol)
+    reg     yeni_bas = 1'b0;     // D111: son kenarda yazılan kayıt baş oldu (bu çevrim okunmaz/seçilmez)
 
     integer kontrol = 0, hata = 0;
     integer i, r, c, k, n, t, komut;
@@ -130,6 +133,7 @@ module tb_pe_dizi;
             end
             rb[i] = (ps_oku && !ps_temizle && doluluk > 0) ? bas : 128'd0;
         end
+        yeni_bas = !ps_temizle && ps_yaz && (kuyruk[0].size() == 1);
         doluluk = kuyruk[0].size();
         @(negedge clk);
     endtask
@@ -139,6 +143,7 @@ module tb_pe_dizi;
         ps_temizle = ($urandom % 200 == 0);
         ps_oku = akis && (doluluk > 0) && ($urandom % 4 != 0);
         ps_sec = akis && (doluluk > 0) && ($urandom % 5 != 0);
+        if (yeni_bas) begin ps_oku = 1'b0; ps_sec = 1'b0; end      // D111
         ps_yaz = akis && ($urandom % 3 != 0) && (doluluk - ps_oku < DER);
     endtask
 

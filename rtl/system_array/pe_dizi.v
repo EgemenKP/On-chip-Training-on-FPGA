@@ -13,8 +13,9 @@
 //    "Weights/Errors"); hata, ağırlıkla aynı sütun hattından gelir: sütun c'nin hattının alt 24
 //    biti (3 iç satır x 8). pe_birlesik'te WG s1 hatayı akis2'den, WG s2 akis3'ten okuduğu için
 //    bu modlarda o giriş satır yerine sütun hattından sürülür (04.11, 5b).
-//  - Psum FIFO her PE'nin içinde (III-A, Fig. 2; D74). Kayıt = PE'nin 128 bitlik çıkışı
-//    (4 şerit; FP/BP s1'de yalnızca şerit 0 dolu). Okumada BP s2'nin B şeritleri (1, 3) bir
+//  - Psum FIFO mantıkta her PE'nin içinde (III-A, Fig. 2; D74). Kayıt = PE'nin 128 bitlik çıkışı
+//    (4 şerit; FP/BP s1'de yalnızca şerit 0 dolu). D111 (17.12.2026): fiziksel olarak 256 FIFO tek
+//    psum_bellek'te (BRAM, satır başına bir bellek, ortak işaretçi); baş kayıt saatli okunur. Okumada BP s2'nin B şeritleri (1, 3) bir
 //    çevrim gecikmeli verilir: pe_motoru'nda psB(t) = psum[t-1], psA(t) = psum[t] (D66).
 //  - Bütün PE'ler aynı kontrolle, aynı çevrimde çalışır (kontrol sinyalleri dizi geneli).
 //  - Grubun SRU'ya kurulması (moda göre hangi şerit/akümülatör) ve dizi kontrolü 5b'nin işi;
@@ -30,7 +31,7 @@
 //    ps_oku         : her PE kendi FIFO'sunun baştaki kaydını çıkarır
 //    ps_sec         : 1 ise A şeritlerine (0, 2) baştaki kayıt, 0 ise 0 verilir
 //    cikis_flat [R*C*128], g_flat [R*C*288] : PE (r,c)'nin çıkışları, indis r*C + c
-//    ps_tasma, ps_eksik : bütün FIFO'ların bayraklarının VEYA'sı (testte 0 kalmalı)
+//    ps_tasma, ps_eksik : FIFO bayrakları (testte 0 kalmalı); ps_tasma'ya D111'in `gecersiz`i de VEYA'lanır
 //    ps_bos         : bütün FIFO'lar boş (5b-3c'de eklendi; işin sonunda 1 olmalı)
 //    ps_bas_flat [R*C*128] : her PE'nin FIFO'sunun baştaki kaydı (D98: BP s2'nin son geçişinde 4 kısmi
 //                     toplam FIFO'da bekler, motor buradan boşaltır; III-A "receives four partial sums in parallel")
@@ -65,10 +66,15 @@ module pe_dizi #(
 
     localparam BP_S2 = 3'd3, WG_S1 = 3'd4, WG_S2 = 3'd5;
 
-    wire [R*C-1:0] tasma_v, eksik_v, bos_v;
-    assign ps_bos   = &bos_v;
-    assign ps_tasma = |tasma_v;
-    assign ps_eksik = |eksik_v;
+    // ---- Psum FIFO'ları (D74 mantığı, D111 fiziği) ----
+    wire bos, dolu, tasma, gecersiz;
+    psum_bellek #(.R(R), .C(C), .DERINLIK(PS_DERINLIK), .AW(PS_AW)) u_ps (
+        .clk(clk), .rst(ps_temizle), .yaz(ps_yaz), .oku(ps_oku), .sec(ps_sec),
+        .yaz_flat(cikis_flat), .bas_flat(ps_bas_flat), .bos(bos), .dolu(dolu),
+        .tasma(tasma), .eksik(ps_eksik), .gecersiz(gecersiz)
+    );
+    assign ps_bos   = bos;
+    assign ps_tasma = tasma | gecersiz;
 
     genvar r, c;
     generate
@@ -77,18 +83,7 @@ module pe_dizi #(
                 localparam I = r*C + c;
 
                 wire [127:0] cikis;
-                wire [127:0] bas;
-                wire         bos, dolu;
-                wire [PS_AW:0] doluluk;
-
-                // ---- PE içi Psum FIFO (D74) ----
-                psum_fifo #(.GENISLIK(128), .DERINLIK(PS_DERINLIK), .AW(PS_AW)) u_ps (
-                    .clk(clk), .rst(ps_temizle), .yaz(ps_yaz), .yaz_veri(cikis), .oku(ps_oku),
-                    .bas_veri(bas), .bos(bos), .dolu(dolu), .doluluk(doluluk),
-                    .tasma(tasma_v[I]), .eksik(eksik_v[I])
-                );
-                assign bos_v[I] = bos;
-                assign ps_bas_flat[128*I +: 128] = bas;
+                wire [127:0] bas = ps_bas_flat[128*I +: 128];   // bu PE'nin FIFO başı (psum_bellek)
 
                 // BP s2'nin B şeritleri: bir önceki çevrimde çıkarılan kayıt
                 reg [127:0] b_gec;

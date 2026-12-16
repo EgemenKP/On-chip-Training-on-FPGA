@@ -2,7 +2,7 @@
 #  run_sim.tcl — 16x16 dizili sistemin (Adim 5) testlerini Vivado XSIM'de calistirir
 # -----------------------------------------------------------------------------
 #  Testler:
-#    tb_pe_dizi     : pe_dizi (256 pe_birlesik + PE ici Psum FIFO, D72-D75), 256 ayri
+#    tb_pe_dizi     : pe_dizi (256 pe_birlesik + Psum FIFO'lari psum_bellek'te, D72-D75, D111), 256 ayri
 #                     pe_birlesik + testbench'te yazilmis FIFO referansina karsi, her cevrim
 #    tb_grup_kurucu : grup_kurucu + sru_array (16 kanal), dizi golden'inin gruplarina karsi
 #                     (D76; vektorler golden/system_array/vectors/, ag1 ve ag2)
@@ -19,7 +19,7 @@
 #    Yalnizca bazi testler:   set sadece {tb_sistem_dizi} ; source .../run_sim.tcl
 #  Beklenen (OZET basligi altinda):
 #    BOLUCU: gercek IP (...)
-#    SONUC tb_pe_dizi: PASS 2363392/2363392 (400 komut, 16x16)
+#    SONUC tb_pe_dizi: PASS 2329600/2329600 (400 komut, 16x16; D111 uyaran kurali)
 #    SONUC tb_grup_kurucu: PASS 664/664 (2 ag, 648 grup)
 #    SONUC tb_on_getirme: PASS 25054785/25054785 (6 ag, 7243 DIZI komutu)
 #    SONUC tb_dizi_motoru: PASS 57957/57957 (6 ag, 7243 DIZI komutu, 57801 kelime)
@@ -76,10 +76,10 @@ if {$parca eq ""} { create_project -force $pad $pdir } else { create_project -fo
 
 # ---- Tasarim kaynaklari ----
 set rtl {}
-foreach ad {pe_dizi grup_kurucu veri_tamponu agirlik_tamponu on_getirme dizi_motoru master_controller_dizi sistem_dizi} {
+foreach ad {psum_bellek pe_dizi grup_kurucu veri_tamponu agirlik_tamponu on_getirme dizi_motoru master_controller_dizi sistem_dizi} {
     lappend rtl "$kok/$ad.v"
 }
-foreach ad {blocks/pe/mac blocks/pe/mac_dsp blocks/pe/pe_birlesik system_step4/psum_fifo blocks/fe/relu_unit blocks/fe/wu_unit blocks/fe/fe_top \
+foreach ad {blocks/pe/mac blocks/pe/mac_dsp blocks/pe/pe_birlesik blocks/fe/relu_unit blocks/fe/wu_unit blocks/fe/fe_top \
             blocks/clu/max_tree blocks/clu/clu_top blocks/clu/epu blocks/clu/teu blocks/clu/adder_tree blocks/clu/div_stage_ip} {
     lappend rtl "$repo/rtl/$ad.v"
 }
