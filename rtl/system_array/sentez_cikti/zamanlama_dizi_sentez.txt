@@ -1,14 +1,14 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2026.1 (win64) Build 6511674 Tue Jun 16 11:02:23 MDT 2026
-| Date         : Fri Nov  6 04:02:32 2026
+| Date         : Thu Dec 17 02:25:45 2026
 | Host         : <host> running 64-bit major release  (build 9200)
-| Command      : report_timing_summary -max_paths 10 -file <repo>/final/rtl/dizi/sentez_cikti/zamanlama_dizi_sentez.txt
+| Command      : report_timing_summary -max_paths 10 -file <repo>/rtl/system_array/sentez_cikti/zamanlama_dizi_sentez.txt
 | Design       : pe_dizi
 | Device       : 7vx690t-ffg1761
 | Speed File   : -2  PRODUCTION 1.11 2014-09-11
 | Design State : Synthesized
---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 Timing Summary Report
 
@@ -138,7 +138,7 @@ Table of Contents
 
     WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
     -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
-      1.000        0.000                      0               563264        0.126        0.000                      0               563264        1.732        0.000                       0                 86528  
+      0.954        0.000                      0               251606        0.169        0.000                      0               251606        2.150        0.000                       0                 38213  
 
 
 All user specified timing constraints are met.
@@ -161,7 +161,7 @@ clk    {0.000 2.500}        5.000           200.000
 
 Clock             WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
 -----             -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
-clk                 1.000        0.000                      0               563264        0.126        0.000                      0               563264        1.732        0.000                       0                 86528  
+clk                 0.954        0.000                      0               251606        0.169        0.000                      0               251606        2.150        0.000                       0                 38213  
 
 
 ------------------------------------------------------------------------------------------------
@@ -192,24 +192,24 @@ Path Group    From Clock    To Clock          WNS(ns)      TNS(ns)  TNS Failing 
 From Clock:  clk
   To Clock:  clk
 
-Setup :            0  Failing Endpoints,  Worst Slack        1.000ns,  Total Violation        0.000ns
-Hold  :            0  Failing Endpoints,  Worst Slack        0.126ns,  Total Violation        0.000ns
-PW    :            0  Failing Endpoints,  Worst Slack        1.732ns,  Total Violation        0.000ns
+Setup :            0  Failing Endpoints,  Worst Slack        0.954ns,  Total Violation        0.000ns
+Hold  :            0  Failing Endpoints,  Worst Slack        0.169ns,  Total Violation        0.000ns
+PW    :            0  Failing Endpoints,  Worst Slack        2.150ns,  Total Violation        0.000ns
 ---------------------------------------------------------------------------------------------------
 
 
 Max Delay Paths
 --------------------------------------------------------------------------------------
-Slack (MET) :             1.000ns  (required time - arrival time)
-  Source:                 satir[0].sutun[0].u_pe/d_cift_reg[0][0]/C
-                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
-  Destination:            satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/u_dsp/A[0]
+Slack (MET) :             0.954ns  (required time - arrival time)
+  Source:                 u_ps/satir[0].mem_reg_0/CLKARDCLK
+                            (rising edge-triggered cell RAMB36E1 clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/u_dsp/C[0]
                             (rising edge-triggered cell DSP48E1 clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
   Path Group:             clk
   Path Type:              Setup (Max at Slow Process Corner)
   Requirement:            5.000ns  (clk rise@5.000ns - clk rise@0.000ns)
-  Data Path Delay:        1.282ns  (logic 0.382ns (29.787%)  route 0.900ns (70.213%))
-  Logic Levels:           1  (LUT5=1)
+  Data Path Delay:        2.776ns  (logic 1.843ns (66.394%)  route 0.933ns (33.606%))
+  Logic Levels:           1  (LUT2=1)
   Clock Path Skew:        -0.027ns (DCD - SCD + CPR)
     Destination Clock Delay (DCD):    0.510ns = ( 5.510 - 5.000 ) 
     Source Clock Delay      (SCD):    0.537ns
@@ -224,40 +224,41 @@ Slack (MET) :             1.000ns  (required time - arrival time)
   -------------------------------------------------------------------    -------------------
                          (clock clk rise edge)        0.000     0.000 r  <hidden>
                                                       0.000     0.000 r  clk
-                         net (fo=86527, unset)        0.537     0.537    satir[0].sutun[0].u_pe/clk
-                         FDRE                                         r  satir[0].sutun[0].u_pe/d_cift_reg[0][0]/C
+                         net (fo=38212, unset)        0.537     0.537    u_ps/clk
+                         RAMB36E1                                     r  u_ps/satir[0].mem_reg_0/CLKARDCLK
   -------------------------------------------------------------------    -------------------
-                         FDRE (Prop_fdre_C_Q)         0.259     0.796 r  satir[0].sutun[0].u_pe/d_cift_reg[0][0]/Q
-                         net (fo=1, unplaced)         0.434     1.230    satir[0].sutun[0].u_pe/d_cift_reg[0][0]
-                         LUT5 (Prop_lut5_I0_O)        0.123     1.353 r  satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac_i_16/O
-                         net (fo=1, unplaced)         0.466     1.819    satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/activation[0]
-                         DSP48E1                                      r  satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/u_dsp/A[0]
+                         RAMB36E1 (Prop_ramb36e1_CLKARDCLK_DOADO[0])
+                                                      1.800     2.337 r  u_ps/satir[0].mem_reg_0/DOADO[0]
+                         net (fo=1, unplaced)         0.466     2.803    ps_bas_flat[0]
+                         LUT2 (Prop_lut2_I1_O)        0.043     2.846 r  satir[0].sutun[0].u_pe_i_112/O
+                         net (fo=1, unplaced)         0.466     3.313    satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/c_in[0]
+                         DSP48E1                                      r  satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/u_dsp/C[0]
   -------------------------------------------------------------------    -------------------
 
                          (clock clk rise edge)        5.000     5.000 r  <hidden>
                                                       0.000     5.000 r  clk
-                         net (fo=86527, unset)        0.510     5.510    satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/clk
-                         DSP48E1                                      r  satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/u_dsp/CLK
+                         net (fo=38212, unset)        0.510     5.510    satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/clk
+                         DSP48E1                                      r  satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/u_dsp/CLK
                          clock pessimism              0.000     5.510    <hidden>
                          clock uncertainty           -0.035     5.475    <hidden>
-                         DSP48E1 (Setup_dsp48e1_CLK_A[0])
-                                                     -2.655     2.820    satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/u_dsp
+                         DSP48E1 (Setup_dsp48e1_CLK_C[0])
+                                                     -1.208     4.267    satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/u_dsp
   -------------------------------------------------------------------
-                         required time                          2.820    <hidden>
-                         arrival time                          -1.819    <hidden>
+                         required time                          4.267    <hidden>
+                         arrival time                          -3.313    <hidden>
   -------------------------------------------------------------------
-                         slack                                  1.000    <hidden>
+                         slack                                  0.954    <hidden>
 
-Slack (MET) :             1.000ns  (required time - arrival time)
-  Source:                 satir[0].sutun[0].u_pe/d_cift_reg[0][7]/C
-                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
-  Destination:            satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/u_dsp/A[10]
+Slack (MET) :             0.954ns  (required time - arrival time)
+  Source:                 u_ps/satir[0].mem_reg_0/CLKARDCLK
+                            (rising edge-triggered cell RAMB36E1 clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/u_dsp/C[10]
                             (rising edge-triggered cell DSP48E1 clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
   Path Group:             clk
   Path Type:              Setup (Max at Slow Process Corner)
   Requirement:            5.000ns  (clk rise@5.000ns - clk rise@0.000ns)
-  Data Path Delay:        1.282ns  (logic 0.382ns (29.787%)  route 0.900ns (70.213%))
-  Logic Levels:           1  (LUT5=1)
+  Data Path Delay:        2.776ns  (logic 1.843ns (66.394%)  route 0.933ns (33.606%))
+  Logic Levels:           1  (LUT2=1)
   Clock Path Skew:        -0.027ns (DCD - SCD + CPR)
     Destination Clock Delay (DCD):    0.510ns = ( 5.510 - 5.000 ) 
     Source Clock Delay      (SCD):    0.537ns
@@ -272,40 +273,41 @@ Slack (MET) :             1.000ns  (required time - arrival time)
   -------------------------------------------------------------------    -------------------
                          (clock clk rise edge)        0.000     0.000 r  <hidden>
                                                       0.000     0.000 r  clk
-                         net (fo=86527, unset)        0.537     0.537    satir[0].sutun[0].u_pe/clk
-                         FDRE                                         r  satir[0].sutun[0].u_pe/d_cift_reg[0][7]/C
+                         net (fo=38212, unset)        0.537     0.537    u_ps/clk
+                         RAMB36E1                                     r  u_ps/satir[0].mem_reg_0/CLKARDCLK
   -------------------------------------------------------------------    -------------------
-                         FDRE (Prop_fdre_C_Q)         0.259     0.796 r  satir[0].sutun[0].u_pe/d_cift_reg[0][7]/Q
-                         net (fo=1, unplaced)         0.434     1.230    satir[0].sutun[0].u_pe/d_cift_reg[0][7]
-                         LUT5 (Prop_lut5_I0_O)        0.123     1.353 r  satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac_i_9/O
-                         net (fo=23, unplaced)        0.466     1.819    satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/activation[7]
-                         DSP48E1                                      r  satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/u_dsp/A[10]
+                         RAMB36E1 (Prop_ramb36e1_CLKARDCLK_DOADO[10])
+                                                      1.800     2.337 r  u_ps/satir[0].mem_reg_0/DOADO[10]
+                         net (fo=1, unplaced)         0.466     2.803    ps_bas_flat[10]
+                         LUT2 (Prop_lut2_I1_O)        0.043     2.846 r  satir[0].sutun[0].u_pe_i_102/O
+                         net (fo=1, unplaced)         0.466     3.313    satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/c_in[10]
+                         DSP48E1                                      r  satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/u_dsp/C[10]
   -------------------------------------------------------------------    -------------------
 
                          (clock clk rise edge)        5.000     5.000 r  <hidden>
                                                       0.000     5.000 r  clk
-                         net (fo=86527, unset)        0.510     5.510    satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/clk
-                         DSP48E1                                      r  satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/u_dsp/CLK
+                         net (fo=38212, unset)        0.510     5.510    satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/clk
+                         DSP48E1                                      r  satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/u_dsp/CLK
                          clock pessimism              0.000     5.510    <hidden>
                          clock uncertainty           -0.035     5.475    <hidden>
-                         DSP48E1 (Setup_dsp48e1_CLK_A[10])
-                                                     -2.655     2.820    satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/u_dsp
+                         DSP48E1 (Setup_dsp48e1_CLK_C[10])
+                                                     -1.208     4.267    satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/u_dsp
   -------------------------------------------------------------------
-                         required time                          2.820    <hidden>
-                         arrival time                          -1.819    <hidden>
+                         required time                          4.267    <hidden>
+                         arrival time                          -3.313    <hidden>
   -------------------------------------------------------------------
-                         slack                                  1.000    <hidden>
+                         slack                                  0.954    <hidden>
 
-Slack (MET) :             1.000ns  (required time - arrival time)
-  Source:                 satir[0].sutun[0].u_pe/d_cift_reg[0][7]/C
-                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
-  Destination:            satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/u_dsp/A[11]
+Slack (MET) :             0.954ns  (required time - arrival time)
+  Source:                 u_ps/satir[0].mem_reg_0/CLKARDCLK
+                            (rising edge-triggered cell RAMB36E1 clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/u_dsp/C[11]
                             (rising edge-triggered cell DSP48E1 clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
   Path Group:             clk
   Path Type:              Setup (Max at Slow Process Corner)
   Requirement:            5.000ns  (clk rise@5.000ns - clk rise@0.000ns)
-  Data Path Delay:        1.282ns  (logic 0.382ns (29.787%)  route 0.900ns (70.213%))
-  Logic Levels:           1  (LUT5=1)
+  Data Path Delay:        2.776ns  (logic 1.843ns (66.394%)  route 0.933ns (33.606%))
+  Logic Levels:           1  (LUT2=1)
   Clock Path Skew:        -0.027ns (DCD - SCD + CPR)
     Destination Clock Delay (DCD):    0.510ns = ( 5.510 - 5.000 ) 
     Source Clock Delay      (SCD):    0.537ns
@@ -320,40 +322,41 @@ Slack (MET) :             1.000ns  (required time - arrival time)
   -------------------------------------------------------------------    -------------------
                          (clock clk rise edge)        0.000     0.000 r  <hidden>
                                                       0.000     0.000 r  clk
-                         net (fo=86527, unset)        0.537     0.537    satir[0].sutun[0].u_pe/clk
-                         FDRE                                         r  satir[0].sutun[0].u_pe/d_cift_reg[0][7]/C
+                         net (fo=38212, unset)        0.537     0.537    u_ps/clk
+                         RAMB36E1                                     r  u_ps/satir[0].mem_reg_0/CLKARDCLK
   -------------------------------------------------------------------    -------------------
-                         FDRE (Prop_fdre_C_Q)         0.259     0.796 r  satir[0].sutun[0].u_pe/d_cift_reg[0][7]/Q
-                         net (fo=1, unplaced)         0.434     1.230    satir[0].sutun[0].u_pe/d_cift_reg[0][7]
-                         LUT5 (Prop_lut5_I0_O)        0.123     1.353 r  satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac_i_9/O
-                         net (fo=23, unplaced)        0.466     1.819    satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/activation[7]
-                         DSP48E1                                      r  satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/u_dsp/A[11]
+                         RAMB36E1 (Prop_ramb36e1_CLKARDCLK_DOADO[11])
+                                                      1.800     2.337 r  u_ps/satir[0].mem_reg_0/DOADO[11]
+                         net (fo=1, unplaced)         0.466     2.803    ps_bas_flat[11]
+                         LUT2 (Prop_lut2_I1_O)        0.043     2.846 r  satir[0].sutun[0].u_pe_i_101/O
+                         net (fo=1, unplaced)         0.466     3.313    satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/c_in[11]
+                         DSP48E1                                      r  satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/u_dsp/C[11]
   -------------------------------------------------------------------    -------------------
 
                          (clock clk rise edge)        5.000     5.000 r  <hidden>
                                                       0.000     5.000 r  clk
-                         net (fo=86527, unset)        0.510     5.510    satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/clk
-                         DSP48E1                                      r  satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/u_dsp/CLK
+                         net (fo=38212, unset)        0.510     5.510    satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/clk
+                         DSP48E1                                      r  satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/u_dsp/CLK
                          clock pessimism              0.000     5.510    <hidden>
                          clock uncertainty           -0.035     5.475    <hidden>
-                         DSP48E1 (Setup_dsp48e1_CLK_A[11])
-                                                     -2.655     2.820    satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/u_dsp
+                         DSP48E1 (Setup_dsp48e1_CLK_C[11])
+                                                     -1.208     4.267    satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/u_dsp
   -------------------------------------------------------------------
-                         required time                          2.820    <hidden>
-                         arrival time                          -1.819    <hidden>
+                         required time                          4.267    <hidden>
+                         arrival time                          -3.313    <hidden>
   -------------------------------------------------------------------
-                         slack                                  1.000    <hidden>
+                         slack                                  0.954    <hidden>
 
-Slack (MET) :             1.000ns  (required time - arrival time)
-  Source:                 satir[0].sutun[0].u_pe/d_cift_reg[0][7]/C
-                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
-  Destination:            satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/u_dsp/A[12]
+Slack (MET) :             0.954ns  (required time - arrival time)
+  Source:                 u_ps/satir[0].mem_reg_0/CLKARDCLK
+                            (rising edge-triggered cell RAMB36E1 clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/u_dsp/C[12]
                             (rising edge-triggered cell DSP48E1 clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
   Path Group:             clk
   Path Type:              Setup (Max at Slow Process Corner)
   Requirement:            5.000ns  (clk rise@5.000ns - clk rise@0.000ns)
-  Data Path Delay:        1.282ns  (logic 0.382ns (29.787%)  route 0.900ns (70.213%))
-  Logic Levels:           1  (LUT5=1)
+  Data Path Delay:        2.776ns  (logic 1.843ns (66.394%)  route 0.933ns (33.606%))
+  Logic Levels:           1  (LUT2=1)
   Clock Path Skew:        -0.027ns (DCD - SCD + CPR)
     Destination Clock Delay (DCD):    0.510ns = ( 5.510 - 5.000 ) 
     Source Clock Delay      (SCD):    0.537ns
@@ -368,40 +371,41 @@ Slack (MET) :             1.000ns  (required time - arrival time)
   -------------------------------------------------------------------    -------------------
                          (clock clk rise edge)        0.000     0.000 r  <hidden>
                                                       0.000     0.000 r  clk
-                         net (fo=86527, unset)        0.537     0.537    satir[0].sutun[0].u_pe/clk
-                         FDRE                                         r  satir[0].sutun[0].u_pe/d_cift_reg[0][7]/C
+                         net (fo=38212, unset)        0.537     0.537    u_ps/clk
+                         RAMB36E1                                     r  u_ps/satir[0].mem_reg_0/CLKARDCLK
   -------------------------------------------------------------------    -------------------
-                         FDRE (Prop_fdre_C_Q)         0.259     0.796 r  satir[0].sutun[0].u_pe/d_cift_reg[0][7]/Q
-                         net (fo=1, unplaced)         0.434     1.230    satir[0].sutun[0].u_pe/d_cift_reg[0][7]
-                         LUT5 (Prop_lut5_I0_O)        0.123     1.353 r  satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac_i_9/O
-                         net (fo=23, unplaced)        0.466     1.819    satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/activation[7]
-                         DSP48E1                                      r  satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/u_dsp/A[12]
+                         RAMB36E1 (Prop_ramb36e1_CLKARDCLK_DOADO[12])
+                                                      1.800     2.337 r  u_ps/satir[0].mem_reg_0/DOADO[12]
+                         net (fo=1, unplaced)         0.466     2.803    ps_bas_flat[12]
+                         LUT2 (Prop_lut2_I1_O)        0.043     2.846 r  satir[0].sutun[0].u_pe_i_100/O
+                         net (fo=1, unplaced)         0.466     3.313    satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/c_in[12]
+                         DSP48E1                                      r  satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/u_dsp/C[12]
   -------------------------------------------------------------------    -------------------
 
                          (clock clk rise edge)        5.000     5.000 r  <hidden>
                                                       0.000     5.000 r  clk
-                         net (fo=86527, unset)        0.510     5.510    satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/clk
-                         DSP48E1                                      r  satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/u_dsp/CLK
+                         net (fo=38212, unset)        0.510     5.510    satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/clk
+                         DSP48E1                                      r  satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/u_dsp/CLK
                          clock pessimism              0.000     5.510    <hidden>
                          clock uncertainty           -0.035     5.475    <hidden>
-                         DSP48E1 (Setup_dsp48e1_CLK_A[12])
-                                                     -2.655     2.820    satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/u_dsp
+                         DSP48E1 (Setup_dsp48e1_CLK_C[12])
+                                                     -1.208     4.267    satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/u_dsp
   -------------------------------------------------------------------
-                         required time                          2.820    <hidden>
-                         arrival time                          -1.819    <hidden>
+                         required time                          4.267    <hidden>
+                         arrival time                          -3.313    <hidden>
   -------------------------------------------------------------------
-                         slack                                  1.000    <hidden>
+                         slack                                  0.954    <hidden>
 
-Slack (MET) :             1.000ns  (required time - arrival time)
-  Source:                 satir[0].sutun[0].u_pe/d_cift_reg[0][7]/C
-                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
-  Destination:            satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/u_dsp/A[13]
+Slack (MET) :             0.954ns  (required time - arrival time)
+  Source:                 u_ps/satir[0].mem_reg_0/CLKARDCLK
+                            (rising edge-triggered cell RAMB36E1 clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/u_dsp/C[13]
                             (rising edge-triggered cell DSP48E1 clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
   Path Group:             clk
   Path Type:              Setup (Max at Slow Process Corner)
   Requirement:            5.000ns  (clk rise@5.000ns - clk rise@0.000ns)
-  Data Path Delay:        1.282ns  (logic 0.382ns (29.787%)  route 0.900ns (70.213%))
-  Logic Levels:           1  (LUT5=1)
+  Data Path Delay:        2.776ns  (logic 1.843ns (66.394%)  route 0.933ns (33.606%))
+  Logic Levels:           1  (LUT2=1)
   Clock Path Skew:        -0.027ns (DCD - SCD + CPR)
     Destination Clock Delay (DCD):    0.510ns = ( 5.510 - 5.000 ) 
     Source Clock Delay      (SCD):    0.537ns
@@ -416,40 +420,41 @@ Slack (MET) :             1.000ns  (required time - arrival time)
   -------------------------------------------------------------------    -------------------
                          (clock clk rise edge)        0.000     0.000 r  <hidden>
                                                       0.000     0.000 r  clk
-                         net (fo=86527, unset)        0.537     0.537    satir[0].sutun[0].u_pe/clk
-                         FDRE                                         r  satir[0].sutun[0].u_pe/d_cift_reg[0][7]/C
+                         net (fo=38212, unset)        0.537     0.537    u_ps/clk
+                         RAMB36E1                                     r  u_ps/satir[0].mem_reg_0/CLKARDCLK
   -------------------------------------------------------------------    -------------------
-                         FDRE (Prop_fdre_C_Q)         0.259     0.796 r  satir[0].sutun[0].u_pe/d_cift_reg[0][7]/Q
-                         net (fo=1, unplaced)         0.434     1.230    satir[0].sutun[0].u_pe/d_cift_reg[0][7]
-                         LUT5 (Prop_lut5_I0_O)        0.123     1.353 r  satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac_i_9/O
-                         net (fo=23, unplaced)        0.466     1.819    satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/activation[7]
-                         DSP48E1                                      r  satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/u_dsp/A[13]
+                         RAMB36E1 (Prop_ramb36e1_CLKARDCLK_DOADO[13])
+                                                      1.800     2.337 r  u_ps/satir[0].mem_reg_0/DOADO[13]
+                         net (fo=1, unplaced)         0.466     2.803    ps_bas_flat[13]
+                         LUT2 (Prop_lut2_I1_O)        0.043     2.846 r  satir[0].sutun[0].u_pe_i_99/O
+                         net (fo=1, unplaced)         0.466     3.313    satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/c_in[13]
+                         DSP48E1                                      r  satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/u_dsp/C[13]
   -------------------------------------------------------------------    -------------------
 
                          (clock clk rise edge)        5.000     5.000 r  <hidden>
                                                       0.000     5.000 r  clk
-                         net (fo=86527, unset)        0.510     5.510    satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/clk
-                         DSP48E1                                      r  satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/u_dsp/CLK
+                         net (fo=38212, unset)        0.510     5.510    satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/clk
+                         DSP48E1                                      r  satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/u_dsp/CLK
                          clock pessimism              0.000     5.510    <hidden>
                          clock uncertainty           -0.035     5.475    <hidden>
-                         DSP48E1 (Setup_dsp48e1_CLK_A[13])
-                                                     -2.655     2.820    satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/u_dsp
+                         DSP48E1 (Setup_dsp48e1_CLK_C[13])
+                                                     -1.208     4.267    satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/u_dsp
   -------------------------------------------------------------------
-                         required time                          2.820    <hidden>
-                         arrival time                          -1.819    <hidden>
+                         required time                          4.267    <hidden>
+                         arrival time                          -3.313    <hidden>
   -------------------------------------------------------------------
-                         slack                                  1.000    <hidden>
+                         slack                                  0.954    <hidden>
 
-Slack (MET) :             1.000ns  (required time - arrival time)
-  Source:                 satir[0].sutun[0].u_pe/d_cift_reg[0][7]/C
-                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
-  Destination:            satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/u_dsp/A[14]
+Slack (MET) :             0.954ns  (required time - arrival time)
+  Source:                 u_ps/satir[0].mem_reg_0/CLKARDCLK
+                            (rising edge-triggered cell RAMB36E1 clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/u_dsp/C[14]
                             (rising edge-triggered cell DSP48E1 clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
   Path Group:             clk
   Path Type:              Setup (Max at Slow Process Corner)
   Requirement:            5.000ns  (clk rise@5.000ns - clk rise@0.000ns)
-  Data Path Delay:        1.282ns  (logic 0.382ns (29.787%)  route 0.900ns (70.213%))
-  Logic Levels:           1  (LUT5=1)
+  Data Path Delay:        2.776ns  (logic 1.843ns (66.394%)  route 0.933ns (33.606%))
+  Logic Levels:           1  (LUT2=1)
   Clock Path Skew:        -0.027ns (DCD - SCD + CPR)
     Destination Clock Delay (DCD):    0.510ns = ( 5.510 - 5.000 ) 
     Source Clock Delay      (SCD):    0.537ns
@@ -464,40 +469,41 @@ Slack (MET) :             1.000ns  (required time - arrival time)
   -------------------------------------------------------------------    -------------------
                          (clock clk rise edge)        0.000     0.000 r  <hidden>
                                                       0.000     0.000 r  clk
-                         net (fo=86527, unset)        0.537     0.537    satir[0].sutun[0].u_pe/clk
-                         FDRE                                         r  satir[0].sutun[0].u_pe/d_cift_reg[0][7]/C
+                         net (fo=38212, unset)        0.537     0.537    u_ps/clk
+                         RAMB36E1                                     r  u_ps/satir[0].mem_reg_0/CLKARDCLK
   -------------------------------------------------------------------    -------------------
-                         FDRE (Prop_fdre_C_Q)         0.259     0.796 r  satir[0].sutun[0].u_pe/d_cift_reg[0][7]/Q
-                         net (fo=1, unplaced)         0.434     1.230    satir[0].sutun[0].u_pe/d_cift_reg[0][7]
-                         LUT5 (Prop_lut5_I0_O)        0.123     1.353 r  satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac_i_9/O
-                         net (fo=23, unplaced)        0.466     1.819    satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/activation[7]
-                         DSP48E1                                      r  satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/u_dsp/A[14]
+                         RAMB36E1 (Prop_ramb36e1_CLKARDCLK_DOADO[14])
+                                                      1.800     2.337 r  u_ps/satir[0].mem_reg_0/DOADO[14]
+                         net (fo=1, unplaced)         0.466     2.803    ps_bas_flat[14]
+                         LUT2 (Prop_lut2_I1_O)        0.043     2.846 r  satir[0].sutun[0].u_pe_i_98/O
+                         net (fo=1, unplaced)         0.466     3.313    satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/c_in[14]
+                         DSP48E1                                      r  satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/u_dsp/C[14]
   -------------------------------------------------------------------    -------------------
 
                          (clock clk rise edge)        5.000     5.000 r  <hidden>
                                                       0.000     5.000 r  clk
-                         net (fo=86527, unset)        0.510     5.510    satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/clk
-                         DSP48E1                                      r  satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/u_dsp/CLK
+                         net (fo=38212, unset)        0.510     5.510    satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/clk
+                         DSP48E1                                      r  satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/u_dsp/CLK
                          clock pessimism              0.000     5.510    <hidden>
                          clock uncertainty           -0.035     5.475    <hidden>
-                         DSP48E1 (Setup_dsp48e1_CLK_A[14])
-                                                     -2.655     2.820    satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/u_dsp
+                         DSP48E1 (Setup_dsp48e1_CLK_C[14])
+                                                     -1.208     4.267    satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/u_dsp
   -------------------------------------------------------------------
-                         required time                          2.820    <hidden>
-                         arrival time                          -1.819    <hidden>
+                         required time                          4.267    <hidden>
+                         arrival time                          -3.313    <hidden>
   -------------------------------------------------------------------
-                         slack                                  1.000    <hidden>
+                         slack                                  0.954    <hidden>
 
-Slack (MET) :             1.000ns  (required time - arrival time)
-  Source:                 satir[0].sutun[0].u_pe/d_cift_reg[0][7]/C
-                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
-  Destination:            satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/u_dsp/A[15]
+Slack (MET) :             0.954ns  (required time - arrival time)
+  Source:                 u_ps/satir[0].mem_reg_0/CLKARDCLK
+                            (rising edge-triggered cell RAMB36E1 clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/u_dsp/C[15]
                             (rising edge-triggered cell DSP48E1 clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
   Path Group:             clk
   Path Type:              Setup (Max at Slow Process Corner)
   Requirement:            5.000ns  (clk rise@5.000ns - clk rise@0.000ns)
-  Data Path Delay:        1.282ns  (logic 0.382ns (29.787%)  route 0.900ns (70.213%))
-  Logic Levels:           1  (LUT5=1)
+  Data Path Delay:        2.776ns  (logic 1.843ns (66.394%)  route 0.933ns (33.606%))
+  Logic Levels:           1  (LUT2=1)
   Clock Path Skew:        -0.027ns (DCD - SCD + CPR)
     Destination Clock Delay (DCD):    0.510ns = ( 5.510 - 5.000 ) 
     Source Clock Delay      (SCD):    0.537ns
@@ -512,40 +518,41 @@ Slack (MET) :             1.000ns  (required time - arrival time)
   -------------------------------------------------------------------    -------------------
                          (clock clk rise edge)        0.000     0.000 r  <hidden>
                                                       0.000     0.000 r  clk
-                         net (fo=86527, unset)        0.537     0.537    satir[0].sutun[0].u_pe/clk
-                         FDRE                                         r  satir[0].sutun[0].u_pe/d_cift_reg[0][7]/C
+                         net (fo=38212, unset)        0.537     0.537    u_ps/clk
+                         RAMB36E1                                     r  u_ps/satir[0].mem_reg_0/CLKARDCLK
   -------------------------------------------------------------------    -------------------
-                         FDRE (Prop_fdre_C_Q)         0.259     0.796 r  satir[0].sutun[0].u_pe/d_cift_reg[0][7]/Q
-                         net (fo=1, unplaced)         0.434     1.230    satir[0].sutun[0].u_pe/d_cift_reg[0][7]
-                         LUT5 (Prop_lut5_I0_O)        0.123     1.353 r  satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac_i_9/O
-                         net (fo=23, unplaced)        0.466     1.819    satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/activation[7]
-                         DSP48E1                                      r  satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/u_dsp/A[15]
+                         RAMB36E1 (Prop_ramb36e1_CLKARDCLK_DOADO[15])
+                                                      1.800     2.337 r  u_ps/satir[0].mem_reg_0/DOADO[15]
+                         net (fo=1, unplaced)         0.466     2.803    ps_bas_flat[15]
+                         LUT2 (Prop_lut2_I1_O)        0.043     2.846 r  satir[0].sutun[0].u_pe_i_97/O
+                         net (fo=1, unplaced)         0.466     3.313    satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/c_in[15]
+                         DSP48E1                                      r  satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/u_dsp/C[15]
   -------------------------------------------------------------------    -------------------
 
                          (clock clk rise edge)        5.000     5.000 r  <hidden>
                                                       0.000     5.000 r  clk
-                         net (fo=86527, unset)        0.510     5.510    satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/clk
-                         DSP48E1                                      r  satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/u_dsp/CLK
+                         net (fo=38212, unset)        0.510     5.510    satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/clk
+                         DSP48E1                                      r  satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/u_dsp/CLK
                          clock pessimism              0.000     5.510    <hidden>
                          clock uncertainty           -0.035     5.475    <hidden>
-                         DSP48E1 (Setup_dsp48e1_CLK_A[15])
-                                                     -2.655     2.820    satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/u_dsp
+                         DSP48E1 (Setup_dsp48e1_CLK_C[15])
+                                                     -1.208     4.267    satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/u_dsp
   -------------------------------------------------------------------
-                         required time                          2.820    <hidden>
-                         arrival time                          -1.819    <hidden>
+                         required time                          4.267    <hidden>
+                         arrival time                          -3.313    <hidden>
   -------------------------------------------------------------------
-                         slack                                  1.000    <hidden>
+                         slack                                  0.954    <hidden>
 
-Slack (MET) :             1.000ns  (required time - arrival time)
-  Source:                 satir[0].sutun[0].u_pe/d_cift_reg[0][7]/C
-                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
-  Destination:            satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/u_dsp/A[16]
+Slack (MET) :             0.954ns  (required time - arrival time)
+  Source:                 u_ps/satir[0].mem_reg_0/CLKARDCLK
+                            (rising edge-triggered cell RAMB36E1 clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/u_dsp/C[16]
                             (rising edge-triggered cell DSP48E1 clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
   Path Group:             clk
   Path Type:              Setup (Max at Slow Process Corner)
   Requirement:            5.000ns  (clk rise@5.000ns - clk rise@0.000ns)
-  Data Path Delay:        1.282ns  (logic 0.382ns (29.787%)  route 0.900ns (70.213%))
-  Logic Levels:           1  (LUT5=1)
+  Data Path Delay:        2.776ns  (logic 1.843ns (66.394%)  route 0.933ns (33.606%))
+  Logic Levels:           1  (LUT2=1)
   Clock Path Skew:        -0.027ns (DCD - SCD + CPR)
     Destination Clock Delay (DCD):    0.510ns = ( 5.510 - 5.000 ) 
     Source Clock Delay      (SCD):    0.537ns
@@ -560,40 +567,41 @@ Slack (MET) :             1.000ns  (required time - arrival time)
   -------------------------------------------------------------------    -------------------
                          (clock clk rise edge)        0.000     0.000 r  <hidden>
                                                       0.000     0.000 r  clk
-                         net (fo=86527, unset)        0.537     0.537    satir[0].sutun[0].u_pe/clk
-                         FDRE                                         r  satir[0].sutun[0].u_pe/d_cift_reg[0][7]/C
+                         net (fo=38212, unset)        0.537     0.537    u_ps/clk
+                         RAMB36E1                                     r  u_ps/satir[0].mem_reg_0/CLKARDCLK
   -------------------------------------------------------------------    -------------------
-                         FDRE (Prop_fdre_C_Q)         0.259     0.796 r  satir[0].sutun[0].u_pe/d_cift_reg[0][7]/Q
-                         net (fo=1, unplaced)         0.434     1.230    satir[0].sutun[0].u_pe/d_cift_reg[0][7]
-                         LUT5 (Prop_lut5_I0_O)        0.123     1.353 r  satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac_i_9/O
-                         net (fo=23, unplaced)        0.466     1.819    satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/activation[7]
-                         DSP48E1                                      r  satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/u_dsp/A[16]
+                         RAMB36E1 (Prop_ramb36e1_CLKARDCLK_DOADO[16])
+                                                      1.800     2.337 r  u_ps/satir[0].mem_reg_0/DOADO[16]
+                         net (fo=1, unplaced)         0.466     2.803    ps_bas_flat[16]
+                         LUT2 (Prop_lut2_I1_O)        0.043     2.846 r  satir[0].sutun[0].u_pe_i_96/O
+                         net (fo=1, unplaced)         0.466     3.313    satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/c_in[16]
+                         DSP48E1                                      r  satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/u_dsp/C[16]
   -------------------------------------------------------------------    -------------------
 
                          (clock clk rise edge)        5.000     5.000 r  <hidden>
                                                       0.000     5.000 r  clk
-                         net (fo=86527, unset)        0.510     5.510    satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/clk
-                         DSP48E1                                      r  satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/u_dsp/CLK
+                         net (fo=38212, unset)        0.510     5.510    satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/clk
+                         DSP48E1                                      r  satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/u_dsp/CLK
                          clock pessimism              0.000     5.510    <hidden>
                          clock uncertainty           -0.035     5.475    <hidden>
-                         DSP48E1 (Setup_dsp48e1_CLK_A[16])
-                                                     -2.655     2.820    satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/u_dsp
+                         DSP48E1 (Setup_dsp48e1_CLK_C[16])
+                                                     -1.208     4.267    satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/u_dsp
   -------------------------------------------------------------------
-                         required time                          2.820    <hidden>
-                         arrival time                          -1.819    <hidden>
+                         required time                          4.267    <hidden>
+                         arrival time                          -3.313    <hidden>
   -------------------------------------------------------------------
-                         slack                                  1.000    <hidden>
+                         slack                                  0.954    <hidden>
 
-Slack (MET) :             1.000ns  (required time - arrival time)
-  Source:                 satir[0].sutun[0].u_pe/d_cift_reg[0][7]/C
-                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
-  Destination:            satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/u_dsp/A[17]
+Slack (MET) :             0.954ns  (required time - arrival time)
+  Source:                 u_ps/satir[0].mem_reg_0/CLKARDCLK
+                            (rising edge-triggered cell RAMB36E1 clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/u_dsp/C[17]
                             (rising edge-triggered cell DSP48E1 clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
   Path Group:             clk
   Path Type:              Setup (Max at Slow Process Corner)
   Requirement:            5.000ns  (clk rise@5.000ns - clk rise@0.000ns)
-  Data Path Delay:        1.282ns  (logic 0.382ns (29.787%)  route 0.900ns (70.213%))
-  Logic Levels:           1  (LUT5=1)
+  Data Path Delay:        2.776ns  (logic 1.843ns (66.394%)  route 0.933ns (33.606%))
+  Logic Levels:           1  (LUT2=1)
   Clock Path Skew:        -0.027ns (DCD - SCD + CPR)
     Destination Clock Delay (DCD):    0.510ns = ( 5.510 - 5.000 ) 
     Source Clock Delay      (SCD):    0.537ns
@@ -608,40 +616,41 @@ Slack (MET) :             1.000ns  (required time - arrival time)
   -------------------------------------------------------------------    -------------------
                          (clock clk rise edge)        0.000     0.000 r  <hidden>
                                                       0.000     0.000 r  clk
-                         net (fo=86527, unset)        0.537     0.537    satir[0].sutun[0].u_pe/clk
-                         FDRE                                         r  satir[0].sutun[0].u_pe/d_cift_reg[0][7]/C
+                         net (fo=38212, unset)        0.537     0.537    u_ps/clk
+                         RAMB36E1                                     r  u_ps/satir[0].mem_reg_0/CLKARDCLK
   -------------------------------------------------------------------    -------------------
-                         FDRE (Prop_fdre_C_Q)         0.259     0.796 r  satir[0].sutun[0].u_pe/d_cift_reg[0][7]/Q
-                         net (fo=1, unplaced)         0.434     1.230    satir[0].sutun[0].u_pe/d_cift_reg[0][7]
-                         LUT5 (Prop_lut5_I0_O)        0.123     1.353 r  satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac_i_9/O
-                         net (fo=23, unplaced)        0.466     1.819    satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/activation[7]
-                         DSP48E1                                      r  satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/u_dsp/A[17]
+                         RAMB36E1 (Prop_ramb36e1_CLKARDCLK_DOADO[17])
+                                                      1.800     2.337 r  u_ps/satir[0].mem_reg_0/DOADO[17]
+                         net (fo=1, unplaced)         0.466     2.803    ps_bas_flat[17]
+                         LUT2 (Prop_lut2_I1_O)        0.043     2.846 r  satir[0].sutun[0].u_pe_i_95/O
+                         net (fo=1, unplaced)         0.466     3.313    satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/c_in[17]
+                         DSP48E1                                      r  satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/u_dsp/C[17]
   -------------------------------------------------------------------    -------------------
 
                          (clock clk rise edge)        5.000     5.000 r  <hidden>
                                                       0.000     5.000 r  clk
-                         net (fo=86527, unset)        0.510     5.510    satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/clk
-                         DSP48E1                                      r  satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/u_dsp/CLK
+                         net (fo=38212, unset)        0.510     5.510    satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/clk
+                         DSP48E1                                      r  satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/u_dsp/CLK
                          clock pessimism              0.000     5.510    <hidden>
                          clock uncertainty           -0.035     5.475    <hidden>
-                         DSP48E1 (Setup_dsp48e1_CLK_A[17])
-                                                     -2.655     2.820    satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/u_dsp
+                         DSP48E1 (Setup_dsp48e1_CLK_C[17])
+                                                     -1.208     4.267    satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/u_dsp
   -------------------------------------------------------------------
-                         required time                          2.820    <hidden>
-                         arrival time                          -1.819    <hidden>
+                         required time                          4.267    <hidden>
+                         arrival time                          -3.313    <hidden>
   -------------------------------------------------------------------
-                         slack                                  1.000    <hidden>
+                         slack                                  0.954    <hidden>
 
-Slack (MET) :             1.000ns  (required time - arrival time)
-  Source:                 satir[0].sutun[0].u_pe/d_cift_reg[0][7]/C
-                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
-  Destination:            satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/u_dsp/A[18]
+Slack (MET) :             0.954ns  (required time - arrival time)
+  Source:                 u_ps/satir[0].mem_reg_0/CLKARDCLK
+                            (rising edge-triggered cell RAMB36E1 clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/u_dsp/C[18]
                             (rising edge-triggered cell DSP48E1 clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
   Path Group:             clk
   Path Type:              Setup (Max at Slow Process Corner)
   Requirement:            5.000ns  (clk rise@5.000ns - clk rise@0.000ns)
-  Data Path Delay:        1.282ns  (logic 0.382ns (29.787%)  route 0.900ns (70.213%))
-  Logic Levels:           1  (LUT5=1)
+  Data Path Delay:        2.776ns  (logic 1.843ns (66.394%)  route 0.933ns (33.606%))
+  Logic Levels:           1  (LUT2=1)
   Clock Path Skew:        -0.027ns (DCD - SCD + CPR)
     Destination Clock Delay (DCD):    0.510ns = ( 5.510 - 5.000 ) 
     Source Clock Delay      (SCD):    0.537ns
@@ -656,29 +665,30 @@ Slack (MET) :             1.000ns  (required time - arrival time)
   -------------------------------------------------------------------    -------------------
                          (clock clk rise edge)        0.000     0.000 r  <hidden>
                                                       0.000     0.000 r  clk
-                         net (fo=86527, unset)        0.537     0.537    satir[0].sutun[0].u_pe/clk
-                         FDRE                                         r  satir[0].sutun[0].u_pe/d_cift_reg[0][7]/C
+                         net (fo=38212, unset)        0.537     0.537    u_ps/clk
+                         RAMB36E1                                     r  u_ps/satir[0].mem_reg_0/CLKARDCLK
   -------------------------------------------------------------------    -------------------
-                         FDRE (Prop_fdre_C_Q)         0.259     0.796 r  satir[0].sutun[0].u_pe/d_cift_reg[0][7]/Q
-                         net (fo=1, unplaced)         0.434     1.230    satir[0].sutun[0].u_pe/d_cift_reg[0][7]
-                         LUT5 (Prop_lut5_I0_O)        0.123     1.353 r  satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac_i_9/O
-                         net (fo=23, unplaced)        0.466     1.819    satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/activation[7]
-                         DSP48E1                                      r  satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/u_dsp/A[18]
+                         RAMB36E1 (Prop_ramb36e1_CLKARDCLK_DOADO[18])
+                                                      1.800     2.337 r  u_ps/satir[0].mem_reg_0/DOADO[18]
+                         net (fo=1, unplaced)         0.466     2.803    ps_bas_flat[18]
+                         LUT2 (Prop_lut2_I1_O)        0.043     2.846 r  satir[0].sutun[0].u_pe_i_94/O
+                         net (fo=1, unplaced)         0.466     3.313    satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/c_in[18]
+                         DSP48E1                                      r  satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/u_dsp/C[18]
   -------------------------------------------------------------------    -------------------
 
                          (clock clk rise edge)        5.000     5.000 r  <hidden>
                                                       0.000     5.000 r  clk
-                         net (fo=86527, unset)        0.510     5.510    satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/clk
-                         DSP48E1                                      r  satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/u_dsp/CLK
+                         net (fo=38212, unset)        0.510     5.510    satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/clk
+                         DSP48E1                                      r  satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/u_dsp/CLK
                          clock pessimism              0.000     5.510    <hidden>
                          clock uncertainty           -0.035     5.475    <hidden>
-                         DSP48E1 (Setup_dsp48e1_CLK_A[18])
-                                                     -2.655     2.820    satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/u_dsp
+                         DSP48E1 (Setup_dsp48e1_CLK_C[18])
+                                                     -1.208     4.267    satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/u_dsp
   -------------------------------------------------------------------
-                         required time                          2.820    <hidden>
-                         arrival time                          -1.819    <hidden>
+                         required time                          4.267    <hidden>
+                         arrival time                          -3.313    <hidden>
   -------------------------------------------------------------------
-                         slack                                  1.000    <hidden>
+                         slack                                  0.954    <hidden>
 
 
 
@@ -686,15 +696,15 @@ Slack (MET) :             1.000ns  (required time - arrival time)
 
 Min Delay Paths
 --------------------------------------------------------------------------------------
-Slack (MET) :             0.126ns  (arrival time - required time)
-  Source:                 satir[0].sutun[0].u_ps/yaz_ptr_reg[1]/C
-                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
-  Destination:            satir[0].sutun[0].u_ps/mem_reg_0_63_0_2/RAMA/WADR1
-                            (rising edge-triggered cell RAMD64E clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+Slack (MET) :             0.169ns  (arrival time - required time)
+  Source:                 satir[0].sutun[0].u_pe/satir[1].sutun[1].u_mac/u_dsp/CLK
+                            (rising edge-triggered cell DSP48E1 clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            u_ps/satir[0].mem_reg_0/DIPADIP[0]
+                            (rising edge-triggered cell RAMB36E1 clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
   Path Group:             clk
   Path Type:              Hold (Min at Fast Process Corner)
   Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
-  Data Path Delay:        0.398ns  (logic 0.118ns (29.634%)  route 0.280ns (70.366%))
+  Data Path Delay:        0.338ns  (logic 0.107ns (31.628%)  route 0.231ns (68.372%))
   Logic Levels:           0  
   Clock Path Skew:        0.014ns (DCD - SCD - CPR)
     Destination Clock Delay (DCD):    0.280ns
@@ -705,36 +715,37 @@ Slack (MET) :             0.126ns  (arrival time - required time)
   -------------------------------------------------------------------    -------------------
                          (clock clk rise edge)        0.000     0.000 r  <hidden>
                                                       0.000     0.000 r  clk
-                         net (fo=86527, unset)        0.266     0.266    satir[0].sutun[0].u_ps/clk
-                         FDRE                                         r  satir[0].sutun[0].u_ps/yaz_ptr_reg[1]/C
+                         net (fo=38212, unset)        0.266     0.266    satir[0].sutun[0].u_pe/satir[1].sutun[1].u_mac/clk
+                         DSP48E1                                      r  satir[0].sutun[0].u_pe/satir[1].sutun[1].u_mac/u_dsp/CLK
   -------------------------------------------------------------------    -------------------
-                         FDRE (Prop_fdre_C_Q)         0.118     0.384 r  satir[0].sutun[0].u_ps/yaz_ptr_reg[1]/Q
-                         net (fo=220, unplaced)       0.280     0.664    satir[0].sutun[0].u_ps/mem_reg_0_63_0_2/ADDRD1
-                         RAMD64E                                      r  satir[0].sutun[0].u_ps/mem_reg_0_63_0_2/RAMA/WADR1
+                         DSP48E1 (Prop_dsp48e1_CLK_P[0])
+                                                      0.107     0.373 r  satir[0].sutun[0].u_pe/satir[1].sutun[1].u_mac/u_dsp/P[0]
+                         net (fo=1, unplaced)         0.231     0.605    u_ps/yaz_flat[64]
+                         RAMB36E1                                     r  u_ps/satir[0].mem_reg_0/DIPADIP[0]
   -------------------------------------------------------------------    -------------------
 
                          (clock clk rise edge)        0.000     0.000 r  <hidden>
                                                       0.000     0.000 r  clk
-                         net (fo=86527, unset)        0.280     0.280    satir[0].sutun[0].u_ps/mem_reg_0_63_0_2/WCLK
-                         RAMD64E                                      r  satir[0].sutun[0].u_ps/mem_reg_0_63_0_2/RAMA/CLK
+                         net (fo=38212, unset)        0.280     0.280    u_ps/clk
+                         RAMB36E1                                     r  u_ps/satir[0].mem_reg_0/CLKBWRCLK
                          clock pessimism              0.000     0.280    <hidden>
-                         RAMD64E (Hold_ramd64e_CLK_WADR1)
-                                                      0.258     0.538    satir[0].sutun[0].u_ps/mem_reg_0_63_0_2/RAMA
+                         RAMB36E1 (Hold_ramb36e1_CLKBWRCLK_DIPADIP[0])
+                                                      0.155     0.435    u_ps/satir[0].mem_reg_0
   -------------------------------------------------------------------
-                         required time                         -0.538    <hidden>
-                         arrival time                           0.664    <hidden>
+                         required time                         -0.435    <hidden>
+                         arrival time                           0.605    <hidden>
   -------------------------------------------------------------------
-                         slack                                  0.126    <hidden>
+                         slack                                  0.169    <hidden>
 
-Slack (MET) :             0.126ns  (arrival time - required time)
-  Source:                 satir[0].sutun[0].u_ps/yaz_ptr_reg[1]/C
-                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
-  Destination:            satir[0].sutun[0].u_ps/mem_reg_0_63_0_2/RAMB/WADR1
-                            (rising edge-triggered cell RAMD64E clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+Slack (MET) :             0.169ns  (arrival time - required time)
+  Source:                 satir[0].sutun[0].u_pe/satir[1].sutun[1].u_mac/u_dsp/CLK
+                            (rising edge-triggered cell DSP48E1 clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            u_ps/satir[0].mem_reg_0/DIPADIP[1]
+                            (rising edge-triggered cell RAMB36E1 clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
   Path Group:             clk
   Path Type:              Hold (Min at Fast Process Corner)
   Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
-  Data Path Delay:        0.398ns  (logic 0.118ns (29.634%)  route 0.280ns (70.366%))
+  Data Path Delay:        0.338ns  (logic 0.107ns (31.628%)  route 0.231ns (68.372%))
   Logic Levels:           0  
   Clock Path Skew:        0.014ns (DCD - SCD - CPR)
     Destination Clock Delay (DCD):    0.280ns
@@ -745,36 +756,37 @@ Slack (MET) :             0.126ns  (arrival time - required time)
   -------------------------------------------------------------------    -------------------
                          (clock clk rise edge)        0.000     0.000 r  <hidden>
                                                       0.000     0.000 r  clk
-                         net (fo=86527, unset)        0.266     0.266    satir[0].sutun[0].u_ps/clk
-                         FDRE                                         r  satir[0].sutun[0].u_ps/yaz_ptr_reg[1]/C
+                         net (fo=38212, unset)        0.266     0.266    satir[0].sutun[0].u_pe/satir[1].sutun[1].u_mac/clk
+                         DSP48E1                                      r  satir[0].sutun[0].u_pe/satir[1].sutun[1].u_mac/u_dsp/CLK
   -------------------------------------------------------------------    -------------------
-                         FDRE (Prop_fdre_C_Q)         0.118     0.384 r  satir[0].sutun[0].u_ps/yaz_ptr_reg[1]/Q
-                         net (fo=220, unplaced)       0.280     0.664    satir[0].sutun[0].u_ps/mem_reg_0_63_0_2/ADDRD1
-                         RAMD64E                                      r  satir[0].sutun[0].u_ps/mem_reg_0_63_0_2/RAMB/WADR1
+                         DSP48E1 (Prop_dsp48e1_CLK_P[1])
+                                                      0.107     0.373 r  satir[0].sutun[0].u_pe/satir[1].sutun[1].u_mac/u_dsp/P[1]
+                         net (fo=1, unplaced)         0.231     0.605    u_ps/yaz_flat[65]
+                         RAMB36E1                                     r  u_ps/satir[0].mem_reg_0/DIPADIP[1]
   -------------------------------------------------------------------    -------------------
 
                          (clock clk rise edge)        0.000     0.000 r  <hidden>
                                                       0.000     0.000 r  clk
-                         net (fo=86527, unset)        0.280     0.280    satir[0].sutun[0].u_ps/mem_reg_0_63_0_2/WCLK
-                         RAMD64E                                      r  satir[0].sutun[0].u_ps/mem_reg_0_63_0_2/RAMB/CLK
+                         net (fo=38212, unset)        0.280     0.280    u_ps/clk
+                         RAMB36E1                                     r  u_ps/satir[0].mem_reg_0/CLKBWRCLK
                          clock pessimism              0.000     0.280    <hidden>
-                         RAMD64E (Hold_ramd64e_CLK_WADR1)
-                                                      0.258     0.538    satir[0].sutun[0].u_ps/mem_reg_0_63_0_2/RAMB
+                         RAMB36E1 (Hold_ramb36e1_CLKBWRCLK_DIPADIP[1])
+                                                      0.155     0.435    u_ps/satir[0].mem_reg_0
   -------------------------------------------------------------------
-                         required time                         -0.538    <hidden>
-                         arrival time                           0.664    <hidden>
+                         required time                         -0.435    <hidden>
+                         arrival time                           0.605    <hidden>
   -------------------------------------------------------------------
-                         slack                                  0.126    <hidden>
+                         slack                                  0.169    <hidden>
 
-Slack (MET) :             0.126ns  (arrival time - required time)
-  Source:                 satir[0].sutun[0].u_ps/yaz_ptr_reg[1]/C
-                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
-  Destination:            satir[0].sutun[0].u_ps/mem_reg_0_63_0_2/RAMC/WADR1
-                            (rising edge-triggered cell RAMD64E clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+Slack (MET) :             0.169ns  (arrival time - required time)
+  Source:                 satir[0].sutun[0].u_pe/satir[1].sutun[1].u_mac/u_dsp/CLK
+                            (rising edge-triggered cell DSP48E1 clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            u_ps/satir[0].mem_reg_0/DIPADIP[2]
+                            (rising edge-triggered cell RAMB36E1 clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
   Path Group:             clk
   Path Type:              Hold (Min at Fast Process Corner)
   Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
-  Data Path Delay:        0.398ns  (logic 0.118ns (29.634%)  route 0.280ns (70.366%))
+  Data Path Delay:        0.338ns  (logic 0.107ns (31.628%)  route 0.231ns (68.372%))
   Logic Levels:           0  
   Clock Path Skew:        0.014ns (DCD - SCD - CPR)
     Destination Clock Delay (DCD):    0.280ns
@@ -785,36 +797,37 @@ Slack (MET) :             0.126ns  (arrival time - required time)
   -------------------------------------------------------------------    -------------------
                          (clock clk rise edge)        0.000     0.000 r  <hidden>
                                                       0.000     0.000 r  clk
-                         net (fo=86527, unset)        0.266     0.266    satir[0].sutun[0].u_ps/clk
-                         FDRE                                         r  satir[0].sutun[0].u_ps/yaz_ptr_reg[1]/C
+                         net (fo=38212, unset)        0.266     0.266    satir[0].sutun[0].u_pe/satir[1].sutun[1].u_mac/clk
+                         DSP48E1                                      r  satir[0].sutun[0].u_pe/satir[1].sutun[1].u_mac/u_dsp/CLK
   -------------------------------------------------------------------    -------------------
-                         FDRE (Prop_fdre_C_Q)         0.118     0.384 r  satir[0].sutun[0].u_ps/yaz_ptr_reg[1]/Q
-                         net (fo=220, unplaced)       0.280     0.664    satir[0].sutun[0].u_ps/mem_reg_0_63_0_2/ADDRD1
-                         RAMD64E                                      r  satir[0].sutun[0].u_ps/mem_reg_0_63_0_2/RAMC/WADR1
+                         DSP48E1 (Prop_dsp48e1_CLK_P[2])
+                                                      0.107     0.373 r  satir[0].sutun[0].u_pe/satir[1].sutun[1].u_mac/u_dsp/P[2]
+                         net (fo=1, unplaced)         0.231     0.605    u_ps/yaz_flat[66]
+                         RAMB36E1                                     r  u_ps/satir[0].mem_reg_0/DIPADIP[2]
   -------------------------------------------------------------------    -------------------
 
                          (clock clk rise edge)        0.000     0.000 r  <hidden>
                                                       0.000     0.000 r  clk
-                         net (fo=86527, unset)        0.280     0.280    satir[0].sutun[0].u_ps/mem_reg_0_63_0_2/WCLK
-                         RAMD64E                                      r  satir[0].sutun[0].u_ps/mem_reg_0_63_0_2/RAMC/CLK
+                         net (fo=38212, unset)        0.280     0.280    u_ps/clk
+                         RAMB36E1                                     r  u_ps/satir[0].mem_reg_0/CLKBWRCLK
                          clock pessimism              0.000     0.280    <hidden>
-                         RAMD64E (Hold_ramd64e_CLK_WADR1)
-                                                      0.258     0.538    satir[0].sutun[0].u_ps/mem_reg_0_63_0_2/RAMC
+                         RAMB36E1 (Hold_ramb36e1_CLKBWRCLK_DIPADIP[2])
+                                                      0.155     0.435    u_ps/satir[0].mem_reg_0
   -------------------------------------------------------------------
-                         required time                         -0.538    <hidden>
-                         arrival time                           0.664    <hidden>
+                         required time                         -0.435    <hidden>
+                         arrival time                           0.605    <hidden>
   -------------------------------------------------------------------
-                         slack                                  0.126    <hidden>
+                         slack                                  0.169    <hidden>
 
-Slack (MET) :             0.126ns  (arrival time - required time)
-  Source:                 satir[0].sutun[0].u_ps/yaz_ptr_reg[1]/C
-                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
-  Destination:            satir[0].sutun[0].u_ps/mem_reg_0_63_0_2/RAMD/WADR1
-                            (rising edge-triggered cell RAMD64E clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+Slack (MET) :             0.169ns  (arrival time - required time)
+  Source:                 satir[0].sutun[0].u_pe/satir[1].sutun[1].u_mac/u_dsp/CLK
+                            (rising edge-triggered cell DSP48E1 clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            u_ps/satir[0].mem_reg_0/DIPADIP[3]
+                            (rising edge-triggered cell RAMB36E1 clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
   Path Group:             clk
   Path Type:              Hold (Min at Fast Process Corner)
   Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
-  Data Path Delay:        0.398ns  (logic 0.118ns (29.634%)  route 0.280ns (70.366%))
+  Data Path Delay:        0.338ns  (logic 0.107ns (31.628%)  route 0.231ns (68.372%))
   Logic Levels:           0  
   Clock Path Skew:        0.014ns (DCD - SCD - CPR)
     Destination Clock Delay (DCD):    0.280ns
@@ -825,36 +838,37 @@ Slack (MET) :             0.126ns  (arrival time - required time)
   -------------------------------------------------------------------    -------------------
                          (clock clk rise edge)        0.000     0.000 r  <hidden>
                                                       0.000     0.000 r  clk
-                         net (fo=86527, unset)        0.266     0.266    satir[0].sutun[0].u_ps/clk
-                         FDRE                                         r  satir[0].sutun[0].u_ps/yaz_ptr_reg[1]/C
+                         net (fo=38212, unset)        0.266     0.266    satir[0].sutun[0].u_pe/satir[1].sutun[1].u_mac/clk
+                         DSP48E1                                      r  satir[0].sutun[0].u_pe/satir[1].sutun[1].u_mac/u_dsp/CLK
   -------------------------------------------------------------------    -------------------
-                         FDRE (Prop_fdre_C_Q)         0.118     0.384 r  satir[0].sutun[0].u_ps/yaz_ptr_reg[1]/Q
-                         net (fo=220, unplaced)       0.280     0.664    satir[0].sutun[0].u_ps/mem_reg_0_63_0_2/ADDRD1
-                         RAMD64E                                      r  satir[0].sutun[0].u_ps/mem_reg_0_63_0_2/RAMD/WADR1
+                         DSP48E1 (Prop_dsp48e1_CLK_P[3])
+                                                      0.107     0.373 r  satir[0].sutun[0].u_pe/satir[1].sutun[1].u_mac/u_dsp/P[3]
+                         net (fo=1, unplaced)         0.231     0.605    u_ps/yaz_flat[67]
+                         RAMB36E1                                     r  u_ps/satir[0].mem_reg_0/DIPADIP[3]
   -------------------------------------------------------------------    -------------------
 
                          (clock clk rise edge)        0.000     0.000 r  <hidden>
                                                       0.000     0.000 r  clk
-                         net (fo=86527, unset)        0.280     0.280    satir[0].sutun[0].u_ps/mem_reg_0_63_0_2/WCLK
-                         RAMD64E                                      r  satir[0].sutun[0].u_ps/mem_reg_0_63_0_2/RAMD/CLK
+                         net (fo=38212, unset)        0.280     0.280    u_ps/clk
+                         RAMB36E1                                     r  u_ps/satir[0].mem_reg_0/CLKBWRCLK
                          clock pessimism              0.000     0.280    <hidden>
-                         RAMD64E (Hold_ramd64e_CLK_WADR1)
-                                                      0.258     0.538    satir[0].sutun[0].u_ps/mem_reg_0_63_0_2/RAMD
+                         RAMB36E1 (Hold_ramb36e1_CLKBWRCLK_DIPADIP[3])
+                                                      0.155     0.435    u_ps/satir[0].mem_reg_0
   -------------------------------------------------------------------
-                         required time                         -0.538    <hidden>
-                         arrival time                           0.664    <hidden>
+                         required time                         -0.435    <hidden>
+                         arrival time                           0.605    <hidden>
   -------------------------------------------------------------------
-                         slack                                  0.126    <hidden>
+                         slack                                  0.169    <hidden>
 
-Slack (MET) :             0.126ns  (arrival time - required time)
-  Source:                 satir[0].sutun[0].u_ps/yaz_ptr_reg[1]/C
-                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
-  Destination:            satir[0].sutun[0].u_ps/mem_reg_0_63_102_104/RAMA/WADR1
-                            (rising edge-triggered cell RAMD64E clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+Slack (MET) :             0.169ns  (arrival time - required time)
+  Source:                 satir[0].sutun[0].u_pe/satir[1].sutun[1].u_mac/u_dsp/CLK
+                            (rising edge-triggered cell DSP48E1 clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            u_ps/satir[0].mem_reg_0/DIPBDIP[0]
+                            (rising edge-triggered cell RAMB36E1 clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
   Path Group:             clk
   Path Type:              Hold (Min at Fast Process Corner)
   Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
-  Data Path Delay:        0.398ns  (logic 0.118ns (29.634%)  route 0.280ns (70.366%))
+  Data Path Delay:        0.338ns  (logic 0.107ns (31.628%)  route 0.231ns (68.372%))
   Logic Levels:           0  
   Clock Path Skew:        0.014ns (DCD - SCD - CPR)
     Destination Clock Delay (DCD):    0.280ns
@@ -865,36 +879,37 @@ Slack (MET) :             0.126ns  (arrival time - required time)
   -------------------------------------------------------------------    -------------------
                          (clock clk rise edge)        0.000     0.000 r  <hidden>
                                                       0.000     0.000 r  clk
-                         net (fo=86527, unset)        0.266     0.266    satir[0].sutun[0].u_ps/clk
-                         FDRE                                         r  satir[0].sutun[0].u_ps/yaz_ptr_reg[1]/C
+                         net (fo=38212, unset)        0.266     0.266    satir[0].sutun[0].u_pe/satir[1].sutun[1].u_mac/clk
+                         DSP48E1                                      r  satir[0].sutun[0].u_pe/satir[1].sutun[1].u_mac/u_dsp/CLK
   -------------------------------------------------------------------    -------------------
-                         FDRE (Prop_fdre_C_Q)         0.118     0.384 r  satir[0].sutun[0].u_ps/yaz_ptr_reg[1]/Q
-                         net (fo=220, unplaced)       0.280     0.664    satir[0].sutun[0].u_ps/mem_reg_0_63_102_104/ADDRD1
-                         RAMD64E                                      r  satir[0].sutun[0].u_ps/mem_reg_0_63_102_104/RAMA/WADR1
+                         DSP48E1 (Prop_dsp48e1_CLK_P[4])
+                                                      0.107     0.373 r  satir[0].sutun[0].u_pe/satir[1].sutun[1].u_mac/u_dsp/P[4]
+                         net (fo=1, unplaced)         0.231     0.605    u_ps/yaz_flat[68]
+                         RAMB36E1                                     r  u_ps/satir[0].mem_reg_0/DIPBDIP[0]
   -------------------------------------------------------------------    -------------------
 
                          (clock clk rise edge)        0.000     0.000 r  <hidden>
                                                       0.000     0.000 r  clk
-                         net (fo=86527, unset)        0.280     0.280    satir[0].sutun[0].u_ps/mem_reg_0_63_102_104/WCLK
-                         RAMD64E                                      r  satir[0].sutun[0].u_ps/mem_reg_0_63_102_104/RAMA/CLK
+                         net (fo=38212, unset)        0.280     0.280    u_ps/clk
+                         RAMB36E1                                     r  u_ps/satir[0].mem_reg_0/CLKBWRCLK
                          clock pessimism              0.000     0.280    <hidden>
-                         RAMD64E (Hold_ramd64e_CLK_WADR1)
-                                                      0.258     0.538    satir[0].sutun[0].u_ps/mem_reg_0_63_102_104/RAMA
+                         RAMB36E1 (Hold_ramb36e1_CLKBWRCLK_DIPBDIP[0])
+                                                      0.155     0.435    u_ps/satir[0].mem_reg_0
   -------------------------------------------------------------------
-                         required time                         -0.538    <hidden>
-                         arrival time                           0.664    <hidden>
+                         required time                         -0.435    <hidden>
+                         arrival time                           0.605    <hidden>
   -------------------------------------------------------------------
-                         slack                                  0.126    <hidden>
+                         slack                                  0.169    <hidden>
 
-Slack (MET) :             0.126ns  (arrival time - required time)
-  Source:                 satir[0].sutun[0].u_ps/yaz_ptr_reg[1]/C
-                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
-  Destination:            satir[0].sutun[0].u_ps/mem_reg_0_63_102_104/RAMB/WADR1
-                            (rising edge-triggered cell RAMD64E clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+Slack (MET) :             0.169ns  (arrival time - required time)
+  Source:                 satir[0].sutun[0].u_pe/satir[1].sutun[1].u_mac/u_dsp/CLK
+                            (rising edge-triggered cell DSP48E1 clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            u_ps/satir[0].mem_reg_0/DIPBDIP[1]
+                            (rising edge-triggered cell RAMB36E1 clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
   Path Group:             clk
   Path Type:              Hold (Min at Fast Process Corner)
   Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
-  Data Path Delay:        0.398ns  (logic 0.118ns (29.634%)  route 0.280ns (70.366%))
+  Data Path Delay:        0.338ns  (logic 0.107ns (31.628%)  route 0.231ns (68.372%))
   Logic Levels:           0  
   Clock Path Skew:        0.014ns (DCD - SCD - CPR)
     Destination Clock Delay (DCD):    0.280ns
@@ -905,36 +920,37 @@ Slack (MET) :             0.126ns  (arrival time - required time)
   -------------------------------------------------------------------    -------------------
                          (clock clk rise edge)        0.000     0.000 r  <hidden>
                                                       0.000     0.000 r  clk
-                         net (fo=86527, unset)        0.266     0.266    satir[0].sutun[0].u_ps/clk
-                         FDRE                                         r  satir[0].sutun[0].u_ps/yaz_ptr_reg[1]/C
+                         net (fo=38212, unset)        0.266     0.266    satir[0].sutun[0].u_pe/satir[1].sutun[1].u_mac/clk
+                         DSP48E1                                      r  satir[0].sutun[0].u_pe/satir[1].sutun[1].u_mac/u_dsp/CLK
   -------------------------------------------------------------------    -------------------
-                         FDRE (Prop_fdre_C_Q)         0.118     0.384 r  satir[0].sutun[0].u_ps/yaz_ptr_reg[1]/Q
-                         net (fo=220, unplaced)       0.280     0.664    satir[0].sutun[0].u_ps/mem_reg_0_63_102_104/ADDRD1
-                         RAMD64E                                      r  satir[0].sutun[0].u_ps/mem_reg_0_63_102_104/RAMB/WADR1
+                         DSP48E1 (Prop_dsp48e1_CLK_P[5])
+                                                      0.107     0.373 r  satir[0].sutun[0].u_pe/satir[1].sutun[1].u_mac/u_dsp/P[5]
+                         net (fo=1, unplaced)         0.231     0.605    u_ps/yaz_flat[69]
+                         RAMB36E1                                     r  u_ps/satir[0].mem_reg_0/DIPBDIP[1]
   -------------------------------------------------------------------    -------------------
 
                          (clock clk rise edge)        0.000     0.000 r  <hidden>
                                                       0.000     0.000 r  clk
-                         net (fo=86527, unset)        0.280     0.280    satir[0].sutun[0].u_ps/mem_reg_0_63_102_104/WCLK
-                         RAMD64E                                      r  satir[0].sutun[0].u_ps/mem_reg_0_63_102_104/RAMB/CLK
+                         net (fo=38212, unset)        0.280     0.280    u_ps/clk
+                         RAMB36E1                                     r  u_ps/satir[0].mem_reg_0/CLKBWRCLK
                          clock pessimism              0.000     0.280    <hidden>
-                         RAMD64E (Hold_ramd64e_CLK_WADR1)
-                                                      0.258     0.538    satir[0].sutun[0].u_ps/mem_reg_0_63_102_104/RAMB
+                         RAMB36E1 (Hold_ramb36e1_CLKBWRCLK_DIPBDIP[1])
+                                                      0.155     0.435    u_ps/satir[0].mem_reg_0
   -------------------------------------------------------------------
-                         required time                         -0.538    <hidden>
-                         arrival time                           0.664    <hidden>
+                         required time                         -0.435    <hidden>
+                         arrival time                           0.605    <hidden>
   -------------------------------------------------------------------
-                         slack                                  0.126    <hidden>
+                         slack                                  0.169    <hidden>
 
-Slack (MET) :             0.126ns  (arrival time - required time)
-  Source:                 satir[0].sutun[0].u_ps/yaz_ptr_reg[1]/C
-                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
-  Destination:            satir[0].sutun[0].u_ps/mem_reg_0_63_102_104/RAMC/WADR1
-                            (rising edge-triggered cell RAMD64E clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+Slack (MET) :             0.169ns  (arrival time - required time)
+  Source:                 satir[0].sutun[0].u_pe/satir[1].sutun[1].u_mac/u_dsp/CLK
+                            (rising edge-triggered cell DSP48E1 clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            u_ps/satir[0].mem_reg_0/DIPBDIP[2]
+                            (rising edge-triggered cell RAMB36E1 clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
   Path Group:             clk
   Path Type:              Hold (Min at Fast Process Corner)
   Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
-  Data Path Delay:        0.398ns  (logic 0.118ns (29.634%)  route 0.280ns (70.366%))
+  Data Path Delay:        0.338ns  (logic 0.107ns (31.628%)  route 0.231ns (68.372%))
   Logic Levels:           0  
   Clock Path Skew:        0.014ns (DCD - SCD - CPR)
     Destination Clock Delay (DCD):    0.280ns
@@ -945,36 +961,37 @@ Slack (MET) :             0.126ns  (arrival time - required time)
   -------------------------------------------------------------------    -------------------
                          (clock clk rise edge)        0.000     0.000 r  <hidden>
                                                       0.000     0.000 r  clk
-                         net (fo=86527, unset)        0.266     0.266    satir[0].sutun[0].u_ps/clk
-                         FDRE                                         r  satir[0].sutun[0].u_ps/yaz_ptr_reg[1]/C
+                         net (fo=38212, unset)        0.266     0.266    satir[0].sutun[0].u_pe/satir[1].sutun[1].u_mac/clk
+                         DSP48E1                                      r  satir[0].sutun[0].u_pe/satir[1].sutun[1].u_mac/u_dsp/CLK
   -------------------------------------------------------------------    -------------------
-                         FDRE (Prop_fdre_C_Q)         0.118     0.384 r  satir[0].sutun[0].u_ps/yaz_ptr_reg[1]/Q
-                         net (fo=220, unplaced)       0.280     0.664    satir[0].sutun[0].u_ps/mem_reg_0_63_102_104/ADDRD1
-                         RAMD64E                                      r  satir[0].sutun[0].u_ps/mem_reg_0_63_102_104/RAMC/WADR1
+                         DSP48E1 (Prop_dsp48e1_CLK_P[6])
+                                                      0.107     0.373 r  satir[0].sutun[0].u_pe/satir[1].sutun[1].u_mac/u_dsp/P[6]
+                         net (fo=1, unplaced)         0.231     0.605    u_ps/yaz_flat[70]
+                         RAMB36E1                                     r  u_ps/satir[0].mem_reg_0/DIPBDIP[2]
   -------------------------------------------------------------------    -------------------
 
                          (clock clk rise edge)        0.000     0.000 r  <hidden>
                                                       0.000     0.000 r  clk
-                         net (fo=86527, unset)        0.280     0.280    satir[0].sutun[0].u_ps/mem_reg_0_63_102_104/WCLK
-                         RAMD64E                                      r  satir[0].sutun[0].u_ps/mem_reg_0_63_102_104/RAMC/CLK
+                         net (fo=38212, unset)        0.280     0.280    u_ps/clk
+                         RAMB36E1                                     r  u_ps/satir[0].mem_reg_0/CLKBWRCLK
                          clock pessimism              0.000     0.280    <hidden>
-                         RAMD64E (Hold_ramd64e_CLK_WADR1)
-                                                      0.258     0.538    satir[0].sutun[0].u_ps/mem_reg_0_63_102_104/RAMC
+                         RAMB36E1 (Hold_ramb36e1_CLKBWRCLK_DIPBDIP[2])
+                                                      0.155     0.435    u_ps/satir[0].mem_reg_0
   -------------------------------------------------------------------
-                         required time                         -0.538    <hidden>
-                         arrival time                           0.664    <hidden>
+                         required time                         -0.435    <hidden>
+                         arrival time                           0.605    <hidden>
   -------------------------------------------------------------------
-                         slack                                  0.126    <hidden>
+                         slack                                  0.169    <hidden>
 
-Slack (MET) :             0.126ns  (arrival time - required time)
-  Source:                 satir[0].sutun[0].u_ps/yaz_ptr_reg[1]/C
-                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
-  Destination:            satir[0].sutun[0].u_ps/mem_reg_0_63_102_104/RAMD/WADR1
-                            (rising edge-triggered cell RAMD64E clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+Slack (MET) :             0.169ns  (arrival time - required time)
+  Source:                 satir[0].sutun[0].u_pe/satir[1].sutun[1].u_mac/u_dsp/CLK
+                            (rising edge-triggered cell DSP48E1 clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            u_ps/satir[0].mem_reg_0/DIPBDIP[3]
+                            (rising edge-triggered cell RAMB36E1 clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
   Path Group:             clk
   Path Type:              Hold (Min at Fast Process Corner)
   Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
-  Data Path Delay:        0.398ns  (logic 0.118ns (29.634%)  route 0.280ns (70.366%))
+  Data Path Delay:        0.338ns  (logic 0.107ns (31.628%)  route 0.231ns (68.372%))
   Logic Levels:           0  
   Clock Path Skew:        0.014ns (DCD - SCD - CPR)
     Destination Clock Delay (DCD):    0.280ns
@@ -985,36 +1002,37 @@ Slack (MET) :             0.126ns  (arrival time - required time)
   -------------------------------------------------------------------    -------------------
                          (clock clk rise edge)        0.000     0.000 r  <hidden>
                                                       0.000     0.000 r  clk
-                         net (fo=86527, unset)        0.266     0.266    satir[0].sutun[0].u_ps/clk
-                         FDRE                                         r  satir[0].sutun[0].u_ps/yaz_ptr_reg[1]/C
+                         net (fo=38212, unset)        0.266     0.266    satir[0].sutun[0].u_pe/satir[1].sutun[1].u_mac/clk
+                         DSP48E1                                      r  satir[0].sutun[0].u_pe/satir[1].sutun[1].u_mac/u_dsp/CLK
   -------------------------------------------------------------------    -------------------
-                         FDRE (Prop_fdre_C_Q)         0.118     0.384 r  satir[0].sutun[0].u_ps/yaz_ptr_reg[1]/Q
-                         net (fo=220, unplaced)       0.280     0.664    satir[0].sutun[0].u_ps/mem_reg_0_63_102_104/ADDRD1
-                         RAMD64E                                      r  satir[0].sutun[0].u_ps/mem_reg_0_63_102_104/RAMD/WADR1
+                         DSP48E1 (Prop_dsp48e1_CLK_P[7])
+                                                      0.107     0.373 r  satir[0].sutun[0].u_pe/satir[1].sutun[1].u_mac/u_dsp/P[7]
+                         net (fo=1, unplaced)         0.231     0.605    u_ps/yaz_flat[71]
+                         RAMB36E1                                     r  u_ps/satir[0].mem_reg_0/DIPBDIP[3]
   -------------------------------------------------------------------    -------------------
 
                          (clock clk rise edge)        0.000     0.000 r  <hidden>
                                                       0.000     0.000 r  clk
-                         net (fo=86527, unset)        0.280     0.280    satir[0].sutun[0].u_ps/mem_reg_0_63_102_104/WCLK
-                         RAMD64E                                      r  satir[0].sutun[0].u_ps/mem_reg_0_63_102_104/RAMD/CLK
+                         net (fo=38212, unset)        0.280     0.280    u_ps/clk
+                         RAMB36E1                                     r  u_ps/satir[0].mem_reg_0/CLKBWRCLK
                          clock pessimism              0.000     0.280    <hidden>
-                         RAMD64E (Hold_ramd64e_CLK_WADR1)
-                                                      0.258     0.538    satir[0].sutun[0].u_ps/mem_reg_0_63_102_104/RAMD
+                         RAMB36E1 (Hold_ramb36e1_CLKBWRCLK_DIPBDIP[3])
+                                                      0.155     0.435    u_ps/satir[0].mem_reg_0
   -------------------------------------------------------------------
-                         required time                         -0.538    <hidden>
-                         arrival time                           0.664    <hidden>
+                         required time                         -0.435    <hidden>
+                         arrival time                           0.605    <hidden>
   -------------------------------------------------------------------
-                         slack                                  0.126    <hidden>
+                         slack                                  0.169    <hidden>
 
-Slack (MET) :             0.126ns  (arrival time - required time)
-  Source:                 satir[0].sutun[0].u_ps/yaz_ptr_reg[1]/C
-                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
-  Destination:            satir[0].sutun[0].u_ps/mem_reg_0_63_105_107/RAMA/WADR1
-                            (rising edge-triggered cell RAMD64E clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+Slack (MET) :             0.169ns  (arrival time - required time)
+  Source:                 satir[0].sutun[0].u_pe/satir[1].sutun[1].u_mac/u_dsp/CLK
+                            (rising edge-triggered cell DSP48E1 clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            u_ps/satir[0].mem_reg_1/DIADI[0]
+                            (rising edge-triggered cell RAMB36E1 clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
   Path Group:             clk
   Path Type:              Hold (Min at Fast Process Corner)
   Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
-  Data Path Delay:        0.398ns  (logic 0.118ns (29.634%)  route 0.280ns (70.366%))
+  Data Path Delay:        0.338ns  (logic 0.107ns (31.628%)  route 0.231ns (68.372%))
   Logic Levels:           0  
   Clock Path Skew:        0.014ns (DCD - SCD - CPR)
     Destination Clock Delay (DCD):    0.280ns
@@ -1025,36 +1043,37 @@ Slack (MET) :             0.126ns  (arrival time - required time)
   -------------------------------------------------------------------    -------------------
                          (clock clk rise edge)        0.000     0.000 r  <hidden>
                                                       0.000     0.000 r  clk
-                         net (fo=86527, unset)        0.266     0.266    satir[0].sutun[0].u_ps/clk
-                         FDRE                                         r  satir[0].sutun[0].u_ps/yaz_ptr_reg[1]/C
+                         net (fo=38212, unset)        0.266     0.266    satir[0].sutun[0].u_pe/satir[1].sutun[1].u_mac/clk
+                         DSP48E1                                      r  satir[0].sutun[0].u_pe/satir[1].sutun[1].u_mac/u_dsp/CLK
   -------------------------------------------------------------------    -------------------
-                         FDRE (Prop_fdre_C_Q)         0.118     0.384 r  satir[0].sutun[0].u_ps/yaz_ptr_reg[1]/Q
-                         net (fo=220, unplaced)       0.280     0.664    satir[0].sutun[0].u_ps/mem_reg_0_63_105_107/ADDRD1
-                         RAMD64E                                      r  satir[0].sutun[0].u_ps/mem_reg_0_63_105_107/RAMA/WADR1
+                         DSP48E1 (Prop_dsp48e1_CLK_P[8])
+                                                      0.107     0.373 r  satir[0].sutun[0].u_pe/satir[1].sutun[1].u_mac/u_dsp/P[8]
+                         net (fo=1, unplaced)         0.231     0.605    u_ps/yaz_flat[72]
+                         RAMB36E1                                     r  u_ps/satir[0].mem_reg_1/DIADI[0]
   -------------------------------------------------------------------    -------------------
 
                          (clock clk rise edge)        0.000     0.000 r  <hidden>
                                                       0.000     0.000 r  clk
-                         net (fo=86527, unset)        0.280     0.280    satir[0].sutun[0].u_ps/mem_reg_0_63_105_107/WCLK
-                         RAMD64E                                      r  satir[0].sutun[0].u_ps/mem_reg_0_63_105_107/RAMA/CLK
+                         net (fo=38212, unset)        0.280     0.280    u_ps/clk
+                         RAMB36E1                                     r  u_ps/satir[0].mem_reg_1/CLKBWRCLK
                          clock pessimism              0.000     0.280    <hidden>
-                         RAMD64E (Hold_ramd64e_CLK_WADR1)
-                                                      0.258     0.538    satir[0].sutun[0].u_ps/mem_reg_0_63_105_107/RAMA
+                         RAMB36E1 (Hold_ramb36e1_CLKBWRCLK_DIADI[0])
+                                                      0.155     0.435    u_ps/satir[0].mem_reg_1
   -------------------------------------------------------------------
-                         required time                         -0.538    <hidden>
-                         arrival time                           0.664    <hidden>
+                         required time                         -0.435    <hidden>
+                         arrival time                           0.605    <hidden>
   -------------------------------------------------------------------
-                         slack                                  0.126    <hidden>
+                         slack                                  0.169    <hidden>
 
-Slack (MET) :             0.126ns  (arrival time - required time)
-  Source:                 satir[0].sutun[0].u_ps/yaz_ptr_reg[1]/C
-                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
-  Destination:            satir[0].sutun[0].u_ps/mem_reg_0_63_105_107/RAMB/WADR1
-                            (rising edge-triggered cell RAMD64E clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+Slack (MET) :             0.169ns  (arrival time - required time)
+  Source:                 satir[0].sutun[0].u_pe/satir[1].sutun[1].u_mac/u_dsp/CLK
+                            (rising edge-triggered cell DSP48E1 clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            u_ps/satir[0].mem_reg_1/DIADI[10]
+                            (rising edge-triggered cell RAMB36E1 clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
   Path Group:             clk
   Path Type:              Hold (Min at Fast Process Corner)
   Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
-  Data Path Delay:        0.398ns  (logic 0.118ns (29.634%)  route 0.280ns (70.366%))
+  Data Path Delay:        0.338ns  (logic 0.107ns (31.628%)  route 0.231ns (68.372%))
   Logic Levels:           0  
   Clock Path Skew:        0.014ns (DCD - SCD - CPR)
     Destination Clock Delay (DCD):    0.280ns
@@ -1065,26 +1084,27 @@ Slack (MET) :             0.126ns  (arrival time - required time)
   -------------------------------------------------------------------    -------------------
                          (clock clk rise edge)        0.000     0.000 r  <hidden>
                                                       0.000     0.000 r  clk
-                         net (fo=86527, unset)        0.266     0.266    satir[0].sutun[0].u_ps/clk
-                         FDRE                                         r  satir[0].sutun[0].u_ps/yaz_ptr_reg[1]/C
+                         net (fo=38212, unset)        0.266     0.266    satir[0].sutun[0].u_pe/satir[1].sutun[1].u_mac/clk
+                         DSP48E1                                      r  satir[0].sutun[0].u_pe/satir[1].sutun[1].u_mac/u_dsp/CLK
   -------------------------------------------------------------------    -------------------
-                         FDRE (Prop_fdre_C_Q)         0.118     0.384 r  satir[0].sutun[0].u_ps/yaz_ptr_reg[1]/Q
-                         net (fo=220, unplaced)       0.280     0.664    satir[0].sutun[0].u_ps/mem_reg_0_63_105_107/ADDRD1
-                         RAMD64E                                      r  satir[0].sutun[0].u_ps/mem_reg_0_63_105_107/RAMB/WADR1
+                         DSP48E1 (Prop_dsp48e1_CLK_P[18])
+                                                      0.107     0.373 r  satir[0].sutun[0].u_pe/satir[1].sutun[1].u_mac/u_dsp/P[18]
+                         net (fo=1, unplaced)         0.231     0.605    u_ps/yaz_flat[82]
+                         RAMB36E1                                     r  u_ps/satir[0].mem_reg_1/DIADI[10]
   -------------------------------------------------------------------    -------------------
 
                          (clock clk rise edge)        0.000     0.000 r  <hidden>
                                                       0.000     0.000 r  clk
-                         net (fo=86527, unset)        0.280     0.280    satir[0].sutun[0].u_ps/mem_reg_0_63_105_107/WCLK
-                         RAMD64E                                      r  satir[0].sutun[0].u_ps/mem_reg_0_63_105_107/RAMB/CLK
+                         net (fo=38212, unset)        0.280     0.280    u_ps/clk
+                         RAMB36E1                                     r  u_ps/satir[0].mem_reg_1/CLKBWRCLK
                          clock pessimism              0.000     0.280    <hidden>
-                         RAMD64E (Hold_ramd64e_CLK_WADR1)
-                                                      0.258     0.538    satir[0].sutun[0].u_ps/mem_reg_0_63_105_107/RAMB
+                         RAMB36E1 (Hold_ramb36e1_CLKBWRCLK_DIADI[10])
+                                                      0.155     0.435    u_ps/satir[0].mem_reg_1
   -------------------------------------------------------------------
-                         required time                         -0.538    <hidden>
-                         arrival time                           0.664    <hidden>
+                         required time                         -0.435    <hidden>
+                         arrival time                           0.605    <hidden>
   -------------------------------------------------------------------
-                         slack                                  0.126    <hidden>
+                         slack                                  0.169    <hidden>
 
 
 
@@ -1097,37 +1117,37 @@ Waveform(ns):       { 0.000 2.500 }
 Period(ns):         5.000
 Sources:            { clk }
 
-Check Type        Corner  Lib Pin      Reference Pin  Required(ns)  Actual(ns)  Slack(ns)  Location  Pin
-Min Period        n/a     DSP48E1/CLK  n/a            1.538         5.000       3.462                satir[0].sutun[0].u_pe/satir[0].sutun[0].u_mac/u_dsp/CLK
-Min Period        n/a     DSP48E1/CLK  n/a            1.538         5.000       3.462                satir[0].sutun[0].u_pe/satir[0].sutun[1].u_mac/u_dsp/CLK
-Min Period        n/a     DSP48E1/CLK  n/a            1.538         5.000       3.462                satir[0].sutun[0].u_pe/satir[0].sutun[2].u_mac/u_dsp/CLK
-Min Period        n/a     DSP48E1/CLK  n/a            1.538         5.000       3.462                satir[0].sutun[0].u_pe/satir[1].sutun[0].u_mac/u_dsp/CLK
-Min Period        n/a     DSP48E1/CLK  n/a            1.538         5.000       3.462                satir[0].sutun[0].u_pe/satir[1].sutun[1].u_mac/u_dsp/CLK
-Min Period        n/a     DSP48E1/CLK  n/a            1.538         5.000       3.462                satir[0].sutun[0].u_pe/satir[1].sutun[2].u_mac/u_dsp/CLK
-Min Period        n/a     DSP48E1/CLK  n/a            1.538         5.000       3.462                satir[0].sutun[0].u_pe/satir[2].sutun[0].u_mac/u_dsp/CLK
-Min Period        n/a     DSP48E1/CLK  n/a            1.538         5.000       3.462                satir[0].sutun[0].u_pe/satir[2].sutun[1].u_mac/u_dsp/CLK
-Min Period        n/a     DSP48E1/CLK  n/a            1.538         5.000       3.462                satir[0].sutun[0].u_pe/satir[2].sutun[2].u_mac/u_dsp/CLK
-Min Period        n/a     DSP48E1/CLK  n/a            1.538         5.000       3.462                satir[0].sutun[10].u_pe/satir[0].sutun[0].u_mac/u_dsp/CLK
-Low Pulse Width   Slow    RAMD64E/CLK  n/a            0.768         2.500       1.732                satir[0].sutun[0].u_ps/mem_reg_0_63_0_2/RAMA/CLK
-Low Pulse Width   Fast    RAMD64E/CLK  n/a            0.768         2.500       1.732                satir[0].sutun[0].u_ps/mem_reg_0_63_0_2/RAMA/CLK
-Low Pulse Width   Slow    RAMD64E/CLK  n/a            0.768         2.500       1.732                satir[0].sutun[0].u_ps/mem_reg_0_63_0_2/RAMB/CLK
-Low Pulse Width   Fast    RAMD64E/CLK  n/a            0.768         2.500       1.732                satir[0].sutun[0].u_ps/mem_reg_0_63_0_2/RAMB/CLK
-Low Pulse Width   Slow    RAMD64E/CLK  n/a            0.768         2.500       1.732                satir[0].sutun[0].u_ps/mem_reg_0_63_0_2/RAMC/CLK
-Low Pulse Width   Fast    RAMD64E/CLK  n/a            0.768         2.500       1.732                satir[0].sutun[0].u_ps/mem_reg_0_63_0_2/RAMC/CLK
-Low Pulse Width   Slow    RAMD64E/CLK  n/a            0.768         2.500       1.732                satir[0].sutun[0].u_ps/mem_reg_0_63_0_2/RAMD/CLK
-Low Pulse Width   Fast    RAMD64E/CLK  n/a            0.768         2.500       1.732                satir[0].sutun[0].u_ps/mem_reg_0_63_0_2/RAMD/CLK
-Low Pulse Width   Slow    RAMD64E/CLK  n/a            0.768         2.500       1.732                satir[0].sutun[0].u_ps/mem_reg_0_63_102_104/RAMA/CLK
-Low Pulse Width   Fast    RAMD64E/CLK  n/a            0.768         2.500       1.732                satir[0].sutun[0].u_ps/mem_reg_0_63_102_104/RAMA/CLK
-High Pulse Width  Slow    RAMD64E/CLK  n/a            0.768         2.500       1.732                satir[0].sutun[0].u_ps/mem_reg_0_63_0_2/RAMA/CLK
-High Pulse Width  Fast    RAMD64E/CLK  n/a            0.768         2.500       1.732                satir[0].sutun[0].u_ps/mem_reg_0_63_0_2/RAMA/CLK
-High Pulse Width  Slow    RAMD64E/CLK  n/a            0.768         2.500       1.732                satir[0].sutun[0].u_ps/mem_reg_0_63_0_2/RAMB/CLK
-High Pulse Width  Fast    RAMD64E/CLK  n/a            0.768         2.500       1.732                satir[0].sutun[0].u_ps/mem_reg_0_63_0_2/RAMB/CLK
-High Pulse Width  Slow    RAMD64E/CLK  n/a            0.768         2.500       1.732                satir[0].sutun[0].u_ps/mem_reg_0_63_0_2/RAMC/CLK
-High Pulse Width  Fast    RAMD64E/CLK  n/a            0.768         2.500       1.732                satir[0].sutun[0].u_ps/mem_reg_0_63_0_2/RAMC/CLK
-High Pulse Width  Slow    RAMD64E/CLK  n/a            0.768         2.500       1.732                satir[0].sutun[0].u_ps/mem_reg_0_63_0_2/RAMD/CLK
-High Pulse Width  Fast    RAMD64E/CLK  n/a            0.768         2.500       1.732                satir[0].sutun[0].u_ps/mem_reg_0_63_0_2/RAMD/CLK
-High Pulse Width  Slow    RAMD64E/CLK  n/a            0.768         2.500       1.732                satir[0].sutun[0].u_ps/mem_reg_0_63_102_104/RAMA/CLK
-High Pulse Width  Fast    RAMD64E/CLK  n/a            0.768         2.500       1.732                satir[0].sutun[0].u_ps/mem_reg_0_63_102_104/RAMA/CLK
+Check Type        Corner  Lib Pin             Reference Pin  Required(ns)  Actual(ns)  Slack(ns)  Location  Pin
+Min Period        n/a     RAMB36E1/CLKARDCLK  n/a            2.095         5.000       2.905                u_ps/satir[0].mem_reg_0/CLKARDCLK
+Min Period        n/a     RAMB36E1/CLKBWRCLK  n/a            2.095         5.000       2.905                u_ps/satir[0].mem_reg_0/CLKBWRCLK
+Min Period        n/a     RAMB36E1/CLKARDCLK  n/a            2.095         5.000       2.905                u_ps/satir[0].mem_reg_1/CLKARDCLK
+Min Period        n/a     RAMB36E1/CLKBWRCLK  n/a            2.095         5.000       2.905                u_ps/satir[0].mem_reg_1/CLKBWRCLK
+Min Period        n/a     RAMB36E1/CLKARDCLK  n/a            2.095         5.000       2.905                u_ps/satir[0].mem_reg_10/CLKARDCLK
+Min Period        n/a     RAMB36E1/CLKBWRCLK  n/a            2.095         5.000       2.905                u_ps/satir[0].mem_reg_10/CLKBWRCLK
+Min Period        n/a     RAMB36E1/CLKARDCLK  n/a            2.095         5.000       2.905                u_ps/satir[0].mem_reg_11/CLKARDCLK
+Min Period        n/a     RAMB36E1/CLKBWRCLK  n/a            2.095         5.000       2.905                u_ps/satir[0].mem_reg_11/CLKBWRCLK
+Min Period        n/a     RAMB36E1/CLKARDCLK  n/a            2.095         5.000       2.905                u_ps/satir[0].mem_reg_12/CLKARDCLK
+Min Period        n/a     RAMB36E1/CLKBWRCLK  n/a            2.095         5.000       2.905                u_ps/satir[0].mem_reg_12/CLKBWRCLK
+Low Pulse Width   Slow    FDRE/C              n/a            0.350         2.500       2.150                satir[0].sutun[0].b_gec_reg[100]/C
+Low Pulse Width   Fast    FDRE/C              n/a            0.350         2.500       2.150                satir[0].sutun[0].b_gec_reg[100]/C
+Low Pulse Width   Slow    FDRE/C              n/a            0.350         2.500       2.150                satir[0].sutun[0].b_gec_reg[101]/C
+Low Pulse Width   Fast    FDRE/C              n/a            0.350         2.500       2.150                satir[0].sutun[0].b_gec_reg[101]/C
+Low Pulse Width   Slow    FDRE/C              n/a            0.350         2.500       2.150                satir[0].sutun[0].b_gec_reg[102]/C
+Low Pulse Width   Fast    FDRE/C              n/a            0.350         2.500       2.150                satir[0].sutun[0].b_gec_reg[102]/C
+Low Pulse Width   Slow    FDRE/C              n/a            0.350         2.500       2.150                satir[0].sutun[0].b_gec_reg[103]/C
+Low Pulse Width   Fast    FDRE/C              n/a            0.350         2.500       2.150                satir[0].sutun[0].b_gec_reg[103]/C
+Low Pulse Width   Slow    FDRE/C              n/a            0.350         2.500       2.150                satir[0].sutun[0].b_gec_reg[104]/C
+Low Pulse Width   Fast    FDRE/C              n/a            0.350         2.500       2.150                satir[0].sutun[0].b_gec_reg[104]/C
+High Pulse Width  Slow    FDRE/C              n/a            0.350         2.500       2.150                satir[0].sutun[0].b_gec_reg[100]/C
+High Pulse Width  Fast    FDRE/C              n/a            0.350         2.500       2.150                satir[0].sutun[0].b_gec_reg[100]/C
+High Pulse Width  Slow    FDRE/C              n/a            0.350         2.500       2.150                satir[0].sutun[0].b_gec_reg[101]/C
+High Pulse Width  Fast    FDRE/C              n/a            0.350         2.500       2.150                satir[0].sutun[0].b_gec_reg[101]/C
+High Pulse Width  Slow    FDRE/C              n/a            0.350         2.500       2.150                satir[0].sutun[0].b_gec_reg[102]/C
+High Pulse Width  Fast    FDRE/C              n/a            0.350         2.500       2.150                satir[0].sutun[0].b_gec_reg[102]/C
+High Pulse Width  Slow    FDRE/C              n/a            0.350         2.500       2.150                satir[0].sutun[0].b_gec_reg[103]/C
+High Pulse Width  Fast    FDRE/C              n/a            0.350         2.500       2.150                satir[0].sutun[0].b_gec_reg[103]/C
+High Pulse Width  Slow    FDRE/C              n/a            0.350         2.500       2.150                satir[0].sutun[0].b_gec_reg[104]/C
+High Pulse Width  Fast    FDRE/C              n/a            0.350         2.500       2.150                satir[0].sutun[0].b_gec_reg[104]/C
 
 
 

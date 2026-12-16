@@ -15,6 +15,7 @@
 | `master_controller_dizi.v` | Ana denetleyici (FSM), 16×16 dizi için (D85) |
 | `dizi_motoru.v` | Dizinin komut yürütücüsü (D91) |
 | `pe_dizi.v` | 16×16 PE dizisi (256 `pe_birlesik`) |
+| `psum_bellek.v` | 256 PE'nin Psum FIFO'ları, BRAM'da: satır başına bellek, ortak işaretçi (D111) |
 | `on_getirme.v` | Giriş ve ağırlık ön-getirme; GMS burada (Fig. 6/8, D78, D84) |
 | `grup_kurucu.v` | Satır başına SRU grubu kurucu (D76, D77); yalnız bileşen testi (`tb_grup_kurucu`), tam sistemde gruplamayı `dizi_motoru` yapar |
 | `veri_tamponu.v`, `agirlik_tamponu.v` | Çok bankalı veri ve ağırlık tamponları (D79–D82) |
@@ -28,7 +29,7 @@
 Vivado Tcl Console: `source C:/<repo yolu>/rtl/system_array/run_sim.tcl` (yalnız bazı testler için önce
 `set sadece {tb_sistem_dizi}`). Vektörler: [`golden/system_array/vectors/`](../../golden/system_array/vectors/) (ag1–ag6).
 
-Beklenen (29.11; XSIM'de davranışsal bölücüyle ve Ego'nun Vivado 2026.1 koşusunda gerçek `div_gen` IP'siyle): `tb_pe_dizi` 2.363.392/2.363.392 · `tb_grup_kurucu` 664/664 ·
+Beklenen (29.11; XSIM'de davranışsal bölücüyle ve Ego'nun Vivado 2026.1 koşusunda gerçek `div_gen` IP'siyle): `tb_pe_dizi` 2.329.600/2.329.600 (17.12'den beri; uyaran D111 kuralıyla kısıtlı, önce 2.363.392) · `tb_grup_kurucu` 664/664 ·
 `tb_on_getirme` 25.054.785/25.054.785 · `tb_dizi_motoru` 57.957/57.957 · `tb_fsm_dizi` 80.832/80.832 ·
 `tb_sistem_dizi` 65.142/65.142 (419.000 çevrim).
 
@@ -36,5 +37,5 @@ Beklenen (29.11; XSIM'de davranışsal bölücüyle ve Ego'nun Vivado 2026.1 ko�
 Sentez, zamanlama, güç ve GOPS: [`RESULTS.md`](../../RESULTS.md) (Table I/II).
 
 ## Bağımlılıklar
-`blocks/pe/` (`mac`, `mac_dsp`, `pe_birlesik`), `blocks/sru/` (bütün `.v`), `blocks/fe/`, `blocks/clu/`,
-`system_step4/psum_fifo.v`. Golden model: [`golden/system_array/`](../../golden/system_array/) (`dizi_golden.py`, `dizi_sistem_golden.py`).
+`blocks/pe/` (`mac`, `mac_dsp`, `pe_birlesik`), `blocks/sru/` (bütün `.v`), `blocks/fe/`, `blocks/clu/`
+(D111'den beri `system_step4/psum_fifo.v` kullanılmıyor). Golden model: [`golden/system_array/`](../../golden/system_array/) (`dizi_golden.py`, `dizi_sistem_golden.py`).

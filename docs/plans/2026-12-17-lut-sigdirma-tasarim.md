@@ -1,7 +1,7 @@
 # VC709'a sığdırma: GMS daraltma + Psum FIFO → BRAM (tasarım, 17.12.2026)
 
-> **Durum:** Tasarım, Ego onayı bekliyor. Onaydan sonra uygulama planı yazılır; kararlar DEVIATIONS'a D110 (GMS) ve D111
-> (Psum FIFO) olarak girer.
+> **Durum:** Onaylandı (Ego, 17.12) ve uygulandı: D110 (`c9bbbf9`), D111 (`02cfc1d`). Ölçülen toplam LUT 342.385 (%79,0),
+> BRAM 1.280 (%87,1); ayrıntı DEVIATIONS D110/D111. Plan: `2026-12-17-lut-sigdirma-plan.md`.
 > **Hazırlayan:** Claude (öneri, ölçüm betikleri, tahminler). Ölçümler bu belgedeki spike'lardan; LUT/BRAM tahminleri
 > `[Çıkarım]`. Danışmana: iki küçültme de Claude önerisi, Shao'dan gelmiyor.
 

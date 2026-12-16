@@ -1,7 +1,7 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
 ----------------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2026.1 (win64) Build 6511674 Tue Jun 16 11:02:23 MDT 2026
-| Date         : Thu Dec 17 00:39:43 2026
+| Date         : Thu Dec 17 02:40:55 2026
 | Host         : <host> running 64-bit major release  (build 9200)
 | Command      : report_utilization -file <repo>/rtl/system_array/sentez_cikti/kaynak_sistem_sentez.txt
 | Design       : sistem_dizi
@@ -31,13 +31,13 @@ Table of Contents
 +----------------------------+--------+-------+------------+-----------+-------+
 |          Site Type         |  Used  | Fixed | Prohibited | Available | Util% |
 +----------------------------+--------+-------+------------+-----------+-------+
-| Slice LUTs*                | 297479 |     0 |          0 |    433200 | 68.67 |
-|   LUT as Logic             | 296337 |     0 |          0 |    433200 | 68.41 |
+| Slice LUTs*                | 243920 |     0 |          0 |    433200 | 56.31 |
+|   LUT as Logic             | 242778 |     0 |          0 |    433200 | 56.04 |
 |   LUT as Memory            |   1142 |     0 |          0 |    174200 |  0.66 |
 |     LUT as Distributed RAM |   1128 |     0 |            |           |       |
 |     LUT as Shift Register  |     14 |     0 |            |           |       |
-| Slice Registers            |  28174 |     0 |          0 |    866400 |  3.25 |
-|   Register as Flip Flop    |  28174 |     0 |          0 |    866400 |  3.25 |
+| Slice Registers            |  28176 |     0 |          0 |    866400 |  3.25 |
+|   Register as Flip Flop    |  28176 |     0 |          0 |    866400 |  3.25 |
 |   Register as Latch        |      0 |     0 |          0 |    866400 |  0.00 |
 | F7 Muxes                   |   9635 |     0 |          0 |    216600 |  4.45 |
 | F8 Muxes                   |   2612 |     0 |          0 |    108300 |  2.41 |
@@ -64,7 +64,7 @@ Warning! For any ECO changes, please run place_design if there are unplaced inst
 | 0     |          Yes |           - |          Set |
 | 0     |          Yes |           - |        Reset |
 | 34    |          Yes |         Set |            - |
-| 28140 |          Yes |       Reset |            - |
+| 28142 |          Yes |       Reset |            - |
 +-------+--------------+-------------+--------------+
 
 
@@ -160,14 +160,14 @@ Warning! For any ECO changes, please run place_design if there are unplaced inst
 +----------+--------+---------------------+
 | Ref Name |  Used  | Functional Category |
 +----------+--------+---------------------+
-| LUT6     | 138579 |                 LUT |
-| LUT5     |  76597 |                 LUT |
-| LUT4     |  45364 |                 LUT |
-| LUT3     |  39350 |                 LUT |
-| FDRE     |  28140 |        Flop & Latch |
-| LUT1     |  25569 |                 LUT |
-| CARRY4   |  19299 |          CarryLogic |
-| LUT2     |  11822 |                 LUT |
+| LUT6     | 112290 |                 LUT |
+| LUT5     |  54581 |                 LUT |
+| LUT4     |  37361 |                 LUT |
+| LUT3     |  36727 |                 LUT |
+| FDRE     |  28142 |        Flop & Latch |
+| LUT1     |  17313 |                 LUT |
+| CARRY4   |  13411 |          CarryLogic |
+| LUT2     |  10277 |                 LUT |
 | MUXF7    |   9635 |               MuxFx |
 | MUXF8    |   2612 |               MuxFx |
 | RAMD32   |   1558 |  Distributed Memory |

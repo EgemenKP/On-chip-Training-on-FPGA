@@ -58,7 +58,7 @@ bağlanmamış noktalarda mühendislik tercihi, D-numarasıyla işaretlenip bura
 kayda geçirilir.
 
 **Yeni bir D maddesi eklerken:** Sıradaki boş numaradan devam et (şu an
-**D110**), asla eskisini silme veya numarayı tekrar kullanma — eski bir D
+**D112**), asla eskisini silme veya numarayı tekrar kullanma — eski bir D
 kapandıysa bile tarihi referans olarak dursun. Her madde: **ne, neden/kanıt,
 durum**. Kanıt seviyesini etiketle: `[PDF tam]` (makale metninden doğrudan),
 `[PDF şekil]` (yalnızca şekilden, daha zayıf), `[NITI GitHub]` (kod
@@ -87,7 +87,7 @@ Ayrıntı ve beklenen sayılar: [`rtl/README.md`](rtl/README.md). Eski özet tab
 | CLU stokastik yuvarlama | `rtl/blocks/clu_round/` | 💤 hazır, kullanılmıyor | `tb_stok_yuvarla` 40.960 | D57, D60 |
 | Adım 4: tek PE'li tam sistem | `rtl/system_step4/` | ⚠️ eski mimari, testli | 6 test (ör. `tb_sistem` 21.415) | D43–D56, D64–D67 |
 | Adım 5: 16×16 dizili tam sistem | `rtl/system_array/` | ✅ güncel sistem | 6 test (ör. `tb_sistem_dizi` 65.142, 419.000 çevrim) | D72–D86, D90–D100, D103–D107, D109 (Final Model aritmetiği, 16–17.12) |
-| Sentez (VC709, 200 MHz hedefi) | `rtl/system_array/sentez_cikti/` | ⚠️ sığmıyor: LUT %102,9 (D109 ile; önce %100,7), WNS −11,85 ns (~59 MHz) | sentez sonrası, place & route yok | D103–D107, D109; `RESULTS.md` |
+| Sentez (VC709, 200 MHz hedefi) | `rtl/system_array/sentez_cikti/` | ✅ sığıyor (sentez): LUT %79,0, BRAM %87,1 (D110/D111 ile; önce %102,9), WNS −11,85 ns (~59 MHz) | sentez sonrası, place & route yok | D103–D107, D109–D111; `RESULTS.md` |
 | GOPS modeli | `golden/system_array/gops_modeli.py` | ✅ RTL'in komut izine komut komut eşit | etkin 54,4 GOPS | D108 |
 | CIFAR-10 training (Fig. 9) | `training/` | ✅ 200 epoch int8 (ağırlık deposu int8 + 4 kesir biti) %73,9, teşhis ayarlarıyla ve m_u 5 → 4 → 3; bayraksız (D109 öncesi bit-exact, m_u 2 → 1) %21,63; Final Model (D109 sonrası bit-exact) T %84,99 ± 0,17; float %83,9 | `kontrol_hizli` ve 4 `kontrol_*` PASS | D87–D89, D101, D102 (ve ekleri), D109 |
 
@@ -109,7 +109,7 @@ kullanılmadı.
 | D8 | Son kaydırmada düz yuvarlama | geçerli (D60 ile yeniden) | D57 (stokastik, 02.11) → D60 (yeniden en yakına, 03.11) | CLU |
 | D9 | int8 aralığı simetrik −127..127 | geçerli | D59 (doymasız SRU −128 üretebilir; ReLU ve CLU −128'i doğru işler) | CLU |
 | D10/D14 | PE: MAC mux'larının her modda seçtiği | geçerli | — | PE |
-| D12/D17 | Psum FIFO derinliği/genişliği | geçerli (derinlik 64; açıkça kapatılmadı) | D74 (PE içinde, 128 bit × 64), D94/D97 (64'ün yettiğinin gerekçesi) | PE |
+| D12/D17 | Psum FIFO derinliği/genişliği | geçerli (derinlik 64; açıkça kapatılmadı) | D74 (PE içinde, 128 bit × 64), D94/D97 (64'ün yettiğinin gerekçesi), D111 (BRAM'da) | PE |
 | D13 | `mac.v`'nin `sel` kodlaması | geçerli (Egemen'in referans PE'lerinde) | D105 (`pe_birlesik` `mac_dsp`'nin Z seçicisini kullanır) | PE |
 | D15 | Satır başı mux'un girişleri | geçerli | — | PE |
 | D16 | Mux zamanlaması, boşaltma çevrimleri | geçerli | — | PE |
@@ -169,7 +169,7 @@ kullanılmadı.
 | D71 | LMS'te −2^31'in mutlak değeri için 33 bit | geçerli | — | `final/` düzeltmeleri |
 | D72 | FP/BP'de satırlara çıkış satırı | geçerli | — | Adım 5 |
 | D73 | WG'de satırlara giriş kanalı | açık (soru) | D73 eki (hata sütun hattından) | Adım 5 |
-| D74 | Psum FIFO PE'nin içinde, 128 bit × 64 | geçerli | D94, D98 | Adım 5 |
+| D74 | Psum FIFO PE'nin içinde, 128 bit × 64 | geçerli (mantıkta; fiziksel yer D111) | D94, D98, D111 | Adım 5 |
 | D75 | MAC'ler DSP'de | geçerli | D105 (DSP48E1 Z seçicisi) | Adım 5 |
 | D76 | Dizide SRU grubu | geçerli | — | Adım 5 |
 | D77 | Grup kurucu: son grup bekletme | bilgi (bileşen testi) | tam sistemde kullanılmıyor, D83 | Adım 5 |
@@ -199,6 +199,8 @@ kullanılmadı.
 | D107 | LMS'in B'si G'ye register üzerinden | geçerli | — | Adım 5c |
 | D108 | GOPS: komut başına çevrim modeli | geçerli | — | Adım 6 |
 | D109 | Final Model aritmetiği golden/RTL'e (g LMS 7, a/e LMS RTN, Alg. 1 NITI alt yarısı) | geçerli (16×16 sistemde) | D24, D33, D40, D61'i değiştirir | Adım 6 |
+| D110 | GMS yuvarlayıcısı 8 bit girişli (`sr8_round`), davranış aynı | geçerli | — | Adım 6 |
+| D111 | Psum FIFO'ları BRAM'da (`psum_bellek`: satır başına bellek, ortak işaretçi) | geçerli (16×16 sistemde) | D74'ün fiziksel yeri | Adım 6 |
 
 ---
 
@@ -1976,6 +1978,49 @@ eğitimin FPGA'da mı yazılım modelinde mi yapıldığı metinde yazmıyor. NI
   testlerinde ve Adım 4'te (parametre varsayılanı 0) aynen geçerli; 16×16 sistemde yerlerini D109 aldı.
 - **Durum:** Ego'nun kararı (16.12, "uygulamaya geçelim"); danışmana sunulacak. Taslak: `docs/plans/2026-12-16-d109-taslagi.md`.
   Hazırlayan Claude; sayısal sonuçlar Ego'nun koşuları; Shao/NITI atıflarını Ego makaleden kontrol edecek.
+
+### D110 — GMS yuvarlayıcısı 8 bit girişli (`sr8_round`); davranış aynı
+> **Özet:** Shao GMS'in donanımını ayrıntılandırmıyor → GMS'in girişi LMS'in 8 bitlik çıkışı olduğu için yuvarlayıcı 32 bit yerine 8 bitlik girişle kuruldu; davranış bütün girdi uzayında bit bit aynı, LUT dörtte bire indi (mühendislik tercihi, ölçüm). Durum: geçerli.
+- **Ne:** `gms_group16`'nın 16 şeridi `stochastic_round` (32 bitlik `q32`, işaretle genişletilmiş giriş) yerine
+  `rtl/blocks/sru/sr8_round.v`'yi kullanır: 9 bitlik büyüklük, `bp ≥ 9` ve `h ≥ 9` için koruma (bütün büyüklük kesirli kısma
+  düşer). `ALT_NITI` parametresi aynı. `gms_group16`'nın portları değişmedi; blok testleri, Adım 4 ve 16×16 sistem aynı
+  modülü kullanır. LMS'in yuvarlayıcısı (`stochastic_round`) değişmedi.
+- **Shao ne diyor:** GMS tampondan PE'ye giden yolda yapılıyor (Fig. 6, D78) `[PDF şekil]`; GMS yuvarlayıcısının bit genişliği
+  ve yapısı yok (sayfa/şekil Ego kontrol edecek).
+- **Neden / kanıt:** VC709'a sığmak (D109 sonrası LUT %102,9). `[Ölçüldü]` `tb_sr8_esdeger`: v = −128…127, bp = 0…31,
+  ALT_NITI 0/1 → 16.384/16.384 aynı; ALT_NITI bilerek karıştırılınca fark yakalanıyor (spike, 17.12). Etki alanındaki
+  21 test (blocks/sru 9, system_step4 6, system_array 6) beklenen sayılarla PASS.
+- **Maliyet / kazanç `[Ölçüldü]`** (17.12, zamanlamaya duyarlı sentez, `flatten none`): GMS grubu 4.454 → 1.126 LUT
+  (bağlam içinde); `on_getirme` 87.861 → 34.615; sistem parçası 297.479 → 243.920 (**−53.559**). FF, BRAM, DSP aynı;
+  WNS −11,849 ns aynı (yol CLU → bölücü).
+- **Durum:** Claude'un önerisi, Ego'nun onayı (17.12; tasarım `docs/plans/2026-12-17-lut-sigdirma-tasarim.md`).
+
+### D111 — Psum FIFO'ları BRAM'da: satır başına bellek, ortak işaretçi, saatli okuma (D74'ün fiziksel yeri)
+> **Özet:** Shao Psum FIFO'yu PE'nin içinde çiziyor (Fig. 2) ama belleğin türünü vermiyor → 256 FIFO'nun işaretçileri hep aynı olduğu için mantıkta PE başına FIFO korunup fiziksel olarak tek modülde, satır başına bir BRAM'da toplandı; LUTRAM 44k → 0, BRAM +456 tile (mühendislik tercihi, ölçüm). Durum: geçerli (16×16 sistemde).
+- **Ne:** `rtl/system_array/psum_bellek.v`: tek işaretçi seti (yaz/oku/doluluk), satır başına `(* ram_style = "block" *)`
+  bellek (16 PE × 128 bit = 2.048 bit × 64), PE (r,c)'nin kaydı satır r belleğinin `[128c +: 128]` dilimi. Baş kayıt saatli
+  okunur (FWFT: okuma adresi bir sonraki baş). Yönlendirme yok: bir kenarda yazılan kayıt o kenarda baş olduysa çıkış bir
+  çevrim eskidir; kayıt en erken iki kenar sonra kullanılabilir. **Koruma:** o çevrimde baş kullanılırsa (`ps_oku` ya da
+  `ps_sec`, FIFO boş değilken) yapışkan `gecersiz` bayrağı kalkar, `pe_dizi` onu `ps_tasma`'ya VEYA'lar. `pe_dizi`'nin
+  portları değişmedi. `rtl/system_step4/psum_fifo.v` (Adım 4) değişmedi.
+- **Shao ne diyor:** PE "nine MACs, several multiplexers, and a partial sum (Psum) FIFO queue" içeriyor (III-A), Fig. 2'de
+  FIFO PE'nin içinde `[PDF tam]`. Belleğin türü, boyutu yok. Table I'deki 24.704 LUTRAM'ın Psum FIFO'larından gelip
+  gelmediği yazmıyor `[Çıkarım]`.
+- **Shao'dan sapma:** mantıkta yok (her PE'nin kendi kuyruğu, D74); fiziksel olarak FIFO PE'nin dışında, satırın ortak
+  belleğinde. Table I karşılaştırmasında BRAM satırı Shao'dan uzaklaşıyor (896'ya karşı 1.280).
+- **Neden / kanıt:** VC709'a sığmak. `[Ölçüldü]` spike (17.12): BRAM davranışlı model (çarpışmada X) ile `tb_dizi_motoru`,
+  `tb_fsm_dizi`, `tb_sistem_dizi` PASS, X kullanımı 0 → motorun zamanlaması (D98 BP s2 boşaltması dahil) yazılan kaydı en
+  erken iki çevrim sonra kullanıyor. Gerçek modülle system_array 6/6 PASS, bayrak hiç kalkmadı. `tb_pe_dizi`'nin kendi
+  rastgele uyaranı bu kurala uyacak şekilde kısıtlandı (beklenen 2.363.392 → 2.329.600); aynı uyaran eski `psum_fifo` ile de
+  2.329.600/2.329.600 PASS; eski uyaranla yeni modül FAIL + `ps_tasma = 1` (bayrak ihlali yakalıyor).
+  Sınır: güvence 6 test ağına dayanıyor (en çok 48 kanal, batch 4); daha büyük ağlarda bayrak ihlali raporlar, düzeltmez.
+- **Maliyet / kazanç `[Ölçüldü]`** (17.12, "dizi" parçası): LUT 148.214 → 98.465 (**−49.749**; LUTRAM 44.032 → 0, 256 kopya
+  işaretçi mantığı da kalktı); FF 40.192 → 34.981; BRAM 0 → 456 tile (448 RAMB36 + 16 RAMB18; satır başına 28 + 1);
+  `psum_bellek` 414 LUT, 165 FF. `pe_dizi` tek başına WNS +1,000 → +0,954 ns.
+- **Toplam (D110 + D111):** LUT 342.385 (**%79,0**; önce 445.693, %102,9), BRAM 1.280 tile (%87,1), FF 63.157, DSP 2.354.
+  Place & route yapılmadı.
+- **Not:** BRAM 512 derinlikli; derinlik 64'ten (D74, D12) büyütülse bile BRAM sayısı değişmez (açık nokta olarak kalır).
+- **Durum:** Claude'un önerisi, Ego'nun onayı (17.12; tasarım `docs/plans/2026-12-17-lut-sigdirma-tasarim.md`).
 
 ---
 
