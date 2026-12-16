@@ -32,6 +32,7 @@ da henüz golden/RTL'de değil.
 | 04.12 | [t200 tohum 2](plans/2026-12-04-t200-tohum2.md) | Ana sonucun 200 epoch seed farkı? | T 74,50 (seed 1: 74,07) → 74,29 ± 0,22 | ✅ | Köprü deneyi |
 | 04–09.12 | [Köprü deneyi](plans/2026-12-04-kopru-fark-tablosu.md) | int8 ↔ float açığı NITI'den ayrıldığımız hangi yerden? Shao'ya en yakın öğrenen ayar hangisi? | NITI modu C1-200 84,31 ± 0,14 ≈ float; C2d-200 T 84,99 ± 0,17 (2 seed); Shao'nun Alg. 1 alt yarısı bu rejimde öğrenmeyi bozuyor | ✅ C2d 2 seed [Kesin] | Final Model; golden/RTL'ye taşıma kararı (açık) |
 | 08.12 | [Parametre karşılaştırma tablosu](denetim/2026-12-08-parametre-tablosu.md) | Ağ ve eğitim parametrelerinin Shao et al., NITI ve bu çalışmadaki karşılıkları; testlerde kullanılan Python dosyaları | Üç yapılandırma, aritmetik farklar, kod satırları | ⚠️ taslak (Shao/NITI değerleri makaleden okunacak) | — |
+| 16.12 | [D109 taslağı](plans/2026-12-16-d109-taslagi.md) | Final Model'in üç ayarı golden/RTL'e nasıl taşınır, neye mal olur? | g LMS 7, a/e LMS RTN, Alg. 1 NITI alt yarısı; ~+1,5–3k LUT tahmini; D24, D33, D40, D61'i değiştirir | ⚠️ taslak, Ego + danışman onayı bekliyor | DEVIATIONS'a yazma, RTL uygulaması |
 
 ## Durum işaretleri
 
