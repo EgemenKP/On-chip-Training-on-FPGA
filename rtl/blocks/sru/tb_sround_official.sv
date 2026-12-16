@@ -5,7 +5,7 @@ module tb_sround_official;
     reg [4:0] bp;
     wire signed [7:0] q_out;
     wire tasma;
-    stochastic_round dut(.q32(q32), .bp(bp), .q_out(q_out), .tasma(tasma));
+    stochastic_round dut(.q32(q32), .bp(bp), .rtn(1'b0), .q_out(q_out), .tasma(tasma));
 
     integer fd, r, cfg[0:3], N, i;
     integer exp_q, exp_t;

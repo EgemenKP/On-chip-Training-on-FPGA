@@ -188,7 +188,7 @@ module on_getirme #(
     genvar gk;
     generate
         for (gk = 0; gk < NB; gk = gk + 1) begin : gms
-            gms_group16 u_gms (
+            gms_group16 #(.ALT_NITI(1)) u_gms (   // D109: Alg. 1 alt yarısı NITI
                 .lms_in_flat(v_oku_veri[134*gk +: 128]),
                 .l_in(v_oku_veri[134*gk + 128 +: 6]),
                 .G(gms_G),

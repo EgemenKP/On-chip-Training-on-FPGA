@@ -22,7 +22,9 @@
 //   tek SRU bu klasorde (hedef girisi + 64 grup). Egemen'in 16 gruplu asli: ../../../rtl/sru/.
 `timescale 1ns/1ps
 
-module sru_array (
+module sru_array #(
+    parameter D109 = 0          // D109 (16.12): Final Model aritmetiği; 16x16 sistemin testi 1 verir
+) (
     input  wire         clk,
     input  wire         rst,
     input  wire [2:0]   hedef,      // 7 (a, e) ya da m_u (g); is boyunca sabit
@@ -58,7 +60,7 @@ module sru_array (
             assign B_out_valid[i] = B_out_valid_i;
             assign B_out_flat[i*6 +: 6] = B_out_i;
 
-            sru_channel u_sru (
+            sru_channel #(.D109(D109)) u_sru (
                 .clk(clk), .rst(rst), .hedef(hedef),
                 .push_group(push_group_all[i]),
                 .group_in_flat(group_in_flat_all[i*16*32 +: 16*32]),

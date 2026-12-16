@@ -29,6 +29,10 @@ HEDEF_G = "m_u"         # K2a (Ömer, 31.10): g32 SRU'dan hedef m_u bitle geçer
 WU_DOYMA = True         # K2b (Ömer, 31.10): w - g sonucu ±127'ye doyurulur (NITI int8_clip)
 GMS_WU_ONCESI = True    # K3  (Claude, Ömer'in "Shao'ya en uygun olanı seç" talimatıyla, 31.10):
                         #     g'ye ağırlık güncellemeden önce GMS de uygulanır
+D109 = False            # D109 (16.12, Final Model): True iken LMS hedefi her işte 7 (g'nin m_u'ya inişi GMS'te;
+                        #     G = B_global - m_u değişmez) ve a/e'nin LMS'i (hedef == 7) en yakına yuvarlama
+                        #     (rtn_yuvarla). Alg. 1'in alt yarısı ayrıca SRU.ALT_YARI = "niti". Varsayılan False:
+                        #     blok ve Adım 4 golden'ı değişmez; 16x16 sistemin golden'ı (dizi_golden) True yapar.
 
 KLASOR = "vectors"
 
@@ -95,14 +99,28 @@ def lms_hedefli(grup, hedef):
         if abs(x) > M_yerel:
             M_yerel = abs(x)
     B_yerel = SRU.B(M_yerel)              # D28: bit_length
-    l = max(0, B_yerel - hedef)           # NITI: b - m_u bit kaydırma (Alg. 1 satır 13)
+    l = max(0, B_yerel - (7 if D109 else hedef))   # NITI: b - m_u bit kaydırma (Alg. 1 satır 13); D109: hep 7
+    yuvarla = rtn_yuvarla if (D109 and hedef == 7) else SRU.sru_yuvarla   # D109: a/e en yakına, g Alg. 1
     cikislar = []
     tasmalar = []
     for x in grup:
-        c, t = SRU.sru_yuvarla(x, l)      # Shao Alg. 1 (SRU kararlarıyla)
+        c, t = yuvarla(x, l)              # Shao Alg. 1 (SRU kararlarıyla) ya da D109'da a/e için RTN
         cikislar.append(c)
         tasmalar.append(t)
     return cikislar, tasmalar, M_yerel, B_yerel, l
+
+
+def rtn_yuvarla(q32, bp):
+    """D109: en yakına yuvarlama (NITI RoundShift; training/hizli_model.round_shift ile aynı).
+    İşaret-büyüklük: |q32| >> bp, atılan en üst bit 1 ise +1; sonuç ±127'ye kırpılır.
+    Dönüş: (cikis8, tasma); tasma = kırpmadan önce büyüklük 128'e ulaştı."""
+    isaret = -1 if q32 < 0 else 1
+    m = abs(q32)
+    q = m >> bp
+    if bp > 0:
+        q += (m >> (bp - 1)) & 1
+    tasma = 1 if q >= 128 else 0
+    return isaret * min(q, 127), tasma
 
 
 def agirlik_guncelle(w, g8):
@@ -128,8 +146,8 @@ def wu_katman(g_gruplar, w_gruplar, m_u):
     G = max(0, B_global - hedef)              # katmanın toplam kaydırması
     sonuclar = []
     for (g8_lms, tasma_lms, M, B_yerel, l), w_grup in zip(lms_sonuc, w_gruplar):
-        if hedef <= 6:                        # hedef <= 6 iken |q| en fazla 2^hedef <= 64: taşma olamaz
-            assert sum(tasma_lms) == 0
+        if hedef <= 6 and not D109:           # hedef <= 6 iken |q| en fazla 2^hedef <= 64: taşma olamaz
+            assert sum(tasma_lms) == 0        # (D109'da LMS hedefi 7: a/e gibi 128'e ulaşıp sarabilir)
         if GMS_WU_ONCESI:
             d = SRU.gms_kaydirma_miktari(G, l, B_global, B_yerel)   # SRU-a8: Δ = G - l
             g8 = []

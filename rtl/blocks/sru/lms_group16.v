@@ -15,7 +15,12 @@
 //   tek SRU bu klasorde (hedef girisi + 64 grup). Egemen'in 16 gruplu asli: ../../../rtl/sru/.
 `timescale 1ns/1ps
 
-module lms_group16 (
+// D109 (16.12.2026, Final Model): D109 = 1 iken LMS hedefi her iste 7 (g'nin m_u'ya inisi GMS'te; G'yi hesaplayan
+//   birim hedef girisini m_u olarak almaya devam eder), hedef == 7 (a, e) iken yuvarlama en yakina, Alg. 1'in alt
+//   yarisi NITI'ninki. D109 = 0 eski davranis (blok ve Adim 4 testleri).
+module lms_group16 #(
+    parameter D109 = 0
+) (
     input  wire signed [16*32-1:0] group_in_flat,
     input  wire        [2:0]       hedef,      // 7 (a, e) ya da m_u (g)
     output wire signed [16*8-1:0]  group_out_flat,
@@ -50,13 +55,15 @@ module lms_group16 (
     wire [5:0] B;
     bit_length32 u_bl (.m(max_abs[31:0]), .b(B));
     assign B_out = B;
-    assign l_out = (B > {3'b000, hedef}) ? (B - {3'b000, hedef}) : 6'd0;
+    wire [2:0] lms_hedef = D109 ? 3'd7 : hedef;
+    wire       rtn       = D109 ? (hedef == 3'd7) : 1'b0;
+    assign l_out = (B > {3'b000, lms_hedef}) ? (B - {3'b000, lms_hedef}) : 6'd0;
 
     wire signed [7:0] gout [0:15];
     wire              gtasma[0:15];
     generate
         for (i = 0; i < 16; i = i + 1) begin : round_inst
-            stochastic_round u_sr (.q32(gin[i]), .bp(l_out[4:0]),
+            stochastic_round #(.ALT_NITI(D109)) u_sr (.q32(gin[i]), .bp(l_out[4:0]), .rtn(rtn),
                                     .q_out(gout[i]), .tasma(gtasma[i]));
             assign group_out_flat[i*8 +: 8] = gout[i];
             assign tasma_flat[i] = gtasma[i];

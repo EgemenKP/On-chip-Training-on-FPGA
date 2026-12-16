@@ -89,11 +89,20 @@ def main():
         if a:
             aglar.append(a)
     hepsi = True
-    for ag in aglar:
-        h = karsilastir(ag)
-        kanal = [k["cout"] for k in ag["katmanlar"]]
-        print(f"[{ag['ad']}] kanallar {kanal}, batch {ag['batch']}: " + ("BIT BIT AYNI" if not h else "FARK: " + ", ".join(h)))
-        hepsi = hepsi and not h
+    # D109 (16.12): dizi golden'ı varsayılan olarak Final Model aritmetiğinde (dizi_golden.py başı). İki aritmetik de
+    # sınanır: D109 (bugünkü RTL; egit.py'de --g_lms 7 --ae round --alt niti) ve D109 öncesi (egit.py'nin varsayılanları).
+    modlar = [("D109", True, "niti", 7, "round"), ("D109 oncesi", False, "shao", None, "alg1")]
+    for ad, d109, alt, g_lms, ae in modlar:
+        DG.FE.D109, DG.SRU.ALT_YARI = d109, alt
+        H.G_LMS, H.YUVARLAMA_AE, H.ALT_YARI = g_lms, ae, alt
+        print(f"-- {ad}: golden D109={d109}, ALT_YARI={alt}; hizli G_LMS={g_lms}, YUVARLAMA_AE={ae}")
+        for ag in aglar:
+            h = karsilastir(ag)
+            kanal = [k["cout"] for k in ag["katmanlar"]]
+            print(f"[{ag['ad']}] kanallar {kanal}, batch {ag['batch']}: " + ("BIT BIT AYNI" if not h else "FARK: " + ", ".join(h)))
+            hepsi = hepsi and not h
+    DG.FE.D109, DG.SRU.ALT_YARI = True, "niti"
+    H.G_LMS, H.YUVARLAMA_AE, H.ALT_YARI = None, "alg1", "shao"
     S.ag_kur(S.AG1)
     print("SONUC kontrol_hizli:", "PASS" if hepsi else "FAIL")
 

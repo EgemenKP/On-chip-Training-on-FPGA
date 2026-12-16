@@ -3,7 +3,9 @@
 > **Durum:** ✅ Güncel. Sıfırdan 200 epoch int8 VGG16-like (forward, backward ve gradyanlar int8; ağırlık deposu int8 + 4 kesir biti):
 > test **%73,9**; aynı ağın float training'i %83,9.
 > **Önemli:** %73,9 golden/RTL'de olmayan üç ayarla alındı (`--goruntu_G`, `--ae round`, `--guncelleme kesir --kesir 4`; aşağıdaki
-> bayrak tablosu). Bayraksız `--mod int --ag vgg16like` donanımın bit-exact modelidir; onunla VGG16-like 200 epoch'ta test %21,63'te kaldı (06–07.11,
+> bayrak tablosu). **D109 (16–17.12):** 16×16 sistemin golden/RTL'i artık `--g_lms 7 --ae round --alt niti` ile bit-exact (Final Model,
+> T %84,99 ± 0,17); bayraksız hâl D109 öncesi aritmetiktir, önceki koşuların komutları anlamını korusun diye varsayılanlar değişmedi.
+> Bayraksız `--mod int --ag vgg16like` D109 öncesi donanımın bit-exact modeliydi; onunla VGG16-like 200 epoch'ta test %21,63'te kaldı (06–07.11,
 > `--mu 2`, m_u 2 → 1; `RESULTS.md` Fig. 9 bölümü). Aynı int8 aritmetiğiyle NITI'nin kendi ağı vggsmall7 30 epoch'ta %76,45'e ulaştı
 > (batch 128); bu ağın max-pool ve FC katmanları RTL'de yok (D39, D101), yani bu sonuç aritmetiğin öğrenebildiğini gösterir, donanımın
 > kendisini değil.
@@ -27,7 +29,8 @@
 ## `egit.py` bayrakları
 
 "golden/RTL" sütunu: bayrağın varsayılanı golden modelle ve RTL'le bit-exact mı (`kontrol_hizli.py` bayraksız hâli `dizi_golden.py`'ye karşı
-doğrular). Teşhis değerleri golden/RTL'in varsayılan yolunda yok (RTL'de hiç yok; `--alt niti` ve `--doyma`'nın karşılığı golden'da `sru_golden.py`'nin
+doğrular). D109'dan sonra (16–17.12) RTL'in aritmetiği `--g_lms 7 --ae round --alt niti`; `kontrol_hizli.py` iki aritmetiği de sınar.
+Teşhis değerleri golden/RTL'in varsayılan yolunda yok (RTL'de hiç yok; `--alt niti` ve `--doyma`'nın karşılığı golden'da `sru_golden.py`'nin
 anahtarları olarak duruyor).
 
 **Ağ ve çalıştırma**

@@ -49,7 +49,7 @@ module tb_grup_kurucu_govde;
         .push_group_all(push), .group_in_flat_all(grup), .group_n_all(grup_n), .last_group_all(last)
     );
 
-    sru_array u_sru (
+    sru_array #(.D109(1)) u_sru (   // D109: 16x16 sistemin aritmetiği
         .clk(clk), .rst(rst), .hedef(hedef),
         .push_group_all(push), .group_in_flat_all(grup), .group_n_all(grup_n), .last_group_all(last),
         .group_out_valid_all(o_gecerli), .group_out_flat_all(o_grup), .group_out_n_all(o_n),

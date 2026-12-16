@@ -7,7 +7,10 @@
 import argparse
 import time
 
-from kontrol_hizli import karsilastir
+from kontrol_hizli import karsilastir, DG, H
+
+# D109 (16.12): dizi golden'ı Final Model aritmetiğinde; hizli_model aynı ayarlara çekilir (egit.py: --g_lms 7 --ae round
+# --alt niti). --eski: D109 öncesi aritmetik (golden ve hizli_model'in eski varsayılanları).
 
 KANAL = [(3, 64, 1), (64, 64, 1), (64, 128, 2), (128, 128, 1), (128, 256, 2), (256, 256, 1), (256, 256, 1),
          (256, 512, 2), (512, 512, 1), (512, 512, 1), (512, 512, 2), (512, 512, 1), (512, 512, 1)]
@@ -26,7 +29,12 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--katman", type=int, default=len(KANAL))
     ap.add_argument("--h0", type=int, default=8, help="giriş boyu; son katmana 1x1 ya da 2x2 ulaşmalı")
+    ap.add_argument("--eski", action="store_true", help="D109 öncesi aritmetiği sına")
     a = ap.parse_args()
+    if a.eski:
+        DG.FE.D109, DG.SRU.ALT_YARI = False, "shao"
+    else:
+        H.G_LMS, H.YUVARLAMA_AE, H.ALT_YARI = 7, "round", "niti"
     t0 = time.time()
     g = ag(a.katman, a.h0)
     h = karsilastir(g)

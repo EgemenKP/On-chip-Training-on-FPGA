@@ -296,7 +296,7 @@ module dizi_motoru #(
     genvar gi;
     generate
         for (gi = 0; gi < NB; gi = gi + 1) begin : lms
-            lms_group16 u_lms (.group_in_flat(P_grup[512*gi +: 512]), .hedef(hedef),
+            lms_group16 #(.D109(1)) u_lms (.group_in_flat(P_grup[512*gi +: 512]), .hedef(hedef),   // D109: Final Model
                                .group_out_flat(lms_c8[128*gi +: 128]), .tasma_flat(),
                                .l_out(lms_l[6*gi +: 6]), .B_out(lms_B[6*gi +: 6]));
         end

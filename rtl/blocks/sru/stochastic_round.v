@@ -23,9 +23,17 @@
 // ============================================================================
 `timescale 1ns/1ps
 
-module stochastic_round (
+// D109 (16.12.2026, Final Model):
+//   ALT_NITI = 1 : Alg. 1 satir 6'nin alt yarisi f[bp/2-1, 0] (h bit, NITI Alg. 3); 0 = Shao'nun yazimi (h+1 bit).
+//   rtn = 1      : en yakina yuvarlama (NITI RoundShift): |q32| >> bp, atilan en ust bit 1 ise +1, sonuc +-127'ye
+//                  kirpilir (golden fe_golden.rtn_yuvarla). Yalnizca a/e'nin LMS'i kullanir; GMS ve g icin 0.
+//   Varsayilanlar (ALT_NITI = 0, rtn = 0) D109 oncesi davranisin aynisi.
+module stochastic_round #(
+    parameter ALT_NITI = 0
+) (
     input  wire signed [31:0] q32,
     input  wire        [4:0]  bp,      // 0..25 yeterli
+    input  wire               rtn,
     output wire signed [7:0]  q_out,
     output wire                tasma
 );
@@ -39,6 +47,7 @@ module stochastic_round (
     reg [31:0] top, bot;
     reg [31:0] qext;
     reg signed [8:0] q_signed;   // -256..255 araligini rahat tasir
+    reg              tasma_r;
 
     always @(*) begin
         sign = q32[31];
@@ -59,18 +68,26 @@ module stochastic_round (
         // kullanilmiyorlar ama atanmadiklari icin sentez latch cikariyordu.
         top = 32'd0;
         bot = 32'd0;
-        if (eff_bp != 0) begin
+        if (rtn) begin                              // D109: en yakina (bp = 0'da kayip bit yok)
+            qext = (bp != 5'd0 && mag[bp - 5'd1]) ? (q + 1) : q;
+        end else if (eff_bp != 0) begin
             top = f_full >> h;                       // ust yari, h bit
-            bot = f_full & ((32'd1 << (h+1)) - 32'd1); // SRU-a1=shao: alt yari h+1 bit
+            if (ALT_NITI)
+                bot = f_full & ((32'd1 << h) - 32'd1);     // D109: alt yari h bit (NITI)
+            else
+                bot = f_full & ((32'd1 << (h+1)) - 32'd1); // SRU-a1=shao: alt yari h+1 bit
             qext = (top > bot) ? (q + 1) : q;
         end else begin
             qext = q;
         end
 
+        tasma_r = (qext >= 9'd128);
+        if (rtn && tasma_r) qext = 32'd127;          // D109: RTN +-127'ye kirpar (Alg. 1 sarar, D59)
+
         q_signed = sign ? -$signed({1'b0,qext[8:0]}) : $signed({1'b0,qext[8:0]});
     end
 
-    assign tasma = (qext >= 9'd128);
+    assign tasma = tasma_r;
     assign q_out = q_signed[7:0];   // SRU-a3: doyma yok, dogal 8-bit sarma
 
 endmodule

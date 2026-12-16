@@ -33,7 +33,13 @@ import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(
 import sistem_golden as S
 from sistem_golden import PE, SRU, FE, FAZ_FP, FAZ_BP, FAZ_WG
 
-DR = 16                 # dizinin satır sayısı
+# D109 (16.12, Final Model): 16x16 sistemin aritmetiği. LMS hedefi her işte 7 (g'nin m_u'ya inişi GMS'te), a/e'nin LMS'i
+# en yakına yuvarlama, Alg. 1 satır 6'nın alt yarısı f[bp/2 - 1, 0]. Blok ve Adım 4 golden'ı (ayrı süreçlerde) değişmez.
+# Bu iki satırı False / "shao" yapmak D109 öncesi aritmetiği verir (training/kontrol_hizli.py ikisini de sınar).
+FE.D109 = True
+SRU.ALT_YARI = "niti"
+
+DR = 16                # dizinin satır sayısı
 DC = 16                 # dizinin sütun sayısı
 PS_DERINLIK = 64        # D74: PE başına Psum FIFO derinliği (kayıt)
 SRU_MAKS_GRUP = 64      # D63: SRU kanalı başına bir işteki en çok grup

@@ -5,7 +5,7 @@
 > **Ne:** 16×16 PE dizili sistemin bir training adımı (FP + CLU + BP + WG + weight update) için bit-exact modeli, FSM'in üretmesi
 > gereken komut listesi, tampon içerikleri; ayrıca çevrim ve GOPS modelleri.
 > **Shao'daki karşılığı:** III-D, Fig. 8 (s. 258); GOPS için Table II. **RTL:** [`rtl/system_array/`](../../rtl/system_array/).
-> **İlgili kararlar:** D72–D93 (dizi ve sistem), D94–D107 (donanımlaştırma, VGG ölçeği), D108 (GOPS).
+> **İlgili kararlar:** D72–D93 (dizi ve sistem), D94–D107 (donanımlaştırma, VGG ölçeği), D108 (GOPS), D109 (Final Model aritmetiği: `dizi_golden.py` başında `FE.D109 = True`, `SRU.ALT_YARI = "niti"`).
 
 ## Golden modeller
 

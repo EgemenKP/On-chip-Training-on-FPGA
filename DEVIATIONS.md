@@ -58,7 +58,7 @@ bağlanmamış noktalarda mühendislik tercihi, D-numarasıyla işaretlenip bura
 kayda geçirilir.
 
 **Yeni bir D maddesi eklerken:** Sıradaki boş numaradan devam et (şu an
-**D109**), asla eskisini silme veya numarayı tekrar kullanma — eski bir D
+**D110**), asla eskisini silme veya numarayı tekrar kullanma — eski bir D
 kapandıysa bile tarihi referans olarak dursun. Her madde: **ne, neden/kanıt,
 durum**. Kanıt seviyesini etiketle: `[PDF tam]` (makale metninden doğrudan),
 `[PDF şekil]` (yalnızca şekilden, daha zayıf), `[NITI GitHub]` (kod
@@ -81,15 +81,15 @@ Ayrıntı ve beklenen sayılar: [`rtl/README.md`](rtl/README.md). Eski özet tab
 | Blok / sistem | Bugünkü yolu | Durum | Testler (29.11) | Kararlar |
 |---|---|---|---|---|
 | PE (9 MAC, 6 mod) | `rtl/blocks/pe/` | ✅ güncel (`pe_birlesik`, MAC'ler DSP48E1'de) | 7 testbench × 2 kaynak seti, hepsi `HATALI=0` | D10–D23, D69, D104, D105 |
-| SRU (LMS + GMS) | `rtl/blocks/sru/` | ✅ güncel (doymasız, hedef girişli, 64 grup) | 8 testbench PASS (ör. `tb_sround_official` 2.297) | D24–D37, D59, D61, D63, D70, D71 |
+| SRU (LMS + GMS) | `rtl/blocks/sru/` | ✅ güncel (doymasız, hedef girişli, 64 grup) | 8 testbench PASS (ör. `tb_sround_official` 2.297) | D24–D37, D59, D61, D63, D70, D71, D109 (16×16'da parametreyle) |
 | CLU | `rtl/blocks/clu/` | ✅ güncel (son >>4 en yakına yuvarlama) | `tb_clu` 40/40 | D1–D9, D60, D62 |
 | Function engine (ReLU, weight update, `fe_top`) | `rtl/blocks/fe/` | ✅ güncel | `tb_relu` 196.608, `tb_wu` 65.536, `tb_fe_top` 456.144 | D39–D42, D62 |
 | CLU stokastik yuvarlama | `rtl/blocks/clu_round/` | 💤 hazır, kullanılmıyor | `tb_stok_yuvarla` 40.960 | D57, D60 |
 | Adım 4: tek PE'li tam sistem | `rtl/system_step4/` | ⚠️ eski mimari, testli | 6 test (ör. `tb_sistem` 21.415) | D43–D56, D64–D67 |
-| Adım 5: 16×16 dizili tam sistem | `rtl/system_array/` | ✅ güncel sistem | 6 test (ör. `tb_sistem_dizi` 65.142, 419.000 çevrim) | D72–D86, D90–D100, D103–D107 |
+| Adım 5: 16×16 dizili tam sistem | `rtl/system_array/` | ✅ güncel sistem | 6 test (ör. `tb_sistem_dizi` 65.142, 419.000 çevrim) | D72–D86, D90–D100, D103–D107, D109 (Final Model aritmetiği, 16–17.12) |
 | Sentez (VC709, 200 MHz hedefi) | `rtl/system_array/sentez_cikti/` | ⚠️ sığmıyor: LUT %100,7, WNS −11,85 ns (~59 MHz) | sentez sonrası, place & route yok | D103–D107; `RESULTS.md` |
 | GOPS modeli | `golden/system_array/gops_modeli.py` | ✅ RTL'in komut izine komut komut eşit | etkin 54,4 GOPS | D108 |
-| CIFAR-10 training (Fig. 9) | `training/` | ✅ 200 epoch int8 (ağırlık deposu int8 + 4 kesir biti) %73,9, teşhis ayarlarıyla ve m_u 5 → 4 → 3; bayraksız (bit-exact, m_u 2 → 1) %21,63; float %83,9 | `kontrol_hizli` ve 4 `kontrol_*` PASS | D87–D89, D101, D102 (ve ekleri) |
+| CIFAR-10 training (Fig. 9) | `training/` | ✅ 200 epoch int8 (ağırlık deposu int8 + 4 kesir biti) %73,9, teşhis ayarlarıyla ve m_u 5 → 4 → 3; bayraksız (D109 öncesi bit-exact, m_u 2 → 1) %21,63; Final Model (D109 sonrası bit-exact) T %84,99 ± 0,17; float %83,9 | `kontrol_hizli` ve 4 `kontrol_*` PASS | D87–D89, D101, D102 (ve ekleri), D109 |
 
 ## D dizini
 
@@ -119,7 +119,7 @@ kullanılmadı.
 | D21 | WG birikiminin int32'ye sığması, batch üst sınırı | geçerli (ölçüldü) | D21'in güvenli sınırı batch 130; D103 batch'i 256'ya çıkardı; batch 256'da taşma olmadığı ölçüldü (D102 eki) | PE |
 | D22 | FC katmanlarının PE'ye eşlenmesi | değişti | D101 (FC yok, son katman s2 conv) | PE |
 | D23 | İlk katmanda −128 girişi | geçerli | — | PE |
-| D24 | SRU-a1: Alg. 1 alt yarı (kanıt) | geçerli | — | SRU |
+| D24 | SRU-a1: Alg. 1 alt yarı (kanıt) | değişti (16×16 sistemde; blok/Adım 4'te geçerli) | D109 | SRU |
 | D25 | SRU-a2: tek bp (kanıt) | geçerli | — | SRU |
 | D26 | SRU-a3: 128 durumu (kanıt) | geçerli (D38'de değişti, D59'da geri döndü) | D38 → D59 | SRU |
 | D27 | bp = max(0, B − 7) | geçerli | hedef m_u için D40 | SRU |
@@ -128,14 +128,14 @@ kullanılmadı.
 | D30 | "Grup" tanımı | geçerli (daraltıldı) | D63 (64 grup), D76 (dizide grup) | SRU |
 | D31 | SRU-a8: Δ = G − ℓ (kanıt) | geçerli | — | SRU |
 | D32 | Ölçek üssü s_çıkış = s_giriş + G | geçerli | — | SRU |
-| D33 | a ve e için yuvarlama Alg. 1 | geçerli (donanımda) | training'deki `--ae round` teşhis ayarı, D102 ekleri | SRU |
+| D33 | a ve e için yuvarlama Alg. 1 | değişti (16×16 sistemde; blok/Adım 4'te geçerli) | training'deki `--ae round` teşhis ayarı, D102 ekleri; D109 | SRU |
 | D34 | İki aşama ≠ tek aşama (beklenen fark) | bilgi | — | SRU |
 | D35 | WG çıktıları (g) SRU'dan geçiyor mu | değişti (kapandı) | D40 | SRU |
 | D36 | Max Regs yalnız B saklar | geçerli | RTL'deki hâli D49 | SRU |
 | D37 | Küçük Δ'da Alg. 1 kesme gibi | bilgi | — | SRU |
 | D38 | SRU-a3: 128 → ±127 doyma | değişti | D59 | Sistem (02–03.11) |
 | D39 | Pooling birimi yok | geçerli | D101 | Sistem (02–03.11) |
-| D40 | Gradyan SRU'dan m_u hedefiyle | geçerli | RTL'i D61 | Sistem (02–03.11) |
+| D40 | Gradyan SRU'dan m_u hedefiyle | değişti (16×16 sistemde LMS 7, m_u GMS'te) | RTL'i D61; D109 | Sistem (02–03.11) |
 | D41 | w − g ±127'ye doyurulur | geçerli | — | Sistem (02–03.11) |
 | D42 | GMS bütün tüketicilerden önce | geçerli | dizide yeri D78, D100 | Sistem (02–03.11) |
 | D43 | Test ağı: 1 PE; son katman 3×3 conv | Adım 4 | dizili sistem D72–D93 | Sistem (02–03.11) |
@@ -156,7 +156,7 @@ kullanılmadı.
 | D58 | BP s2 akışları ve dolgu: golden doğrulaması | bilgi | — | Sistem (02–03.11) |
 | D59 | SRU-a3: doyma yok | geçerli | — | Adım 3 |
 | D60 | D8: en yakına yuvarlama | geçerli | — | Adım 3 |
-| D61 | SRU'ya hedef girişi | geçerli | D70 (tek SRU) | Adım 3 |
+| D61 | SRU'ya hedef girişi | geçerli (16×16 sistemde hedef yalnız G'yi ve a/e–g ayrımını belirler) | D70 (tek SRU); D109 | Adım 3 |
 | D62 | CLU'nun "hazır" sinyali: sabit gecikme | geçerli | — | Adım 3 |
 | D63 | SRU tamponu 64 grup | Adım 4 | dizide GMS tamponu yok, D83 | Adım 3 |
 | D64 | Entegrasyonun arayüz sözleşmesi | Adım 4 | — | Adım 4 |
@@ -198,6 +198,7 @@ kullanılmadı.
 | D106 | Motorda zamanlama: P aşaması | geçerli | — | Adım 5c |
 | D107 | LMS'in B'si G'ye register üzerinden | geçerli | — | Adım 5c |
 | D108 | GOPS: komut başına çevrim modeli | geçerli | — | Adım 6 |
+| D109 | Final Model aritmetiği golden/RTL'e (g LMS 7, a/e LMS RTN, Alg. 1 NITI alt yarısı) | geçerli (16×16 sistemde) | D24, D33, D40, D61'i değiştirir | Adım 6 |
 
 ---
 
@@ -1918,6 +1919,60 @@ eğitimin FPGA'da mı yazılım modelinde mi yapıldığı metinde yazmıyor. NI
 - **Sınırlama:** Bütün verinin çip üstünde olduğu varsayılır (VGG16-like batch 256 gerçekte 824 RAMB36'ya sığmaz;
   harici bellek modeli yok, Shao da anlatmıyor). GOPS/W için güç: Faz 4'ün `report_power`'ı (henüz yok).
 - **Durum:** Claude, 06.11.
+
+### D109 — Final Model aritmetiği golden/RTL'e: g LMS hedefi 7, a/e LMS'inde RTN, Alg. 1 satır 6'da NITI alt yarısı (D24, D33, D40/D61'i değiştirir)
+> **Özet:** Shao a ve e için de Alg. 1'i ve satır 6'da f[bp/2, 0] alt yarısını yazıyor, m_u'dan hiç söz etmiyor → gradyanın LMS hedefi 7 bit (m_u'ya GMS'te inilir), a ve e'nin LMS aşaması en yakına yuvarlama, Alg. 1'in alt yarısı f[bp/2 − 1, 0] seçildi; çünkü donanımın önceki aritmetiği VGG16-like'ı 200 epoch'ta %21,6'da bırakırken bu üç ayarla aynı ağ 2 seed'de %84,99'a ulaşıyor (makaleden sapma, ölçüm). Durum: geçerli (16×16 sistemde).
+- **Ne:** SRU'nun üç davranışı değişir; ağ, grup tanımı (D76), batch boyunca ortak G, ağırlık güncellemesi (`w − g8`, ±127),
+  m_u takvimi (2 → 1) ve diğer bütün bloklar aynı kalır.
+  1. **g için LMS hedefi 7:** WG gradyanında LMS kaydırması `l = max(0, B − 7)`; ortak üs `G = max(0, B_max − m_u)`
+     değişmez; GMS kaydırması `Δ = G − l`. Gradyan yine en çok m_u bitle ağırlığa ulaşır. `l ≥ 0` olduğu için `Δ ≤ G`.
+  2. **a ve e için LMS'te en yakına yuvarlama (RTN):** atılan en üst bit 1 ise büyüklük 1 artar (işaret-büyüklük), sonuç
+     ±127'ye kırpılır. GMS aşaması Alg. 1 kalır; gradyanın LMS'i Alg. 1 kalır.
+  3. **Alg. 1 satır 6'nın alt yarısı f[bp/2 − 1, 0]:** alt maske h + 1 yerine h bit; Alg. 1'in kullanıldığı her yerde
+     (gradyanın LMS'i, bütün GMS'ler).
+- **Shao ne diyor:**
+  - Alg. 1 (PDF s. 3, basılı s. 256) a, e ve g için tek yuvarlama algoritması olarak anlatılıyor; satır 6'da alt yarı
+    f[bp/2, 0] `[PDF tam]` (D24, D33).
+  - LMS'in hedef bit genişliği ve m_u Shao'da yok; gradyanın m_u hedefi NITI'den alınmıştı (D40, D61) `[NITI GitHub]`.
+  - NITI'de a ve e için RoundShift (en yakına), g için PstoShift; PstoShift'in alt yarısı f[bp/2 − 1, 0] (NITI Alg. 3)
+    `[PDF tam]`; NITI'de iki aşama yok (tensör başına tek üs).
+- **Shao'dan sapma (açıkça):** (2) ve (3) Shao'nun metnine aykırı. (1) Shao'nun vermediği bir parametrenin seçimi; NITI'nin
+  seçimi de değil (NITI tek aşamada doğrudan m_u bite iniyor). NITI burada hakem değil, gerekçe ölçülen öğrenme kaybı.
+  `[Çıkarım, kontrol edilmedi]` Shao'nun Alg. 1'i NITI'nin PstoShift'inin aktarımı olduğu için satır 6'daki fark bir yazım
+  farkı olabilir; Shao'nun metninde bunu gösteren bir şey yok.
+- **Neden / kanıt:** `[Ölçüldü]` CIFAR-10, VGG16-like (D87, D101), batch 256, 200 epoch, m_u 2 → 1, `training/egit.py --mod int`.
+  T = son 10 epoch (191–200) ortalama test doğruluğu.
+
+  | Yapılandırma | T | Seed | Kaynak |
+  |---|---|---|---|
+  | Önceki golden/RTL (bayraksız, bit-exact) | %20,70 (son epoch %21,63) | 1 | `results/vgg16like_int` |
+  | Bu madde ("Final Model": `--g_lms 7 --ae round --alt niti`) | **%84,99 ± 0,17** (85,16 / 84,81) | 2 | `results/kopru_c2d_200`, `kopru_c2d_200_t2` |
+  | NITI modu (tek aşama, tensör başına üs) | %84,31 ± 0,14 | 2 | `results/kopru_c1_200`, `kopru_c1_200_t2` |
+  | Float32, aynı ağ | %83,96 | 1 | `results/vgg16like_float200` |
+
+  Her ayarın payı (30 epoch, Final Model'den tek ayar geri alınarak; tek seed, geçici): satır 6'yı Shao'ya geri almak →
+  öğrenmiyor, ep12–13'te ölü kanal alarmıyla durdu (C2f, C2m); a/e'yi Alg. 1'e geri almak → ep5'te çöktü (C2g); g LMS
+  hedefini m_u'ya geri almak → %60,07, NITI modunun 73,00 ± 1,23'üne göre ~−13 puan (C2a; hedef 7 ile 70,31 ± 1,52, C2d).
+  Ayrıntı: `docs/plans/2026-12-04-kopru-fark-tablosu.md`. Mekanizma ölçülmedi; aday `[Çıkarım]`: Shao alt yarısının sıfıra
+  doğru −0,26…−0,38 LSB sapması (D24).
+- **Uygulama (16–17.12, `d109-final-model` dalı):**
+  - Golden: `fe_golden.D109` bayrağı (LMS hedefi 7, hedef 7 iken `rtn_yuvarla`) ve `sru_golden.ALT_YARI = "niti"`;
+    ikisini yalnız `golden/system_array/dizi_golden.py` açar. Blok ve Adım 4 golden'ı ile vektörleri değişmedi.
+    `system_array/vectors` yeniden üretildi.
+  - RTL: `stochastic_round` `ALT_NITI` parametresi + `rtn` girişi; `lms_group16` `D109` parametresi (LMS hedefi 7,
+    `rtn = (hedef == 7)`; hedef girişi WG'de m_u olduğundan seçim işin türünü verir); `gms_group16` `ALT_NITI`;
+    `sru_channel`/`sru_array` `D109` geçişi. Varsayılanlar 0 (eski davranış); 16×16 sistemde `dizi_motoru` (LMS),
+    `on_getirme` (GMS) ve `tb_grup_kurucu` 1 verir. `global_max_reducer16` WG'de m_u almaya devam eder.
+  - `training/`: `egit.py`'nin varsayılanları değişmedi (önceki koşuların `kaynak.txt` komutları aynı anlamı korusun);
+    RTL'in aritmetiği `--g_lms 7 --ae round --alt niti`. `kontrol_hizli` iki aritmetiği de sınar (6 ağ × 2, bit bit aynı),
+    `kontrol_vgg_olcek` varsayılan D109, `--eski` önceki aritmetik (ikisi de PASS) `[Ölçüldü]`.
+- **Maliyet `[Çıkarım, sentezlenmedi]`:** (3) alt maskede tek satır; (1) LMS'te sabit hedef, LUT ~0; (2) LMS'in 256
+  şeridinde RTN seçeneği ve ±127 kırpma, ~+1,5–3k LUT. BRAM, DSP, tampon kelimesi, G register'ları değişmez. Sığmama
+  (LUT %100,7) bu maddeden bağımsız (`RESULTS.md` §1).
+- **Değiştirdiği maddeler:** D24 (alt yarı), D33 (a/e yuvarlaması), D40 ve D61 (gradyanın LMS hedefi). Bu maddeler blok
+  testlerinde ve Adım 4'te (parametre varsayılanı 0) aynen geçerli; 16×16 sistemde yerlerini D109 aldı.
+- **Durum:** Ego'nun kararı (16.12, "uygulamaya geçelim"); danışmana sunulacak. Taslak: `docs/plans/2026-12-16-d109-taslagi.md`.
+  Hazırlayan Claude; sayısal sonuçlar Ego'nun koşuları; Shao/NITI atıflarını Ego makaleden kontrol edecek.
 
 ---
 

@@ -25,7 +25,8 @@
 
 module sru_channel #(
     parameter MAX_GROUPS = 64,
-    parameter PW         = 7     // grup sayaçlarının genişliği: MAX_GROUPS (64) sığmalı
+    parameter PW         = 7,    // grup sayaçlarının genişliği: MAX_GROUPS (64) sığmalı
+    parameter D109       = 0     // D109 (16.12): Final Model aritmetiği (lms_group16, gms_group16); 0 = eski
 ) (
     input  wire               clk,
     input  wire                rst,
@@ -58,7 +59,7 @@ module sru_channel #(
     wire signed [16*8-1:0] lms_out_flat;
     wire [15:0] lms_tasma_flat;
     wire [5:0]  lms_l, lms_B;
-    lms_group16 u_lms (.group_in_flat(group_in_flat), .hedef(hedef), .group_out_flat(lms_out_flat),
+    lms_group16 #(.D109(D109)) u_lms (.group_in_flat(group_in_flat), .hedef(hedef), .group_out_flat(lms_out_flat),
                         .tasma_flat(lms_tasma_flat), .l_out(lms_l), .B_out(lms_B));
 
     assign B_out_valid = push_group && (faz == FAZ_LMS);
@@ -75,7 +76,7 @@ module sru_channel #(
     wire        [5:0]      gms_l   = buf_l[rd_ptr];
     wire signed [16*8-1:0] gms_out_flat_c;
     wire        [15:0]     gms_tasma_c;
-    gms_group16 u_gms (.lms_in_flat(gms_in), .l_in(gms_l), .G(G),
+    gms_group16 #(.ALT_NITI(D109)) u_gms (.lms_in_flat(gms_in), .l_in(gms_l), .G(G),
                         .group_out_flat(gms_out_flat_c), .tasma_flat(gms_tasma_c));
 
     assign busy = (faz == FAZ_GMS);

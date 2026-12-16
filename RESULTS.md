@@ -8,7 +8,7 @@
 > yollar (`final/...`) için `DEVIATIONS.md` sonundaki eşleme tablolarına bakın.
 
 Hedef (Ego, 06.11): Shao'nun kurduğu sistemi birebir gerçekleyip makalenin üç çıktısına (Table I, Table II, Fig. 9) en
-yakın sonucu almak; NITI yalnızca Shao'nun sessiz kaldığı yerde hakem. Kararların kaydı: `DEVIATIONS.md` (D1–D108).
+yakın sonucu almak; NITI yalnızca Shao'nun sessiz kaldığı yerde hakem. Kararların kaydı: `DEVIATIONS.md` (D1–D109).
 Etiketler: `[Ölçüldü]` araçla ölçülen sayı; `[Çıkarım]` makalede yazmayan, bizim yorumumuz; `[Bekliyor]` henüz yok.
 
 ## 1. Table I — VC709 (XC7VX690T) kaynak kullanımı
@@ -96,7 +96,8 @@ Aşağıdaki tablo 06–07.11'deki ilk durumdur (tarihsel; bayraksız, yani dona
 4. Harici bellek / DDR yok; VGG ölçeği veri çip üstüne sığmaz (D103).
 5. Komutlar sırayla, yükleme ile hesap örtüşmüyor (D50) → etkin GOPS düşük (D108).
 6. Fig. 9'daki %73,9 golden/RTL'de olmayan üç ayarla (görüntü başına G, a/e round, kesir 4 bitli ağırlık) ve m_u 5 → 4 → 3 takvimiyle
-   alındı; donanımın bit-exact modeliyle (m_u 2 → 1) %21,63.
+   alındı; donanımın bit-exact modeliyle (m_u 2 → 1) %21,63. 16–17.12: Final Model'in aritmetiği (%84,99 ± 0,17, 2 seed) golden/RTL'e
+   taşındı (D109); Fig. 9'un yeni karşılığı odur, Table I/II sentezi D109'la henüz tekrarlanmadı.
 7. Açık sorular: WG'nin dizide açılımı (D73); CLU'nun son >>4'ü Shao'da çizilmemiş (D5).
 8. RTL'in bit-exact doğruluğu test ağlarında (ag1–ag6; en çok 48 kanal, batch 4) gösterildi; VGG16-like ölçeği yalnız `hizli_model` ↔
    golden karşılaştırmasıyla sınandı; 54,4 GOPS çevrim modelinin tahmini (D103, D108). Ayarlar ve run'lar: [`training/README.md`](training/README.md).

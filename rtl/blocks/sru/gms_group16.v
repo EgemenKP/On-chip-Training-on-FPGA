@@ -5,7 +5,10 @@
 // ============================================================================
 `timescale 1ns/1ps
 
-module gms_group16 (
+// D109 (16.12.2026): ALT_NITI = 1 iken Alg. 1'in alt yarisi NITI'ninki (16x16 sistemde 1). GMS her zaman Alg. 1.
+module gms_group16 #(
+    parameter ALT_NITI = 0
+) (
     input  wire signed [16*8-1:0] lms_in_flat,
     input  wire [5:0]             l_in,
     input  wire [5:0]             G,
@@ -29,7 +32,7 @@ module gms_group16 (
     wire              gtasma[0:15];
     generate
         for (i = 0; i < 16; i = i + 1) begin : round_inst
-            stochastic_round u_sr (.q32(lin_ext[i]), .bp(delta[4:0]),
+            stochastic_round #(.ALT_NITI(ALT_NITI)) u_sr (.q32(lin_ext[i]), .bp(delta[4:0]), .rtn(1'b0),
                                     .q_out(gout[i]), .tasma(gtasma[i]));
             assign group_out_flat[i*8 +: 8] = gout[i];
             assign tasma_flat[i] = gtasma[i];
