@@ -15,7 +15,7 @@ Etiketler: `[Ölçüldü]` araçla ölçülen sayı; `[Çıkarım]` makalede yaz
 
 | Kaynak | Shao | Bizim | Not |
 |---|---|---|---|
-| LUT | 171.248 (%39,5) | 436.340 (%100,7) | `[Ölçüldü]` zamanlamaya duyarlı sentez, `flatten none`, D107 dahil: pe_dizi 148.214 + sistem 288.126 (hızlı sentezde 274.397; toplam 422.611, %97,6) |
+| LUT | 171.248 (%39,5) | 445.693 (%102,9) | `[Ölçüldü]` zamanlamaya duyarlı sentez, `flatten none`, D107 ve D109 dahil: pe_dizi 148.214 + sistem 297.479 (17.12). D109 öncesi (07.11): sistem 288.126, toplam 436.340 (%100,7); hızlı sentezde 274.397, toplam 422.611 (%97,6) |
 | LUTRAM | 24.704 | 45.174 | `[Ölçüldü]` pe_dizi 44.032 (256 PE'nin Psum FIFO'ları) + sistem 1.142 |
 | FF | 143.565 | 68.368 | `[Ölçüldü]` pe_dizi 40.192 + sistem 28.176 |
 | BRAM (36 Kb tile) | 896 | 824 | `[Ölçüldü]` 816 RAMB36 + 16 RAMB18; tampon boyu Shao'da yok, Table I'e yakın seçildi (D103, `[Çıkarım]`) |
@@ -23,7 +23,7 @@ Etiketler: `[Ölçüldü]` araçla ölçülen sayı; `[Çıkarım]` makalede yaz
 
 - Kaynak raporlar: [`rtl/system_array/sentez_cikti/`](rtl/system_array/sentez_cikti/) (`kaynak_dizi_sentez.txt` + `kaynak_sistem_sentez.txt`; blok
   ayrıntısı `kaynak_hiyerarsi_*`). İki parçalı sentez: `pe_dizi` tek başına + sistem (`pe_dizi` kara kutu); toplam = toplam.
-- Sentez sonrası rapor; place & route yapılmadı (LUT %100,7: tasarım VC709'a sığmıyor; yerleştirme için hedef ~%85).
+- Sentez sonrası rapor; place & route yapılmadı (LUT %102,9 (D109 öncesi %100,7): tasarım VC709'a sığmıyor; yerleştirme için hedef ~%85).
 - LUT farkının büyük kalemleri (D103–D106 ölçümü, 06.11 hızlı sentez): 16 LMS ≈ 97k, ön-getirme + 16 GMS 86k, motor 68k (izlenen
   07.11 raporunda 98k, 86k, 81k). Shao'nun
   bu bloklar için ayrıntı vermemesi yüzünden farkın tam nedeni bilinmiyor `[Çıkarım]`.
@@ -89,7 +89,7 @@ Aşağıdaki tablo 06–07.11'deki ilk durumdur (tarihsel; bayraksız, yani dona
 - Ağın sonu: son max-pool + FC, Shao'nun kuralıyla tek s2 conv (D101) `[Çıkarım]`.
 
 ## 4. Bilinen sınırlamalar
-1. Yerleştirme (place & route) yok; Table I sentez sonrası. LUT %100,7: tasarım VC709'a sığmıyor (yerleştirme için hedef ~%85).
+1. Yerleştirme (place & route) yok; Table I sentez sonrası. LUT %102,9 (D109 öncesi %100,7): tasarım VC709'a sığmıyor (yerleştirme için hedef ~%85).
 2. 200 MHz tutmuyor: WNS −11,85 ns (~59 MHz); en kötü yol CLU → bölücü IP'si (68 mantık seviyesi). Shao CLU için "multi-stage pipelines"
    yazıyor; bizim CLU'da bu yolda register yok. Sınırlama olarak yazıldı (D107).
 3. Pooling birimi yok (D39); ağın sonu s2 conv (D101). VGG16 (max-pool'lu) referansı yalnızca yazılımda (hizli_model'in maxpool/FC yolu).

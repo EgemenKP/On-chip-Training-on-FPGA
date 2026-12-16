@@ -14,7 +14,7 @@ Donanımlaştırma (Adım 5c, D94–D107): döngü sırası, register'lı komut 
 BP s2 çıkışları PE FIFO'sunda, tek GMS takımı, bank tarafında yazma, gereksiz sıfırlama kapıları yok, MAC seçicisi DSP48E1'de,
 pipeline aşaması.
 
-**Sentez** (VC709, 200 MHz hedefi, 07.11): LUT 436.340 (%100,7; Shao 171.248), BRAM 824 tile = 816 RAMB36 + 16 RAMB18 (Shao 896),
+**Sentez** (VC709, 200 MHz hedefi; sistem parçası 17.12, D109 dahil): LUT 445.693 (%102,9; D109 öncesi 436.340, %100,7; Shao 171.248), BRAM 824 tile = 816 RAMB36 + 16 RAMB18 (Shao 896),
 DSP 2.354 (Shao 2.324).
 WNS −11,85 ns (~59 MHz; en kötü yol CLU → bölücü). Güç ≈ 24,3 W (vektörsüz tahmin; Shao 16,27). Etkin 54,4 GOPS (D108;
 Shao 771). Ayrıntı: [`RESULTS.md`](RESULTS.md); raporlar [`rtl/system_array/sentez_cikti/`](rtl/system_array/sentez_cikti/).
@@ -72,7 +72,7 @@ davranışsal bölücüyle ve Ego'nun Vivado 2026.1 koşusunda gerçek `div_gen`
 
 Ayrıntı ve kaynaklar: [`RESULTS.md`](RESULTS.md) §4, [`DEVIATIONS.md`](DEVIATIONS.md).
 
-1. **VC709'a sığmıyor:** sentez sonrası LUT %100,7; place & route yapılmadı (D107 Faz 4 ölçümü).
+1. **VC709'a sığmıyor:** sentez sonrası LUT %102,9 (D109'la; önce %100,7); place & route yapılmadı (D107 Faz 4 ölçümü).
 2. **200 MHz tutmuyor:** WNS −11,85 ns, ~59 MHz; en kötü yol CLU → bölücü, bizim CLU'da bu yolda register yok (Shao CLU için "multi-stage pipelines" yazıyor; D107).
 3. **Harici bellek (DDR) yok:** VGG ölçeğinde veri ve ağırlıklar çip üstü tampona sığmaz (D103).
 4. **Max-pool ve FC donanımda yok:** ağın sonu s2 conv (D39, D101); max-pool/FC'li ağlar yalnız yazılımda.

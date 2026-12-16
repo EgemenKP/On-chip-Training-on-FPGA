@@ -2,7 +2,9 @@
 
 > **Durum:** ✅ `RESULTS.md` Table I ve Table II'deki sentez sayılarının kaynağı.
 > **Ne:** `sentez.tcl`'in son çalıştırmasının Vivado 2026.1 raporları (parça xc7vx690tffg1761-2, VC709; saat 5,000 ns = 200 MHz).
-> **Tarih:** dizi parçası 06.11.2026, sistem parçası ve güç raporları 07.11.2026; ikisi de RTL'in son değişikliğinden sonra alındı.
+> **Tarih:** dizi parçası 06.11.2026, güç raporları 07.11.2026 (D109 öncesi). **Sistem parçasının kaynak ve zamanlama raporları 17.12.2026, D109
+> dahil** (`set hizli 0`, `set duzlestir none`, `set guc 0`); D109 `pe_dizi`'ye dokunmadığı için dizi parçası yeniden koşulmadı.
+> D109 öncesi sistem raporları ve checkpoint git dışında `d108son_` önekiyle duruyor.
 > 29.11'deki klasör taşımasından beri `sentez.tcl` yeniden çalıştırılmadı: rapor başlıklarındaki dosya yolları o günün yoludur
 > (`<repo>/final/rtl/dizi/...` = bugünkü `rtl/system_array/...`). Rapor başlıklarındaki bilgisayar adı `<host>`, yerel klasör
 > `<repo>` olarak gizlendi; sayılar değiştirilmedi.
@@ -21,8 +23,8 @@ Place & route yapılmadı; sayılar sentez sonrasıdır.
 
 | Dosya | İçerik | RESULTS'taki yeri |
 |---|---|---|
-| `kaynak_dizi_sentez.txt`, `kaynak_sistem_sentez.txt` | `report_utilization` | Table I: LUT 148.214 + 288.126, LUTRAM 44.032 + 1.142, FF 40.192 + 28.176, BRAM tile 0 + 824 (sistemde 816 RAMB36 + 16 RAMB18), DSP 2.304 + 50 |
-| `kaynak_hiyerarsi_dizi_sentez.txt`, `kaynak_hiyerarsi_sistem_sentez.txt` | `report_utilization -hierarchical -hierarchical_depth 3` | Blok başına LUT. Bu (07.11) raporda: motorun kendi mantığı 80.750, 16 LMS 16 × 6.146 = 98.336, ön-getirme + 16 GMS 86.069. RESULTS Table I notundaki 97k / 86k / 68k 06.11'deki hızlı sentezden (D106) |
+| `kaynak_dizi_sentez.txt`, `kaynak_sistem_sentez.txt` | `report_utilization` | Table I: LUT 148.214 + 297.479 (D109 öncesi + 288.126), LUTRAM 44.032 + 1.142, FF 40.192 + 28.176, BRAM tile 0 + 824 (sistemde 816 RAMB36 + 16 RAMB18), DSP 2.304 + 50 |
+| `kaynak_hiyerarsi_dizi_sentez.txt`, `kaynak_hiyerarsi_sistem_sentez.txt` | `report_utilization -hierarchical -hierarchical_depth 3` | Blok başına LUT. Sistem raporu (17.12, D109): motorun kendi mantığı 81.045, 16 LMS 16 × 6.600 = 105.600, ön-getirme + 16 GMS 87.861 (07.11'de 80.750, 16 × 6.146 = 98.336, 86.069). RESULTS Table I notundaki 97k / 86k / 68k 06.11'deki hızlı sentezden (D106) |
 | `zamanlama_dizi_sentez.txt`, `zamanlama_sistem_sentez.txt` | `report_timing_summary -max_paths 10` | Table II: WNS −11,849 ns (sistem; en kötü yol CLU → bölücü), `pe_dizi` tek başına WNS +1,000 ns |
 | `guc_dizi_sentez.txt`, `guc_sistem_sentez.txt` | `report_power` (vektörsüz, güven "Medium") | Table II: dinamik 9,033 + 14,637 W, statik 0,618 W (bir kez sayılır) |
 | `saat.xdc` | 5 ns saat kısıtı | — |
@@ -35,5 +37,5 @@ Place & route yapılmadı; sayılar sentez sonrasıdır.
 
 Vivado Tcl Console: `set asama dizi ; source <repo>/rtl/system_array/sentez.tcl`, sonra `set asama sistem ; source ...` (ayrıntı
 `sentez.tcl`'in başında). "sistem" parçası varsayılan olarak hızlı sentezle koşar (`-directive RuntimeOptimized
--no_timing_driven`); RESULTS'taki 288.126 LUT, 07.11'deki zamanlamaya duyarlı sentezdir (`set hizli 0`, `set duzlestir none`; `sentez.tcl`'in varsayılanı `rebuilt`; DEVIATIONS D107 "Faz 4 ölçümü"). Yeniden koşmak bu dosyaların üzerine
+-no_timing_driven`); RESULTS'taki 297.479 LUT (D109 öncesi 288.126), zamanlamaya duyarlı sentezdir (`set hizli 0`, `set duzlestir none`; `sentez.tcl`'in varsayılanı `rebuilt`; DEVIATIONS D107 "Faz 4 ölçümü"). Yeniden koşmak bu dosyaların üzerine
 yazar ve başlıklara gerçek bilgisayar adını ve yolu geri koyar.

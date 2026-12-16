@@ -87,7 +87,7 @@ Ayrıntı ve beklenen sayılar: [`rtl/README.md`](rtl/README.md). Eski özet tab
 | CLU stokastik yuvarlama | `rtl/blocks/clu_round/` | 💤 hazır, kullanılmıyor | `tb_stok_yuvarla` 40.960 | D57, D60 |
 | Adım 4: tek PE'li tam sistem | `rtl/system_step4/` | ⚠️ eski mimari, testli | 6 test (ör. `tb_sistem` 21.415) | D43–D56, D64–D67 |
 | Adım 5: 16×16 dizili tam sistem | `rtl/system_array/` | ✅ güncel sistem | 6 test (ör. `tb_sistem_dizi` 65.142, 419.000 çevrim) | D72–D86, D90–D100, D103–D107, D109 (Final Model aritmetiği, 16–17.12) |
-| Sentez (VC709, 200 MHz hedefi) | `rtl/system_array/sentez_cikti/` | ⚠️ sığmıyor: LUT %100,7, WNS −11,85 ns (~59 MHz) | sentez sonrası, place & route yok | D103–D107; `RESULTS.md` |
+| Sentez (VC709, 200 MHz hedefi) | `rtl/system_array/sentez_cikti/` | ⚠️ sığmıyor: LUT %102,9 (D109 ile; önce %100,7), WNS −11,85 ns (~59 MHz) | sentez sonrası, place & route yok | D103–D107, D109; `RESULTS.md` |
 | GOPS modeli | `golden/system_array/gops_modeli.py` | ✅ RTL'in komut izine komut komut eşit | etkin 54,4 GOPS | D108 |
 | CIFAR-10 training (Fig. 9) | `training/` | ✅ 200 epoch int8 (ağırlık deposu int8 + 4 kesir biti) %73,9, teşhis ayarlarıyla ve m_u 5 → 4 → 3; bayraksız (D109 öncesi bit-exact, m_u 2 → 1) %21,63; Final Model (D109 sonrası bit-exact) T %84,99 ± 0,17; float %83,9 | `kontrol_hizli` ve 4 `kontrol_*` PASS | D87–D89, D101, D102 (ve ekleri), D109 |
 
@@ -1966,9 +1966,12 @@ eğitimin FPGA'da mı yazılım modelinde mi yapıldığı metinde yazmıyor. NI
   - `training/`: `egit.py`'nin varsayılanları değişmedi (önceki koşuların `kaynak.txt` komutları aynı anlamı korusun);
     RTL'in aritmetiği `--g_lms 7 --ae round --alt niti`. `kontrol_hizli` iki aritmetiği de sınar (6 ağ × 2, bit bit aynı),
     `kontrol_vgg_olcek` varsayılan D109, `--eski` önceki aritmetik (ikisi de PASS) `[Ölçüldü]`.
-- **Maliyet `[Çıkarım, sentezlenmedi]`:** (3) alt maskede tek satır; (1) LMS'te sabit hedef, LUT ~0; (2) LMS'in 256
-  şeridinde RTN seçeneği ve ±127 kırpma, ~+1,5–3k LUT. BRAM, DSP, tampon kelimesi, G register'ları değişmez. Sığmama
-  (LUT %100,7) bu maddeden bağımsız (`RESULTS.md` §1).
+- **Maliyet:** tahmin `[Çıkarım]` ~+1,5–3k LUT'tu; ölçüm `[Ölçüldü]` (17.12, "sistem" parçası, 07.11'le aynı ayar: zamanlamaya
+  duyarlı, `flatten none`) **+9.353 LUT**: sistem 288.126 → 297.479. Dağılım: 16 LMS × +454 = +7.264 (şerit başına +22…+43;
+  RTN'nin değişken konumlu bit seçimi `mag[bp − 1]` ve ±127 kırpma), 16 GMS × +112 = +1.792 (şerit başına +7; NITI alt maskesi),
+  motorun kendi mantığı +295. FF, LUTRAM, BRAM, DSP değişmedi; WNS −11,849 ns aynı (en kötü yol CLU → bölücü). Tahmin 3–6 kat
+  düşük kalmıştı. Toplam (pe_dizi 148.214 değişmedi + sistem 297.479) **445.693 LUT, %102,9** (önce %100,7): sığmama bu
+  maddeden önce de vardı, D109 açığı ~9k büyüttü (`RESULTS.md` §1).
 - **Değiştirdiği maddeler:** D24 (alt yarı), D33 (a/e yuvarlaması), D40 ve D61 (gradyanın LMS hedefi). Bu maddeler blok
   testlerinde ve Adım 4'te (parametre varsayılanı 0) aynen geçerli; 16×16 sistemde yerlerini D109 aldı.
 - **Durum:** Ego'nun kararı (16.12, "uygulamaya geçelim"); danışmana sunulacak. Taslak: `docs/plans/2026-12-16-d109-taslagi.md`.
