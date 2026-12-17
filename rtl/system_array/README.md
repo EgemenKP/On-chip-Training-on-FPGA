@@ -29,7 +29,7 @@
 Vivado Tcl Console: `source C:/<repo yolu>/rtl/system_array/run_sim.tcl` (yalnız bazı testler için önce
 `set sadece {tb_sistem_dizi}`). Vektörler: [`golden/system_array/vectors/`](../../golden/system_array/vectors/) (ag1–ag6).
 
-Beklenen (29.11; XSIM'de davranışsal bölücüyle ve Ego'nun Vivado 2026.1 koşusunda gerçek `div_gen` IP'siyle): `tb_pe_dizi` 2.329.600/2.329.600 (17.12'den beri; uyaran D111 kuralıyla kısıtlı, önce 2.363.392) · `tb_grup_kurucu` 664/664 ·
+Beklenen (29.11; XSIM'de davranışsal bölücüyle ve Ego'nun Vivado 2026.1 koşusunda gerçek `div_gen` IP'siyle): `tb_pe_dizi` 4.659.456/4.659.456 (17.12, D112: her çevrim 256 PE'nin `a_flat`'ı da denetlenir; D111 kuralıyla 2.329.600, önce 2.363.392) · `tb_grup_kurucu` 664/664 ·
 `tb_on_getirme` 25.054.785/25.054.785 · `tb_dizi_motoru` 57.957/57.957 · `tb_fsm_dizi` 80.832/80.832 ·
 `tb_sistem_dizi` 65.142/65.142 (419.000 çevrim).
 

@@ -19,7 +19,7 @@
 #    Yalnizca bazi testler:   set sadece {tb_sistem_dizi} ; source .../run_sim.tcl
 #  Beklenen (OZET basligi altinda):
 #    BOLUCU: gercek IP (...)
-#    SONUC tb_pe_dizi: PASS 2329600/2329600 (400 komut, 16x16; D111 uyaran kurali)
+#    SONUC tb_pe_dizi: PASS 4659456/4659456 (400 komut, 16x16; D111 uyaran kurali, D112 a_flat kontrolu)
 #    SONUC tb_grup_kurucu: PASS 664/664 (2 ag, 648 grup)
 #    SONUC tb_on_getirme: PASS 25054785/25054785 (6 ag, 7243 DIZI komutu)
 #    SONUC tb_dizi_motoru: PASS 57957/57957 (6 ag, 7243 DIZI komutu, 57801 kelime)

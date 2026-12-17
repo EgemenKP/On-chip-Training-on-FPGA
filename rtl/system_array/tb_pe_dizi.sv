@@ -13,7 +13,8 @@
 //  rastgele ps_temizle. D111 (17.12.2026): FIFO BRAM'da, baş kayıt saatli okunur; bir kenarda yazılan
 //  kayıt o kenarda baş olduysa bir sonraki çevrimde okunmaz/seçilmez (en erken iki kenar sonra; motor da
 //  böyle çalışıyor). Bu kuralın ihlalini psum_bellek'in `gecersiz` bayrağı ps_tasma'da raporlar.
-//  Her çevrim 256 PE'nin cikis_flat ve g_flat'ı karşılaştırılır.
+//  Her çevrim 256 PE'nin cikis_flat ve g_flat'ı karşılaştırılır. D112 (17.12.2026): ayrıca her çevrim 256 PE'nin a_flat'ı
+//  (motorun A_grup kaynağı) rastgele a_sec/a_ds/a_wq ile dizinin kendi çıkışlarından kurulan modele karşı denetlenir.
 //  Sonuç: "SONUC tb_pe_dizi: PASS n/n" (+ VEKTOR_DIZINI varsa sonuc_tb_pe_dizi.txt)
 //  Yazan: Claude, 04.11.2026 (final/, Adım 5a)
 // =============================================================================
@@ -36,13 +37,19 @@ module tb_pe_dizi;
     wire [N*128-1:0] cikis;
     wire [N*288-1:0] g;
     wire             tasma, eksik;
+    wire [N*128-1:0] psb;                // FIFO başları (D98)
+    // D112 (17.12.2026): motorun A_grup kaynağı PE'nin yanında seçilir (a_flat); seçim girişleri her çevrim rastgele
+    reg  [1:0]       a_sec = 2'd0, a_ds = 2'd0;
+    reg  [3:0]       a_wq  = 4'd0;
+    wire [N*32-1:0]  a_flat;
 
     pe_dizi #(.R(R), .C(C), .PS_DERINLIK(DER), .PS_AW(6)) dut (
         .clk(clk), .rst(rst), .mod(mod),
         .satir_akis1_flat(a1f), .satir_akis2_flat(a2f), .satir_akis3_flat(a3f),
         .sutun_w_flat(wf),
         .ps_temizle(ps_temizle), .ps_yaz(ps_yaz), .ps_oku(ps_oku), .ps_sec(ps_sec),
-        .cikis_flat(cikis), .g_flat(g), .ps_tasma(tasma), .ps_eksik(eksik)
+        .cikis_flat(cikis), .g_flat(g), .ps_tasma(tasma), .ps_eksik(eksik), .ps_bas_flat(psb),
+        .a_sec(a_sec), .a_ds(a_ds), .a_wq(a_wq), .a_flat(a_flat)
     );
 
     // ---- Referans: satır/sütun dizileri, 256 pe_birlesik ----
@@ -85,6 +92,28 @@ module tb_pe_dizi;
             bayrak_goruldu = 1'b1;
             $display("HATA t=%0t: Psum FIFO bayragi kalkti (tasma=%0d eksik=%0d)", $time, tasma, eksik);
         end
+    // D112: a_flat, dizinin kendi çıkışlarından (cikis/ps_bas/g) bağımsız bir modelle her çevrim 256 PE için karşılaştırılır;
+    // sonra seçim girişleri yeniden rastgele kurulur (a_sec 3 → cikis, a_wq >= 8 → akümülatör 8; motorun akum_sec'i gibi).
+    function automatic [31:0] a_model(input integer I, input [1:0] s, input [1:0] d, input [3:0] q);
+        case (s)
+            2'd1:    a_model = psb[128*I + 32*d +: 32];
+            2'd2:    a_model = g[288*I + 32*((q < 4'd8) ? q : 4'd8) +: 32];
+            default: a_model = cikis[128*I +: 32];
+        endcase
+    endfunction
+    integer ai;
+    always @(negedge clk) begin
+        for (ai = 0; ai < N; ai = ai + 1) begin
+            kontrol = kontrol + 1;
+            if (a_flat[32*ai +: 32] !== a_model(ai, a_sec, a_ds, a_wq)) begin
+                hata = hata + 1;
+                if (hata <= 10) $display("HATA t=%0t a_flat PE %0d (sec=%0d ds=%0d wq=%0d): %h != %h", $time, ai,
+                                         a_sec, a_ds, a_wq, a_flat[32*ai +: 32], a_model(ai, a_sec, a_ds, a_wq));
+            end
+        end
+        a_sec = $random; a_ds = $random; a_wq = $random;
+    end
+
     integer i, r, c, k, n, t, komut;
     reg [127:0] bas;
 

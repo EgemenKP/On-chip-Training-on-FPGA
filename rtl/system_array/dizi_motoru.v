@@ -134,15 +134,19 @@ module dizi_motoru #(
     reg                  pe_rst, ps_yaz, ps_oku, ps_sec, ps_temizle;
     reg  [NB*24-1:0]     pe_a1, pe_a2, pe_a3;
     reg  [NB*72-1:0]     pe_w;
-    wire [NB*NB*128-1:0] cikis;
-    wire [NB*NB*288-1:0] g;
-    wire [NB*NB*128-1:0] ps_bas;                // PE'lerin FIFO başları (D98)
+    // D112 (17.12.2026): A_grup'un kaynağı (cikis şerit 0 / FIFO başının ds kelimesi / g akümülatörü wq) PE'nin yanında
+    // seçilir (pe_dizi.a_flat, PE başına 32 bit). Önceden her PE'nin 448 biti (cikis 32 + ps_bas 128 + g 288) buraya
+    // geliyordu: 114.688 tel, birleşik P&R'de route sıkışıklığı (level 7). Kaynak dizi genelinde durumdan belirlenir.
+    wire [NB*NB*32-1:0]  a_v;
+    wire [1:0]           a_sec = (durum == M_BP2) ? 2'd1 : (durum == M_WG) ? 2'd2 : 2'd0;
+    wire [1:0]           a_ds;                  // = ds[1:0] (aşağıda)
+    wire [3:0]           a_wq;                  // = wq
     pe_dizi #(.R(NB), .C(NB), .PS_DERINLIK(PS_DERINLIK), .PS_AW(PS_AW)) u_dizi (
         .clk(clk), .rst(pe_rst), .mod(pe_mod),
         .satir_akis1_flat(pe_a1), .satir_akis2_flat(pe_a2), .satir_akis3_flat(pe_a3), .sutun_w_flat(pe_w),
         .ps_temizle(ps_temizle), .ps_yaz(ps_yaz), .ps_oku(ps_oku), .ps_sec(ps_sec),
-        .cikis_flat(cikis), .g_flat(g), .ps_tasma(ps_tasma), .ps_eksik(ps_eksik), .ps_bos(ps_bos),
-        .ps_bas_flat(ps_bas));
+        .cikis_flat(), .g_flat(), .ps_tasma(ps_tasma), .ps_eksik(ps_eksik), .ps_bos(ps_bos),
+        .ps_bas_flat(), .a_sec(a_sec), .a_ds(a_ds), .a_wq(a_wq), .a_flat(a_v));
 
     // ---- geçiş sayıları ----
     // D106 (Faz 4): etkin satır/sütun sayıları ve BP s2'nin sınırları komutun basla'sında bir kez (D95 gibi);
@@ -192,6 +196,8 @@ module dizi_motoru #(
 
     // ---- WG boşaltma ----
     reg [3:0] wq;
+    assign a_ds = ds[1:0];                      // D112
+    assign a_wq = wq;
 
     // ---- Aşama A: satır başına grup seçimi + LMS ----
     reg  [NB*512-1:0] A_grup;
@@ -225,20 +231,8 @@ module dizi_motoru #(
         r_mask_bas <= taban_akt[AW*g_li +: AW] + g_bp_ic;
     end
 
-    // D99: değişken indisli parça seçimleri yalnızca geçerli değerler kadar mux olsun. Önceden ps_bas'ın şeridi
-    // 8 bitlik ds ile ve WG akümülatörü 4 bitlik wq ile çarpılarak seçiliyordu: sentez her PE için tüm vektör
-    // üzerinde 256'ya 1 (ve 16'ya 1) seçici kuruyordu.
-    function [31:0] akum_sec;                        // PE'nin 9 akümülatöründen q.
-        input [287:0] gv;
-        input [3:0]   q;
-        begin
-            case (q)
-                4'd0: akum_sec = gv[0 +: 32];   4'd1: akum_sec = gv[32 +: 32];  4'd2: akum_sec = gv[64 +: 32];
-                4'd3: akum_sec = gv[96 +: 32];  4'd4: akum_sec = gv[128 +: 32]; 4'd5: akum_sec = gv[160 +: 32];
-                4'd6: akum_sec = gv[192 +: 32]; 4'd7: akum_sec = gv[224 +: 32]; default: akum_sec = gv[256 +: 32];
-            endcase
-        end
-    endfunction
+    // D99'un PE başına seçicileri (ps_bas'ın 4'e 1 şeridi, akum_sec'in 9'a 1 akümülatörü) D112 ile pe_dizi'ye taşındı
+    // (a_flat); burada yalnızca satır/sütun geçerliliği kaldı.
 
     // D106 (Faz 4): BP s2'de satır R = 32z + u − p (u = 2i + ds[1]), sütun C = v − p (v = 2q + ds[0]); sınırlar ve
     // satır payı komut başındaki register'larla küçük karşılaştırmalar (önceden her satırda 32 bit R, e hesabı).
@@ -256,20 +250,20 @@ module dizi_motoru #(
             bu = 2*i + ds[1]; bv = {dq, 1'b0} + ds[0];
             if (fz == 2'd0 && son_k && cikis_gecerli && i < nr) begin                    // FP
                 A_gec[i] = 1'b1;
-                for (j = 0; j < NB; j = j + 1) if (j < nc) A_grup[512*i + 32*j +: 32] = cikis[128*(i*NB + j) +: 32];
+                for (j = 0; j < NB; j = j + 1) if (j < nc) A_grup[512*i + 32*j +: 32] = a_v[32*(i*NB + j) +: 32];
                 A_adr[AW*i +: AW] = r_yaz_bas + Cs;
             end else if (fz == 2'd1 && s == 1 && son_k && cikis_gecerli && i < nr) begin  // BP s1
                 A_gec[i] = 1'b1;
-                for (j = 0; j < NB; j = j + 1) if (j < nc) A_grup[512*i + 32*j +: 32] = cikis[128*(i*NB + j) +: 32];
+                for (j = 0; j < NB; j = j + 1) if (j < nc) A_grup[512*i + 32*j +: 32] = a_v[32*(i*NB + j) +: 32];
             end else if (durum == M_BP2 && i < nr && ((i < 8) != dh)) begin             // BP s2 boşaltma
                 if ($signed({5'd0, bu}) >= r_umin && $signed({5'd0, bu}) < r_umax && bv >= {1'b0, r_p} && bv < r_vmax) begin
                     A_gec[i] = 1'b1;
                     for (j = 0; j < NB; j = j + 1) if (j < nc)
-                        A_grup[512*i + 32*j +: 32] = ps_bas[NB*128*i + 128*j + 32*ds[1:0] +: 32];  // D99: 4'e 1
+                        A_grup[512*i + 32*j +: 32] = a_v[32*(i*NB + j) +: 32];   // D112: FIFO başının ds kelimesi (pe_dizi'de)
                 end
             end else if (durum == M_WG && i < nr) begin                                   // WG
                 A_gec[i] = 1'b1;
-                for (j = 0; j < NB; j = j + 1) if (j < nc) A_grup[512*i + 32*j +: 32] = akum_sec(g[288*(i*NB + j) +: 288], wq);
+                for (j = 0; j < NB; j = j + 1) if (j < nc) A_grup[512*i + 32*j +: 32] = a_v[32*(i*NB + j) +: 32];  // D112: akümülatör wq (pe_dizi'de)
                 A_adr[AW*i +: AW] = r_yaz_bas + wq;
             end
             if (fz == 2'd1) begin                                                          // BP: HATA[l-1] ve maske
@@ -285,6 +279,14 @@ module dizi_motoru #(
             A_bank[4*i +: 4] = bk;
         end
     end
+
+    // D112 varsayımı (yalnız simülasyon): FP / BP s1 dalı alınabilirken durum M_BP2 ya da M_WG olmamalı; yoksa dizi geneli
+    // a_sec, satırın aldığı daldan farklı kaynak seçerdi.
+    // synthesis translate_off
+    always @(posedge clk)
+        if (((fz == 2'd0) || (fz == 2'd1 && s == 1)) && son_k && cikis_gecerli && (durum == M_BP2 || durum == M_WG))
+            $display("HATA D112 t=%0t: FP/BP s1 cikisi durum=%0d iken (a_sec=%0d)", $time, durum, a_sec);
+    // synthesis translate_on
 
     // ---- Aşama P (D106, Faz 4): A'nın çıkışları bir register'da; LMS, G'ye gönderim ve maske okuması P'den ----
     // (en kötü yol A'nın seçimi -> LMS -> G'nin CE'siydi; şimdi iki çevrime bölünmüş). Veri aynı, komut başına +1 çevrim.

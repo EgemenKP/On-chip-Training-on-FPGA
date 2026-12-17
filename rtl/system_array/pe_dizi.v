@@ -19,7 +19,8 @@
 //    çevrim gecikmeli verilir: pe_motoru'nda psB(t) = psum[t-1], psA(t) = psum[t] (D66).
 //  - Bütün PE'ler aynı kontrolle, aynı çevrimde çalışır (kontrol sinyalleri dizi geneli).
 //  - Grubun SRU'ya kurulması (moda göre hangi şerit/akümülatör) ve dizi kontrolü 5b'nin işi;
-//    bu modül çıkışları ham verir.
+//    bu modül çıkışları ham verir. D112 (17.12.2026): kaynak SEÇİMİ (a_sec/a_ds/a_wq → a_flat) burada,
+//    PE'nin yanında; motor yalnızca satır/sütun geçerliliğini uygular (sıkışıklık: 114.688 → 8.192 tel).
 //
 //  Portlar:
 //    clk, rst       : saat; rst yalnızca WG'de PE akümülatörlerini sıfırlar (pe_birlesik)
@@ -35,6 +36,7 @@
 //    ps_bos         : bütün FIFO'lar boş (5b-3c'de eklendi; işin sonunda 1 olmalı)
 //    ps_bas_flat [R*C*128] : her PE'nin FIFO'sunun baştaki kaydı (D98: BP s2'nin son geçişinde 4 kısmi
 //                     toplam FIFO'da bekler, motor buradan boşaltır; III-A "receives four partial sums in parallel")
+//    a_sec, a_ds, a_wq, a_flat [R*C*32] : D112, motorun A_grup kaynağı (bkz. yukarı)
 //  Yazan: Claude, 04.11.2026 (final/, Adım 5a)
 // =============================================================================
 `timescale 1ns/1ps
@@ -61,7 +63,13 @@ module pe_dizi #(
     output wire                 ps_tasma,
     output wire                 ps_eksik,
     output wire                 ps_bos,         // bütün Psum FIFO'lar boş (iş sonunda 1 olmalı)
-    output wire [R*C*128-1:0]   ps_bas_flat     // D98: FIFO başları (BP s2 son geçiş boşaltması)
+    output wire [R*C*128-1:0]   ps_bas_flat,    // D98: FIFO başları (BP s2 son geçiş boşaltması)
+    // D112: motorun A_grup kaynağı her PE'nin yanında seçilir (0: cikis şerit 0, 1: FIFO başının a_ds kelimesi,
+    // 2: akümülatör a_wq (>= 8 → 8), 3: 0 gibi). PE başına 32 bit; motora 448 yerine 32 tel gider.
+    input  wire [1:0]           a_sec,
+    input  wire [1:0]           a_ds,
+    input  wire [3:0]           a_wq,
+    output wire [R*C*32-1:0]    a_flat
 );
 
     localparam BP_S2 = 3'd3, WG_S1 = 3'd4, WG_S2 = 3'd5;
@@ -113,6 +121,12 @@ module pe_dizi #(
                 );
 
                 assign cikis_flat[128*I +: 128] = cikis;
+
+                // D112: motorun 3'e 1 seçimi (önceden dizi_motoru.v'de, 256 x 448 tel) PE'nin yanında
+                wire [287:0] gv = g_flat[288*I +: 288];
+                wire [31:0]  g_k = (a_wq < 4'd8) ? gv[32*a_wq[2:0] +: 32] : gv[256 +: 32];
+                assign a_flat[32*I +: 32] = (a_sec == 2'd1) ? bas[32*a_ds +: 32] :
+                                            (a_sec == 2'd2) ? g_k : cikis[31:0];
             end
         end
     endgenerate
