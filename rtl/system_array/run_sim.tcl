@@ -120,7 +120,12 @@ foreach tb $testler {
     add_files -fileset $ss -norecurse [list "$kok/$tb.sv"]
     set_property top $tb [get_filesets $ss]
     set_property top_lib xil_defaultlib [get_filesets $ss]
-    update_compile_order -fileset $ss
+    # 17.12: GUI'de update_compile_order "Spawn failed" (Common 17-180) verebiliyor; yakalanmazsa dongu kirilir,
+    # kalan testler ve close_project calismaz. Hata ozete yazilir, sonraki teste gecilir.
+    if {[catch {update_compile_order -fileset $ss} hata]} {
+        lappend ozet "SONUC $tb: CALISTIRILAMADI (update_compile_order: [string range $hata 0 160])"
+        continue
+    }
     set calisma "$pdir/$pad.sim/$ss/behav/xsim"
     # vektorler calisma klasorune (ag2/, ag3/, ag4/ alt klasorleriyle); testbench once oraya bakar
     file mkdir $calisma
