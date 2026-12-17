@@ -14,7 +14,7 @@ Donanımlaştırma (Adım 5c, D94–D107): döngü sırası, register'lı komut 
 BP s2 çıkışları PE FIFO'sunda, tek GMS takımı, bank tarafında yazma, gereksiz sıfırlama kapıları yok, MAC seçicisi DSP48E1'de,
 pipeline aşaması.
 
-**Sentez** (VC709, 200 MHz hedefi; iki parça 17.12, D109–D111 dahil): LUT 342.385 (%79,0; D110/D111 öncesi 445.693, %102,9; Shao 171.248), BRAM 1.280 tile = 824 tampon + 456 Psum FIFO (%87,1; Shao 896),
+**Sentez** (VC709, 200 MHz hedefi; iki parça 17.12, D109–D112 dahil): LUT 333.921 (%77,1; D112 öncesi 342.385, D110/D111 öncesi 445.693, %102,9; Shao 171.248), BRAM 1.280 tile = 824 tampon + 456 Psum FIFO (%87,1; Shao 896),
 DSP 2.354 (Shao 2.324).
 WNS −11,85 ns (~59 MHz; en kötü yol CLU → bölücü). Güç ≈ 24,3 W (vektörsüz tahmin; Shao 16,27). Etkin 54,4 GOPS (D108;
 Shao 771). Ayrıntı: [`RESULTS.md`](RESULTS.md); raporlar [`rtl/system_array/sentez_cikti/`](rtl/system_array/sentez_cikti/).
@@ -72,7 +72,7 @@ davranışsal bölücüyle ve Ego'nun Vivado 2026.1 koşusunda gerçek `div_gen`
 
 Ayrıntı ve kaynaklar: [`RESULTS.md`](RESULTS.md) §4, [`DEVIATIONS.md`](DEVIATIONS.md).
 
-1. **Place & route yapılmadı:** sentez sonrası LUT %79,0, BRAM %87,1 (D110/D111 ile sığdı; önce LUT %102,9). Yerleştirme ve kablolamanın kapanıp kapanmadığı bilinmiyor; BRAM'ın yüksek oranı bunu zorlaştırabilir `[Çıkarım]`.
+1. **Route kapanmıyor `[Ölçüldü]`:** birleşik (tek çip) place & route 17.12'de üç kez koşuldu (D112 öncesi varsayılan ve direktifli, D112 sonrası direktifli); yerleşim tamamlanıyor, route global congestion level 7 ile düşüyor. D112 (seçim PE dizisine, dizi→motor 114.688 → 8.192 tel) yerleşim sıkışıklığını azalttı, route'u kapatmadı; kalan yerleşim sıcak noktası on_getirme. Ayrıntı DEVIATIONS D112. Post-place WNS −13,7 ns (yerleşim tahmini, route'suz).
 2. **200 MHz tutmuyor:** WNS −11,85 ns, ~59 MHz; en kötü yol CLU → bölücü, bizim CLU'da bu yolda register yok (Shao CLU için "multi-stage pipelines" yazıyor; D107).
 3. **Harici bellek (DDR) yok:** VGG ölçeğinde veri ve ağırlıklar çip üstü tampona sığmaz (D103).
 4. **Max-pool ve FC donanımda yok:** ağın sonu s2 conv (D39, D101); max-pool/FC'li ağlar yalnız yazılımda.

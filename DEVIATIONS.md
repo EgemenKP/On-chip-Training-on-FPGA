@@ -58,7 +58,7 @@ bağlanmamış noktalarda mühendislik tercihi, D-numarasıyla işaretlenip bura
 kayda geçirilir.
 
 **Yeni bir D maddesi eklerken:** Sıradaki boş numaradan devam et (şu an
-**D112**), asla eskisini silme veya numarayı tekrar kullanma — eski bir D
+**D113**), asla eskisini silme veya numarayı tekrar kullanma — eski bir D
 kapandıysa bile tarihi referans olarak dursun. Her madde: **ne, neden/kanıt,
 durum**. Kanıt seviyesini etiketle: `[PDF tam]` (makale metninden doğrudan),
 `[PDF şekil]` (yalnızca şekilden, daha zayıf), `[NITI GitHub]` (kod
@@ -2026,6 +2026,46 @@ eğitimin FPGA'da mı yazılım modelinde mi yapıldığı metinde yazmıyor. NI
   Place & route yapılmadı.
 - **Not:** BRAM 512 derinlikli; derinlik 64'ten (D74, D12) büyütülse bile BRAM sayısı değişmez (açık nokta olarak kalır).
 - **Durum:** Claude'un önerisi, Ego'nun onayı (17.12; tasarım `docs/plans/2026-12-17-lut-sigdirma-tasarim.md`).
+
+### D112 — A_grup'un kaynak seçimi PE dizisinde (`pe_dizi.a_flat`); dizi→motor sınırı 114.688 → 8.192 tel
+> **Özet:** Birleşik place & route sıkışıklıkta (global congestion level 7) düştü; kök neden ölçüldü: motor her PE'nin 448 bitini alıp 32'sini seçiyordu. Seçim üreticinin yanına (pe_dizi) taşındı; aritmetik ve gecikme aynı, 6 test aynı sayılarla PASS. Yerleşim sıkışıklığı azaldı ama route yine level 7'de düştü (mühendislik tercihi, ölçüm). Durum: geçerli; route açık.
+- **Ne:** `pe_dizi` yeni portlar `a_sec[1:0]` (0: `cikis` şerit 0, 1: FIFO başının `a_ds` kelimesi, 2: akümülatör `a_wq`,
+  `a_wq ≥ 8` → 8; 3 → 0 gibi), `a_ds[1:0]`, `a_wq[3:0]`, çıkış `a_flat[R*C*32]` (kombinasyonel, PE başına 32 bit).
+  `dizi_motoru`: `a_sec = (durum == M_BP2) ? 1 : (durum == M_WG) ? 2 : 0`, `a_ds = ds[1:0]`, `a_wq = wq`; A_grup'un dört dalı
+  `a_v`'den okur, satır/sütun geçerliliği (A_gec, `j < nc`, BP s2 sınırları) motorda kaldı. D99'un 4'e 1 / 9'a 1 seçicileri
+  (ps_bas şeridi, `akum_sec`) motordan kalktı. `cikis_flat`, `g_flat`, `ps_bas_flat` pe_dizi'de port olarak duruyor
+  (tb_pe_dizi kullanıyor), motor bağlamıyor. `sentez.tcl` kara kutusu güncellendi.
+- **Varsayım:** kaynak dizi genelinde tek sinyal; FP/BP s1 çıkışı alınırken durum M_BP2 / M_WG olmamalı (kod okuması
+  `[Çıkarım]`). Simülasyon denetimi (`translate_off`, "HATA D112") 6 testte hiç tetiklenmedi `[Ölçüldü]`.
+- **Shao ne diyor:** Fig. 8'de satır çıkışları SRU'ya gidiyor, seçimin nerede yapıldığı yok `[PDF şekil]`. Sapma yok
+  (mantık aynı); fiziksel yerleşim tercihi.
+- **Neden / kanıt `[Ölçüldü]` (17.12):** D112 öncesi birleşik P&R (iki koşu: varsayılan ve AltSpreadLogic_high +
+  AlternateCLBRouting) route'ta level 7 ile düştü; sıkışık pencerelerde u_dizi %24–44, u_motor %20–23. Dizi→motor sınırı
+  256 × 448 = 114.688 tel, kullanılan 8.192 (14×). Pencerelerdeki BRAM'ların ~%56'sı D111'in `u_ps`'i (geri alınamaz).
+- **Test gücü (mutant kapısı) `[Ölçüldü]`:** motorda PE 255'in A_grup'u PE 254'ten seçilince 4 modun 4'ü FAIL
+  (`tb_dizi_motoru`: FP 26.159, BP s1 1.269, BP s2 321, WG 189 hata / 57.957; `tb_sistem_dizi`: 32.207 / 1.476 / 356 / 211
+  hata / 65.142). D112 sonrası pe_dizi'de aynı mutant `tb_pe_dizi`'de FAIL 8.719. `tb_pe_dizi` her çevrim 256 PE'nin `a_flat`'ını
+  rastgele `a_sec`/`a_ds`/`a_wq` ile modele karşı denetliyor: 4.659.456/4.659.456 PASS (önce 2.329.600). Diğer 5 test aynı
+  sayılar (davranışsal bölücü, xsim).
+- **Maliyet `[Ölçüldü]`** (iki parçalı sentez): dizi LUT 98.465 → 147.315 (+48.850; PE başına ~190, tahminim 40–60 yanlıştı),
+  sistem 243.920 → 186.606 (−57.314); toplam 342.385 → 333.921 (%77,1). BRAM, DSP aynı. Birleşik opt sonrası 333.454 LUT.
+- **Sonuç `[Ölçüldü]`** (direktifli P&R, aynı direktifler):
+
+  | | D112 öncesi | D112 |
+  |---|---|---|
+  | Placer tahmini (N/S/E/W pencere) | 16 / **64** / 16 / 16 | 16 / 16 / 32 / 16 |
+  | Place 46-14 "highly congested" | var | yok |
+  | En kötü yerleşim penceresi | South level 6, 103% (u_og 49%, u_dizi 24%, u_motor 21%) | East level 5, 104% (**u_og 84%**) |
+  | Post-place WNS / başarısız uç | −14,76 ns / 252.368 | −13,69 ns / 250.525 |
+  | Route max (N / S / E / W) | 108,8 / 103,3 / 90,4 / 97,7 % | 100,7 / 99,2 / 93,5 / **117,5** % (W 32×32) |
+  | Route | level 7, düştü | **level 7, düştü** (1 sa 13 dk, tepe 10,0 GB) |
+
+  Yorum `[Çıkarım]`: dizi kaynaklı sıcak nokta kalktı; kalan yerleşim sıcak noktası on_getirme (Rent 0,65, 40k instance,
+  17.12 karmaşıklık raporu). Route'un level 7'si D112 ile değişmedi; çip seviyesinde ikinci bir sıkışıklık kaynağı var.
+- **Ders (bf16/FP32 çalışması için de geçerli):** genişliği daralan seçiciyi tüketicide değil üreticinin yanına koy; sentez
+  raporu (LUT) bunu göstermez, sınırdaki tel sayısı gösterir. Bu tasarımda tek başına yetmedi.
+- **Durum:** Claude'un önerisi, Ego'nun onayı (17.12, "D112, 3 gün kutu"; plan `docs/plans/2026-12-17-d112-plan.md`). Durma
+  kuralı gereği on_getirme'ye Ego'suz başlanmadı; sıradaki adım Ego'nun kararı (kutu sonu 20.12).
 
 ---
 

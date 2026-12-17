@@ -15,15 +15,15 @@ Etiketler: `[Ölçüldü]` araçla ölçülen sayı; `[Çıkarım]` makalede yaz
 
 | Kaynak | Shao | Bizim | Not |
 |---|---|---|---|
-| LUT | 171.248 (%39,5) | 342.385 (%79,0) | `[Ölçüldü]` zamanlamaya duyarlı sentez, `flatten none`, D107, D109, D110, D111 dahil: pe_dizi 98.465 + sistem 243.920 (17.12). D110/D111 öncesi: 445.693 (%102,9; pe_dizi 148.214 + sistem 297.479). D109 öncesi (07.11): sistem 288.126, toplam 436.340 (%100,7); hızlı sentezde 274.397, toplam 422.611 (%97,6) |
+| LUT | 171.248 (%39,5) | 333.921 (%77,1) | `[Ölçüldü]` zamanlamaya duyarlı sentez, `flatten none`, D107, D109–D112 dahil: pe_dizi 147.315 + sistem 186.606 (17.12). D112 öncesi: 342.385 (%79,0; 98.465 + 243.920). D110/D111 öncesi: 445.693 (%102,9; pe_dizi 148.214 + sistem 297.479). D109 öncesi (07.11): sistem 288.126, toplam 436.340 (%100,7); hızlı sentezde 274.397, toplam 422.611 (%97,6) |
 | LUTRAM | 24.704 | 1.142 | `[Ölçüldü]` sistem 1.142; pe_dizi 0 (Psum FIFO'ları BRAM'da, D111; önce 44.032) |
-| FF | 143.565 | 63.157 | `[Ölçüldü]` pe_dizi 34.981 + sistem 28.176 (D111 öncesi 68.368) |
+| FF | 143.565 | 63.160 | `[Ölçüldü]` pe_dizi 35.025 + sistem 28.135 (D112 öncesi 63.157, D111 öncesi 68.368) |
 | BRAM (36 Kb tile) | 896 | 1.280 (%87,1) | `[Ölçüldü]` sistem 824 (816 RAMB36 + 16 RAMB18; tampon boyu Shao'da yok, Table I'e yakın seçildi, D103, `[Çıkarım]`) + pe_dizi 456 (Psum FIFO'ları, 448 RAMB36 + 16 RAMB18, D111) |
 | DSP | 2.324 | 2.354 | `[Ölçüldü]` 2304 MAC (D105, DSP48E1'de) + 50 (SRU/CLU) |
 
 - Kaynak raporlar: [`rtl/system_array/sentez_cikti/`](rtl/system_array/sentez_cikti/) (`kaynak_dizi_sentez.txt` + `kaynak_sistem_sentez.txt`; blok
   ayrıntısı `kaynak_hiyerarsi_*`). İki parçalı sentez: `pe_dizi` tek başına + sistem (`pe_dizi` kara kutu); toplam = toplam.
-- Sentez sonrası rapor; place & route yapılmadı. LUT %79,0 (D110 GMS daraltma −53.559, D111 Psum FIFO → BRAM −49.749; önce %102,9): tasarım sentezde VC709'a sığıyor; yerleştirme için hedef ~%85'ti. BRAM %87,1'e çıktı; LUT'u kurtarırken BRAM satırında Shao'dan uzaklaşıldı.
+- Sentez sonrası rapor. LUT %77,1 (D110 GMS daraltma −53.559, D111 Psum FIFO → BRAM −49.749, D112 seçimin pe_dizi'ye taşınması −8.464; önce %102,9): tasarım sentezde VC709'a sığıyor; yerleştirme için hedef ~%85'ti. Birleşik place & route (17.12) yerleşimi tamamlıyor, route global congestion level 7 ile düşüyor (D112). BRAM %87,1'e çıktı; LUT'u kurtarırken BRAM satırında Shao'dan uzaklaşıldı.
 - LUT farkının büyük kalemleri (D103–D106 ölçümü, 06.11 hızlı sentez): 16 LMS ≈ 97k, ön-getirme + 16 GMS 86k, motor 68k (izlenen
   07.11 raporunda 98k, 86k, 81k). Shao'nun
   bu bloklar için ayrıntı vermemesi yüzünden farkın tam nedeni bilinmiyor `[Çıkarım]`.
