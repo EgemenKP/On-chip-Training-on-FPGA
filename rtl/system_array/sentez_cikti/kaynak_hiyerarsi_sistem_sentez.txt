@@ -1,7 +1,7 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2026.1 (win64) Build 6511674 Tue Jun 16 11:02:23 MDT 2026
-| Date         : Thu Dec 17 02:40:58 2026
+| Date         : Thu Dec 17 19:25:01 2026
 | Host         : <host> running 64-bit major release  (build 9200)
 | Command      : report_utilization -hierarchical -hierarchical_depth 3 -file <repo>/rtl/system_array/sentez_cikti/kaynak_hiyerarsi_sistem_sentez.txt
 | Design       : sistem_dizi
@@ -22,7 +22,7 @@ Table of Contents
 +-----------------------------+----------------------------+------------+------------+---------+------+-------+--------+--------+------------+
 |           Instance          |           Module           | Total LUTs | Logic LUTs | LUTRAMs | SRLs |  FFs  | RAMB36 | RAMB18 | DSP Blocks |
 +-----------------------------+----------------------------+------------+------------+---------+------+-------+--------+--------+------------+
-| sistem_dizi                 |                      (top) |     243920 |     242778 |    1128 |   14 | 28176 |    816 |     16 |         50 |
+| sistem_dizi                 |                      (top) |     186606 |     185464 |    1128 |   14 | 28135 |    816 |     16 |         50 |
 |   (sistem_dizi)             |                      (top) |       7176 |       7176 |       0 |    0 |  2685 |      0 |      0 |          3 |
 |   u_fe                      |                     fe_top |      12478 |      12464 |       0 |   14 | 12474 |      0 |      0 |         30 |
 |     (u_fe)                  |                     fe_top |         13 |         13 |       0 |    0 |   188 |      0 |      0 |          0 |
@@ -53,8 +53,8 @@ Table of Contents
 |       u_div                 |               div_stage_ip |       3897 |       3895 |       0 |    2 | 11637 |      0 |      0 |          0 |
 |       u_max_tree            |   max_tree__parameterized1 |        746 |        746 |       0 |    0 |     0 |      0 |      0 |          0 |
 |   u_fsm                     |     master_controller_dizi |        668 |        668 |       0 |    0 |   145 |      0 |      0 |          0 |
-|   u_motor                   |                dizi_motoru |     221438 |     220310 |    1128 |    0 | 12872 |      0 |      0 |         17 |
-|     (u_motor)               |                dizi_motoru |      80981 |      80981 |       0 |    0 | 11374 |      0 |      0 |          5 |
+|   u_motor                   |                dizi_motoru |     164124 |     162996 |    1128 |    0 | 12831 |      0 |      0 |         17 |
+|     (u_motor)               |                dizi_motoru |      23667 |      23667 |       0 |    0 | 11333 |      0 |      0 |          5 |
 |     lms[0].u_lms            |             lms_group16__1 |       6600 |       6600 |       0 |    0 |     0 |      0 |      0 |          0 |
 |       (lms[0].u_lms)        |             lms_group16__1 |        805 |        805 |       0 |    0 |     0 |      0 |      0 |          0 |
 |       round_inst[0].u_sr    |      stochastic_round__123 |        301 |        301 |       0 |    0 |     0 |      0 |      0 |          0 |
