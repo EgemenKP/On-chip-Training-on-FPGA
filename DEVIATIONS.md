@@ -2001,7 +2001,10 @@ eğitimin FPGA'da mı yazılım modelinde mi yapıldığı metinde yazmıyor. NI
   bellek (16 PE × 128 bit = 2.048 bit × 64), PE (r,c)'nin kaydı satır r belleğinin `[128c +: 128]` dilimi. Baş kayıt saatli
   okunur (FWFT: okuma adresi bir sonraki baş). Yönlendirme yok: bir kenarda yazılan kayıt o kenarda baş olduysa çıkış bir
   çevrim eskidir; kayıt en erken iki kenar sonra kullanılabilir. **Koruma:** o çevrimde baş kullanılırsa (`ps_oku` ya da
-  `ps_sec`, FIFO boş değilken) yapışkan `gecersiz` bayrağı kalkar, `pe_dizi` onu `ps_tasma`'ya VEYA'lar. `pe_dizi`'nin
+  `ps_sec`, FIFO boş değilken) yapışkan `gecersiz` bayrağı kalkar, `pe_dizi` onu `ps_tasma`'ya VEYA'lar. **Bayrağın sınırı:**
+  yalnız `ps_oku`/`ps_sec` ile kullanımı görür; BP s2 boşaltması (`dizi_motoru` A_grup) başı onlarsız okur ve kapsanmaz.
+  O yolda eski baş için son geçişin tek kayıt yazması (og_T = 2) gerekir, bu olmuyor `[Çıkarım]` (17.12 gözden geçirmesi,
+  simülasyonla değil); motorun zamanlaması değişirse yeniden bakılmalı. `pe_dizi`'nin
   portları değişmedi. `rtl/system_step4/psum_fifo.v` (Adım 4) değişmedi.
 - **Shao ne diyor:** PE "nine MACs, several multiplexers, and a partial sum (Psum) FIFO queue" içeriyor (III-A), Fig. 2'de
   FIFO PE'nin içinde `[PDF tam]`. Belleğin türü, boyutu yok. Table I'deki 24.704 LUTRAM'ın Psum FIFO'larından gelip
@@ -2010,7 +2013,9 @@ eğitimin FPGA'da mı yazılım modelinde mi yapıldığı metinde yazmıyor. NI
   belleğinde. Table I karşılaştırmasında BRAM satırı Shao'dan uzaklaşıyor (896'ya karşı 1.280).
 - **Neden / kanıt:** VC709'a sığmak. `[Ölçüldü]` spike (17.12): BRAM davranışlı model (çarpışmada X) ile `tb_dizi_motoru`,
   `tb_fsm_dizi`, `tb_sistem_dizi` PASS, X kullanımı 0 → motorun zamanlaması (D98 BP s2 boşaltması dahil) yazılan kaydı en
-  erken iki çevrim sonra kullanıyor. Gerçek modülle system_array 6/6 PASS, bayrak hiç kalkmadı. `tb_pe_dizi`'nin kendi
+  erken iki çevrim sonra kullanıyor. Gerçek modülle system_array 6/6 PASS. Bayraklar her İŞ_BAŞLA'da sıfırlandığı için
+  `tb_pe_dizi`, `tb_dizi_motoru`, `tb_sistem_dizi` 17.12'den beri bayrağı her çevrim izliyor (yapışkan); bununla da PASS, bayrak
+  hiçbir çevrimde kalkmadı. İzlemenin işe yaradığı ölçüldü: bayrağı bir kez kaldıran mutant eski testlerde PASS, yenilerde FAIL. `tb_pe_dizi`'nin kendi
   rastgele uyaranı bu kurala uyacak şekilde kısıtlandı (beklenen 2.363.392 → 2.329.600); aynı uyaran eski `psum_fifo` ile de
   2.329.600/2.329.600 PASS; eski uyaranla yeni modül FAIL + `ps_tasma = 1` (bayrak ihlali yakalıyor).
   Sınır: güvence 6 test ağına dayanıyor (en çok 48 kanal, batch 4); daha büyük ağlarda bayrak ihlali raporlar, düzeltmez.

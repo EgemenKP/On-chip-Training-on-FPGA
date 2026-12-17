@@ -69,6 +69,14 @@ module tb_dizi_motoru_govde;
         .sis_G_sec(1'b0), .sis_G(6'd0), .gms_flat());              // D100: yürütücü yok
 
     integer kontrol = 0, hata = 0, n_ag = 0, n_dizi = 0, n_kelime = 0;
+    // D111 (17.12.2026): Psum FIFO bayrakları her ps_temizle'de (İŞ_BAŞLA) sıfırlanır; ara bir işte kalkıp sonra silinen
+    // bayrağı kaçırmamak için her çevrim izlenir (yapışkan). Kontrol sayısı değişmez, yalnız hata sayılır.
+    reg bayrak_goruldu = 1'b0;
+    always @(negedge clk)
+        if ((tasma || eksik) && !bayrak_goruldu) begin
+            bayrak_goruldu = 1'b1;
+            $display("HATA t=%0t: Psum FIFO bayragi kalkti (tasma=%0d eksik=%0d)", $time, tasma, eksik);
+        end
     integer fd, n, i, q, x, v, L, tmp, bank, adr, ll, bekle, hl_bas, hl_son;
     localparam KMAX = 32768;
     integer kom [0:KMAX-1][0:9];       // D103: önceden 0:1023 (AG6 aşar)
@@ -203,7 +211,7 @@ module tb_dizi_motoru_govde;
             endcase
         end
         kontrol = kontrol + 1;
-        if (tasma || eksik) begin hata = hata + 1; $display("HATA: Psum FIFO tasma=%0d eksik=%0d", tasma, eksik); end
+        if (tasma || eksik || bayrak_goruldu) begin hata = hata + 1; $display("HATA: Psum FIFO tasma=%0d eksik=%0d (izlenen %0d)", tasma, eksik, bayrak_goruldu); end
         // ---- son tampon ----
         tb_surer = 1'b1;
         dosya_ac(alt, "veri_beklenen.txt");

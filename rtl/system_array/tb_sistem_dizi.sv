@@ -56,6 +56,14 @@ module tb_sistem_dizi_govde;
         .dis_a_yaz_en(da_yaz_en), .dis_a_yaz_adr(da_yaz_adr), .dis_a_yaz_veri(da_yaz_veri));
 
     integer kontrol = 0, hata = 0, n_ag = 0, n_kelime = 0, cevrim_top = 0;
+    // D111 (17.12.2026): Psum FIFO bayrakları her ps_temizle'de (İŞ_BAŞLA) sıfırlanır; ara bir işte kalkıp sonra silinen
+    // bayrağı kaçırmamak için her çevrim izlenir (yapışkan). Kontrol sayısı değişmez, yalnız hata sayılır.
+    reg bayrak_goruldu = 1'b0;
+    always @(negedge clk)
+        if ((tasma || eksik) && !bayrak_goruldu) begin
+            bayrak_goruldu = 1'b1;
+            $display("HATA t=%0t: Psum FIFO bayragi kalkti (tasma=%0d eksik=%0d)", $time, tasma, eksik);
+        end
     integer fd, n, i, q, x, v, tmp, bank, adr, ll, bekle, a, b_, c_, d_, e_, f_, g_, h_;
     integer G_bek_akt [0:15], G_bek_hata [0:15], G_bek_grad [0:15];   // D103: LMAX 15
     reg [8*16-1:0] ad;
@@ -197,7 +205,7 @@ module tb_sistem_dizi_govde;
             if (G_grad[6*ll +: 6] !== G_bek_grad[ll][5:0]) hata_yaz("G_grad", ll, G_grad[6*ll +: 6]);
         end
         kontrol = kontrol + 1;
-        if (tasma || eksik) hata_yaz("Psum FIFO bayragi", tasma, eksik);
+        if (tasma || eksik || bayrak_goruldu) hata_yaz("Psum FIFO bayragi", tasma, bayrak_goruldu);
     endtask
 
     integer sfd;

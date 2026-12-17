@@ -77,6 +77,14 @@ module tb_pe_dizi;
     reg     yeni_bas = 1'b0;     // D111: son kenarda yazılan kayıt baş oldu (bu çevrim okunmaz/seçilmez)
 
     integer kontrol = 0, hata = 0;
+    // D111 (17.12.2026): Psum FIFO bayrakları her ps_temizle'de (İŞ_BAŞLA) sıfırlanır; ara bir işte kalkıp sonra silinen
+    // bayrağı kaçırmamak için her çevrim izlenir (yapışkan). Kontrol sayısı değişmez, yalnız hata sayılır.
+    reg bayrak_goruldu = 1'b0;
+    always @(negedge clk)
+        if ((tasma || eksik) && !bayrak_goruldu) begin
+            bayrak_goruldu = 1'b1;
+            $display("HATA t=%0t: Psum FIFO bayragi kalkti (tasma=%0d eksik=%0d)", $time, tasma, eksik);
+        end
     integer i, r, c, k, n, t, komut;
     reg [127:0] bas;
 
@@ -173,7 +181,7 @@ module tb_pe_dizi;
         end
         sifir_girisler(); kontrolleri_sec(0); cevrim();
 
-        if (tasma || eksik) begin
+        if (tasma || eksik || bayrak_goruldu) begin
             hata = hata + 1;
             $display("HATA: FIFO bayragi tasma=%0d eksik=%0d", tasma, eksik);
         end

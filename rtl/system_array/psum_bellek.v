@@ -12,7 +12,10 @@
 //  eskidir; kayıt en erken iki kenar sonra kullanılabilir. Motorun zamanlaması buna uyuyor (spike,
 //  17.12: BRAM davranışlı modelle tb_dizi_motoru, tb_fsm_dizi, tb_sistem_dizi PASS).
 //  Koruma: o eski çevrimde baş kullanılırsa (oku ya da sec, FIFO boş değilken) yapışkan `gecersiz`
-//  bayrağı kalkar; pe_dizi onu ps_tasma'ya VEYA'lar (testlerde 0 kalmalı).
+//  bayrağı kalkar; pe_dizi onu ps_tasma'ya VEYA'lar (testlerde 0 kalmalı). Sınır: bayrak yalnız oku/sec ile kullanımı
+//  görür; motorun BP s2 boşaltması (dizi_motoru A_grup) bas_flat'ı oku/sec olmadan okur ve kapsanmaz. Bu yolda eski
+//  baş için boşaltmadan önceki son yazmanın boş FIFO'ya olması, yani son geçişin tek kayıt yazması gerekir
+//  (og_T = 2); bu olmuyor [Çıkarım, gözden geçirme 17.12; simülasyonla değil]. Motorun zamanlaması değişirse yeniden bak.
 //  tasma/eksik: psum_fifo ile aynı anlam (dolu FIFO'ya yazma / boş FIFO'dan okuma, yapışkan).
 //  rst (= ps_temizle) eşzamanlı; işaretçileri, bayrakları sıfırlar, o kenardaki yazmayı yok sayar.
 //  Yazan: Claude, 17.12.2026 (D111)
