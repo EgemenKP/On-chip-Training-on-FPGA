@@ -1932,8 +1932,19 @@ eğitimin FPGA'da mı yazılım modelinde mi yapıldığı metinde yazmıyor. NI
 - **Sonuç (VGG16-like D101, batch 256, bir adım FP + CLU + BP + WG + WU):** 58,95 M komut, 1.766 M çevrim =
   8,83 s @ 200 MHz; 480,2 GOP (2 × MAC) → **etkin 54,4 GOPS (tepenin %5,9'u; Shao 771)**. Döküm: çevrimlerin %20'si
   akış, %80'i yükleme + komut başı/sonu. Akış çevrimlerinde MAC kullanımı %29,5 (küçük haritalarda 16 satırın
-  azı dolu: 4×4, 2×2 katmanlar; akış boyuna dolgu sütunları dahil). Yükleme tam örtüşseydi üst sınır 272 GOPS.
-  `[Ölçüldü (model, RTL'e komut komut eşit)]`
+  azı dolu: 4×4, 2×2 katmanlar; akış boyuna dolgu sütunları dahil). `[Ölçüldü (model, RTL'e komut komut eşit)]`
+- **Ek (19.12): iki tavan (`gops_modeli.py`; 19.12 düzeltme: 06.11'den beri burada "Yükleme tam örtüşseydi üst sınır
+  272 GOPS" yazıyordu; 272 örtüşmenin değil, yükleme işinin sıfırlanmasının tavanı):
+
+  | GOPS | 200 MHz | 40 MHz (teslim edilen) |
+  |---|---|---|
+  | Şimdiki | 54,4 | 10,9 |
+  | Yalnız örtüşme, süre = max(akış dışı, akış) (1,25×) | 68,0 | 13,6 |
+  | Yükleme işi sıfır, süre = akış (5,0×) | 272,1 | 54,4 |
+
+  Örtüşme tek başına az kazandırır, çünkü akış dışı çevrimler (%80) akışın (%20) 4 katı. İkisi de tavan: max'ı toplam
+  üzerinden almak komut başına max'tan iyimser; örtüşme satır register'larının çift tamponlanmasını ister. Dikkat: 40
+  MHz tavanı (54,4) ile 200 MHz'deki şimdiki değer (54,4) aynı sayı; frekans her zaman yazılır.
 - **Fark nedeni (dürüst):** (1) D50: komutlar sırayla; her DİZİ komutu kanalın haritasını tampondan yeniden
   yükler, yükleme akışla örtüşmez (Shao Fig. 8'de ön-getirme ayrı modül; çift tamponlama ima edilebilir ama metinde
   yok). (2) Dizi eşlemesi (D72/D73): FP/BP'de satırlara çıkış satırı; derin katmanlarda harita 16 satırdan küçük.

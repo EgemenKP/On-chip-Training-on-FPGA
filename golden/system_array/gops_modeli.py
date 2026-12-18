@@ -257,8 +257,12 @@ def main():
     print(f"  MAC {r['mac']:,} -> {2 * r['mac'] / 1e9:.2f} GOP")
     print(f"  tepe {tepe:.1f} GOPS, etkin {etkin:.1f} GOPS ({100 * etkin / tepe:.1f}% tepe); Shao 771 GOPS")
     print(f"  akış çevrimlerinde MAC kullanımı: {100 * r['mac'] / (MAC_SAYISI * r['akis']):.1f}%")
-    # Neden analizi (tasarım değişikliği değil): yükleme akışla tam örtüşseydi (D50'de yok) süre ≈ akış çevrimleri
-    print(f"  üst sınır, yükleme tam örtüşseydi: {2 * r['mac'] / (r['akis'] / F_HZ) / 1e9:.1f} GOPS")
+    # Neden analizi (tasarım değişikliği değil), iki tavan (19.12; 06.11'deki "tam örtüşseydi" etiketi (b)'ye aitti):
+    #  (a) yalnız örtüşme (D50'de yok): süre = max(akış dışı, akış); toplam üzerinden, komut başına max'tan iyimser,
+    #      satır register'larının çift tamponlanmasını ister; (b) yükleme işi sıfır: süre = akış.
+    for ad, c in (("yalnız örtüşme", max(r["cevrim"] - r["akis"], r["akis"])), ("yükleme işi sıfır", r["akis"])):
+        print(f"  üst sınır, {ad} ({r['cevrim'] / c:.3f}x): " + ", ".join(
+            f"{2 * r['mac'] / (c / f) / 1e9:.1f} GOPS @ {f / 1e6:.0f} MHz" for f in (F_HZ, 40e6)))
     fp1 = sum(k["ho"] * k["wo"] * k["cout"] * k["cin"] * 9 for k in K)
     print(f"  (kontrol: bir görüntünün FP MAC'i {fp1 / 1e6:.1f} M)")
     if a.dokum:

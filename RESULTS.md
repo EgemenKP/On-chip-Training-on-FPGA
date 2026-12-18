@@ -52,7 +52,9 @@ Etiketler: `[Ölçüldü]` araçla ölçülen sayı; `[Çıkarım]` makalede yaz
 - Shao GOPS'un hesabını yazmıyor; 771, tepenin %83,7'si `[Çıkarım]`.
 - Bizim etkin GOPS'un düşük olma nedeni (D108): çevrimlerin %80'i yükleme ve komut başı/sonu (komutlar sırayla,
   D50; yükleme akışla örtüşmüyor), akış sırasında MAC kullanımı %29,5 (derin katmanlarda 4×4 / 2×2 haritalar 16
-  satırı doldurmuyor). Yükleme tam örtüşseydi üst sınır 272 GOPS. Harici bellek modellenmedi (veri çip üstünde varsayıldı).
+  satırı doldurmuyor). Tavanlar (D108 eki, 19.12): yükleme yalnız hesapla örtüşseydi 68,0 GOPS @ 200 MHz / 13,6 @ 40 MHz
+  (1,25×); yükleme işi tamamen kalksaydı 272,1 @ 200 MHz / 54,4 @ 40 MHz (5,0×). İkisi de iyimser tavan. (06.11–19.12 burada
+  "tam örtüşseydi 272" yazıyordu; o sayı örtüşmenin değil, yükleme sıfırın tavanı.) Harici bellek modellenmedi (veri çip üstünde varsayıldı).
 
 ## 3. Fig. 9 — CIFAR-10 top-1 test hatası
 
