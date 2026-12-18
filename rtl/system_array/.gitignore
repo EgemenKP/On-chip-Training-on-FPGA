@@ -11,6 +11,13 @@ sentez_cikti/*
 !sentez_cikti/guc_sistem_sentez.txt
 !sentez_cikti/saat.xdc
 !sentez_cikti/pe_dizi_kara_kutu.v
+# Birleşik place & route (D113, yerlesim.tcl): 25 ns ve 5 ns koşularının route sonrası raporları
+!sentez_cikti/kaynak_birlesik_kat25_route.txt
+!sentez_cikti/zamanlama_birlesik_kat25_route.txt
+!sentez_cikti/route_durum_birlesik_kat25.txt
+!sentez_cikti/guc_birlesik_kat25_route.txt
+!sentez_cikti/zamanlama_birlesik_kat_route.txt
+!sentez_cikti/route_durum_birlesik_kat.txt
 vivado_sim*/
 .Xil/
 *.jou

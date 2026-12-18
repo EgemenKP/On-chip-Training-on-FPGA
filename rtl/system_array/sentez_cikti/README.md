@@ -17,7 +17,8 @@ Tam sistemin tek seferde sentezi 15 GB RAM'li bilgisayarda bellek sınırına da
   bölücü IP, weight update.
 
 Tam sistemin kaynağı = iki parçanın toplamı. Sentez bağlamsız (out-of-context): üst modülün portları pinlere atanmaz.
-Sayılar sentez sonrasıdır. Birleşik place & route (17.12, betikler repo dışında) route'ta level 7 ile düştü; bkz. DEVIATIONS D112.
+Sayılar sentez sonrasıdır. Birleşik place & route: pblock'suz route level 7 ile düştü (17.12, D112); satır bantlı pblock kat
+planıyla route tamam, 25 ns'te zamanlama tutuyor (18.12, D113, `../yerlesim.tcl`).
 
 ## Dosyalar ve RESULTS karşılıkları
 
@@ -27,7 +28,9 @@ Sayılar sentez sonrasıdır. Birleşik place & route (17.12, betikler repo dı�
 | `kaynak_hiyerarsi_dizi_sentez.txt`, `kaynak_hiyerarsi_sistem_sentez.txt` | `report_utilization -hierarchical -hierarchical_depth 3` | Blok başına LUT. Sistem raporu (17.12, D110 sonrası): ön-getirme + 16 GMS 34.615 (GMS grubu 1.126); D110 öncesi (17.12, D109): motorun kendi mantığı 81.045, 16 LMS 16 × 6.600 = 105.600, ön-getirme + 16 GMS 87.861 (07.11'de 80.750, 16 × 6.146 = 98.336, 86.069). RESULTS Table I notundaki 97k / 86k / 68k 06.11'deki hızlı sentezden (D106) |
 | `zamanlama_dizi_sentez.txt`, `zamanlama_sistem_sentez.txt` | `report_timing_summary -max_paths 10` | Table II: WNS −11,849 ns (sistem; en kötü yol CLU → bölücü), `pe_dizi` tek başına WNS +0,954 ns (D111 öncesi +1,000) |
 | `guc_dizi_sentez.txt`, `guc_sistem_sentez.txt` | `report_power` (vektörsüz, güven "Medium") | Table II: dinamik 9,033 + 14,637 W, statik 0,618 W (bir kez sayılır) |
-| `saat.xdc` | 5 ns saat kısıtı | — |
+| `kaynak_birlesik_kat25_route.txt`, `zamanlama_birlesik_kat25_route.txt`, `route_durum_birlesik_kat25.txt`, `guc_birlesik_kat25_route.txt` | birleşik place & route, pblock + 25 ns, route sonrası (18.12, D113) | Table II: 40 MHz (WNS +0,173 ns), güç 4,683 W; route 573.559 / 573.559 net; LUT 300.493 |
+| `zamanlama_birlesik_kat_route.txt`, `route_durum_birlesik_kat.txt` | aynı, pblock + 5 ns (18.12) | D113: 5 ns'te de route tamam, WNS −18,442 ns |
+| `saat.xdc` | 5 ns saat kısıtı (sentez) | — |
 | `pe_dizi_kara_kutu.v` | sistem parçasında `pe_dizi`'nin kara kutu tanımı (`sentez.tcl` üretir) | — |
 
 `.dcp` checkpoint'leri, `.log` dosyaları ve ara aşamaların raporları (`3f_`, `ab_`, `cd_`, `f3once_`, `f4d106_` önekli; D94–D107
