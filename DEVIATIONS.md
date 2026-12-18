@@ -1957,6 +1957,29 @@ eğitimin FPGA'da mı yazılım modelinde mi yapıldığı metinde yazmıyor. NI
   katmanlarda harita 16 satırı doldurmuyor (4×4 ve 2×2: çevrimin %70'i, MAC'in %33'ü). Shao'ya göre 771 / 10,9 ≈ 71 kat farkın
   5'i frekans (200 → 40 MHz), 14,2'si verim (771 / 54,4). bf16 dizi boyutu için girdi: daha büyük dizi derin katmanlarda
   doluluğu daha da düşürür; eşleme (D72/D73) ve yükleme örtüşmesi dizi boyutundan önce gelir.
+- **Ek (18.12): yükleme + komut başı/sonu (%79,9) kırılımı** (`gops_modeli.py --yukleme`; bileşenler toplamı modelin
+  `yukleme_ek`'ine eşit, betik assert'le sınıyor). VGG16-like, batch 256, toplam çevrimin yüzdesi `[Ölçüldü]` (RTL'e
+  çevrim-eşit model, D108):
+
+  | Faz | Harita yükleme | Ağırlık okuma (AGR) | Komut başı/sonu ek | Akış |
+  |---|---|---|---|---|
+  | FP | 7,4 | 1,5 | 16,4 | 8,6 |
+  | BP | 5,9 | **23,9** | 16,5 | 8,7 |
+  | WG | 4,5 | 0 | 3,8 | 2,7 |
+  | **Toplam** | **17,8** | **25,4** | **36,7** | 20,0 |
+
+  Yükleme + ek = 17,8 + 25,4 + 36,7 = 79,9 (s2 BP son geçiş eki M_BP2 < %0,05); sabit komutlar %0,1. Batch 1: harita
+  14,4 / AGR 20,7 / ek 30,5 / akış 16,2, sabit komutlar 18,1 (CLU/WU payı batch'le küçülüyor).
+  - Terimler `dizi_cevrimi`'den: harita = FP `w·⌈h/16⌉`, BP `wo·⌈ho/16⌉`, WG `w + wo`; ek = 12 / 27 / 11 sabitinin
+    AGR dışındaki kısmı (+ WG ilk 1, son 9). AGR sayısı `[Kod okuması]` `on_getirme.v:10` ve D90:
+    FP'de 16 bank paralel 1 okuma; BP'de tek banktan (o mod 16) 16 **ardışık** okuma, çünkü ağırlık bankları çıkış
+    kanalına göre dizili (D82) ve BP'de sütunlar giriş kanalı ister.
+  - Sonuç: harita yükleme değil, sabit komut başına maliyet baskın (AGR + ek = %62,1). Dış görüşün (Claude chat, Ego'nun
+    aktardığı) hesaptan önce kaydettiği tahmin buydu ("⌈h/16⌉ = 1 olan küçük haritalarda sabit terim baskın"); Claude'un
+    tahmini (harita yükleme baskın) yanlış çıktı. Tek büyük kalem BP'nin seri ağırlık okuması (%23,9).
+  - Yorum `[Çıkarım]`: yükleme baskın olsaydı çare veri yeniden kullanımı olurdu; sabit baskın olduğu için çare daha az
+    ve daha büyük komut (komut başına sabiti çok işe yaymak) ve BP için ağırlığı transpoze okunabilir saklamak. İkisi de
+    bf16 / gelecek iş; bu tasarımda değişiklik yok.
 - **Durum:** Claude, 06.11. (18.12: sayılar 200 MHz içindir; place & route sonrası 40 MHz karşılığı D113'te.)
 
 ### D109 — Final Model aritmetiği golden/RTL'e: g LMS hedefi 7, a/e LMS'inde RTN, Alg. 1 satır 6'da NITI alt yarısı (D24, D33, D40/D61'i değiştirir)

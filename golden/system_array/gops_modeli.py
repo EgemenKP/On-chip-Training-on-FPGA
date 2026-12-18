@@ -197,11 +197,50 @@ def dokum_yaz(K, B):
     print(f"  SA + CLU + WU + BİTTİ: {100 * kalan / C:.2f}%")
 
 
+def yukleme_yaz(K, B):
+    """Yükleme + komut başı/sonu payının (D108'in %79,9'u) bileşenleri, faz başına (18.12). dizi_cevrimi'nin
+    terimleri: harita = w·⌈h/16⌉ (FP) / wo·⌈ho/16⌉ (BP) / w + wo (WG); ağırlık okuma (AGR) = FP 1, BP 16
+    (formül yorumundaki okuma sayıları); M_BP2 = s2 BP'nin son geçiş eki; ek = sabitin geri kalanı."""
+    d = {f: dict(harita=0, agirlik=0, ek=0, bp2=0, akis=0) for f in range(3)}
+
+    def kom(faz, k, z, ilk, son, n):
+        c = dizi_cevrimi(faz, k, z, ilk, son)
+        har, agr, ak = [(k["w"] * tavan(k["h"], NB), 1, T_fw(k)), (k["wo"] * tavan(k["ho"], NB), 16, T_b(k)),
+                        (k["w"] + k["wo"], 0, T_fw(k))][faz]
+        bp2 = c - (27 + har + ak) if faz == 1 else 0
+        for ad, v in (("harita", har), ("agirlik", agr), ("akis", ak), ("bp2", bp2),
+                      ("ek", c - har - agr - ak - bp2)):
+            d[faz][ad] += n * v
+
+    for k in K:
+        kom(0, k, 0, 0, 0, tavan(k["cout"], NB) * B * tavan(k["ho"], NB) * k["cin"])
+    for l in range(len(K), 0, -1):
+        k = K[l - 1]
+        if l > 1:
+            for z in range(tavan(n_bp(k), NB)):
+                n = tavan(k["cin"], NB) * B
+                kom(1, k, z, 0, 0, n * (k["cout"] - 1)); kom(1, k, z, 0, 1, n)
+        kk, n = tavan(k["cin"], NB) * tavan(k["cout"], NB), B * k["ho"]
+        kom(2, k, 0, 1, 0, kk); kom(2, k, 0, 0, 0, kk * (n - 2)); kom(2, k, 0, 0, 1, kk)
+    r = adim(K, B)
+    C = r["cevrim"]
+    top = {a: sum(d[f][a] for f in range(3)) for a in d[0]}
+    assert top["akis"] == r["akis"] and top["harita"] + top["agirlik"] + top["ek"] + top["bp2"] == r["yukleme_ek"]
+    print(f"\nYükleme + komut başı/sonu kırılımı, batch {B} (çevrimin yüzdesi):")
+    print("           harita  ağırlık(AGR)  komut ek  M_BP2   | akış")
+    for f, ad in enumerate(["FP", "BP", "WG", "toplam"]):
+        v = top if f == 3 else d[f]
+        print(f"  {ad:7s} " + "  ".join(f"{100 * v[a] / C:9.1f}%" for a in ("harita", "agirlik", "ek", "bp2"))
+              + f"  | {100 * v['akis'] / C:5.1f}%")
+    print(f"  = yükleme + ek {100 * r['yukleme_ek'] / C:.1f}%, sabit komutlar {100 * r['sabit'] / C:.1f}%")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--iz", help="tb_sistem_dizi'nin komut_cevrim.txt'si (ag1–ag6)")
     ap.add_argument("--batch", type=int, default=256)
     ap.add_argument("--dokum", action="store_true", help="katman × faz çevrim dökümü (18.12)")
+    ap.add_argument("--yukleme", action="store_true", help="yükleme + komut başı/sonu kırılımı (18.12)")
     a = ap.parse_args()
     if a.iz:
         iz_dogrula(a.iz)
@@ -224,6 +263,8 @@ def main():
     print(f"  (kontrol: bir görüntünün FP MAC'i {fp1 / 1e6:.1f} M)")
     if a.dokum:
         dokum_yaz(K, a.batch)
+    if a.yukleme:
+        yukleme_yaz(K, a.batch)
 
 
 if __name__ == "__main__":
