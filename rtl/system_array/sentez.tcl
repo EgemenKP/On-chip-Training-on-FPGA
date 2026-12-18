@@ -23,6 +23,9 @@
 
 set kok   [file normalize [file dirname [info script]]]
 set repo  [file dirname [file dirname $kok]]
+# Bolucu gecikmesi: CLU sabit gecikmeyle okuyor; IP/model/RTL ayni sayi mi (D114). Farkliysa burada durur.
+source "$repo/rtl/blocks/clu/gecikme_kontrol.tcl"
+bolucu_gecikme_kontrol $repo
 set cikti "$kok/sentez_cikti"
 set parca xc7vx690tffg1761-2
 if {![info exists asama]} { set asama dizi }
@@ -94,6 +97,7 @@ endmodule}
     }
     read_ip "$ipdir/div_gen_0Z.xci"
     catch {upgrade_ip [get_ips div_gen_0Z]}
+    bolucu_gecikme_kontrol $repo div_gen_0Z
     set_property generate_synth_checkpoint false [get_files div_gen_0Z.xci]
     generate_target all [get_files div_gen_0Z.xci]
     saat_xdc $cikti

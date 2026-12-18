@@ -2135,12 +2135,29 @@ eğitimin FPGA'da mı yazılım modelinde mi yapıldığı metinde yazmıyor. NI
 - **Ne değil:** frekansı yükseltmek için RTL'e dokunulmadı. Yükseltecek adaylar `[Çıkarım]`: yüksek fanout'lu kontrol netlerini
   kopyalamak (`MAX_FANOUT` / register çoğaltma; ilk 20 yolun hepsi bu tip) ve 0 FF'li LMS/GMS ağaçlarına pipeline (LUT'ların ~%37'si
   bu iki blokta: LMS ~105,6 k + GMS ~18 k, ikisinde de FF 0; 17.12 hiyerarşi raporları). İkisi de yeni doğrulama ister, teslim öncesi yapılmadı; gelecek iş.
+  Aynı listede: bölücüde el sıkışması yok, CLU sabit gecikmeyle okuyor (betikle korunuyor, D114).
 - **Ders (bf16/FP32 çalışması için de geçerli):** sentezde sığan tasarım yerleşimde dağılabilir; büyük düzenli dizilerde mantığı
   veri akışına göre bantlara bağlamak (kat planı) RTL değiştirmeden route'u kapattı. Saat kısıtı ulaşılabilir seçilmeli:
   ulaşılamaz kısıt route süresini 9 kat uzattı.
 - **Durum:** Claude'un önerisi (kat planı: Ego, 17.12 "Pblock kat planı dene"; 25 ns: dış görüşün önerisi, Ego "Evet, sıraya al";
   gece planı ve eşik: Ego "Onaylıyorum", 18.12). Raporlar `rtl/system_array/sentez_cikti/*_birlesik_kat25_*`, 5 ns
   `*_birlesik_kat_*`; checkpoint'ler git dışı.
+
+### D114 — Bölücü gecikmesi betikle denetleniyor: IP, davranışsal model ve CLU aynı sayıyı görmezse Vivado akışı durur
+> **Özet:** CLU bölücü sonucunu `tvalid`'e bakmadan sabit 66 çevrimlik etiket hattıyla okuyor; IP'nin gecikmesi "Automatic" yapılandırmalı, yani IP yeniden üretilince değişebilir ve o zaman CLU hata vermeden yanlış kanala yazar → beş Vivado betiğinin başına ve IP'nin `upgrade_ip`'inden sonrasına sayıları karşılaştıran bir kontrol eklendi (mühendislik tercihi, ölçüm). RTL değişmedi. Durum: geçerli.
+- **Ne:** `rtl/blocks/clu/gecikme_kontrol.tcl`, `bolucu_gecikme_kontrol repo ?ip?`: `clu_top.v` `DIV_LATENCY`,
+  `sim_model/div_gen_0Z_davranissal.v` `GECIKME`, `ip/div_gen_0Z.xci` `C_LATENCY` ve verilirse açık projedeki IP'nin
+  `CONFIG.latency`'si. Biri farklıysa `error`, betik durur. Çağrılan yerler: `blocks/clu`, `blocks/fe`, `system_step4`,
+  `system_array` `run_sim.tcl`'leri ve `system_array/sentez.tcl` (dosya denetimi `repo` tanımlanınca; IP denetimi
+  `upgrade_ip`'ten sonra, `run_sim`'lerde davranışsal modele düşüşü yakalayan `catch`'in dışında, yani uyuşmazlık sessizce
+  davranışsal modele geçmez).
+- **Neden:** `div_gen_0Z.xci`'de `latency_configuration` = "Automatic", `latency` 66 `[Ölçüldü]`. Davranışsal model ve CLU
+  66'yı elle taşıyor; gerçek IP ile 6/6 PASS (D112) bugün eşit olduklarını gösteriyor, yarın için koruma değil. Vivado sürümü,
+  IP'nin yeniden üretilmesi ya da başka cihaz (bf16 çalışması) sayıyı değiştirebilir `[Çıkarım]`.
+- **Kanıt `[Ölçüldü]`** (18.12, Vivado 2026.1 batch): gerçek dosyalar 66 = 66 = 66, `upgrade_ip` sonrası IP 66 → geçer.
+  `clu_top.v` kopyasında 65 → `BOLUCU GECIKMESI UYUSMUYOR`. IP elle Manual / 60 → aynı hata.
+- **Ne değil:** CLU'ya `tvalid` el sıkışması eklenmedi (RTL, durdurma kuralı); gelecek iş, D113'ün listesinde.
+- **Durum:** dış görüşün önerisi (Ego'nun aktardığı), Ego "Gecikme kontrol betiğini yaz" (18.12); yazan Claude.
 
 ---
 

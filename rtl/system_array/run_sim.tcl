@@ -36,6 +36,9 @@
 
 set kok  [file normalize [file dirname [info script]]]
 set repo [file dirname [file dirname $kok]]
+# Bolucu gecikmesi: CLU sabit gecikmeyle okuyor; IP/model/RTL ayni sayi mi (D114). Farkliysa burada durur.
+source "$repo/rtl/blocks/clu/gecikme_kontrol.tcl"
+bolucu_gecikme_kontrol $repo
 set pdir "$kok/vivado_sim"
 set pad  "dizi_sim"
 set vek  "$repo/golden/system_array/vectors"
@@ -104,6 +107,7 @@ if {$xci ne ""} {
         add_files -norecurse [list $davranissal]
         set bolucu "davranissal model - IP okunamadi: $hata"
     } else {
+        bolucu_gecikme_kontrol $repo div_gen_0Z
         set bolucu "gercek IP (rtl/blocks/clu/ip/div_gen_0Z.xci, parca $parca)"
     }
 } else {
