@@ -68,9 +68,10 @@ def dizi_cevrimi(faz, k, z, ilk, son):
     return 11 + k["w"] + k["wo"] + T_fw(k) + (1 if ilk else 0) + (9 if son else 0)
 
 
-def adim(K, B):
+def adim(K, B, dokum=None):
     """Bir eğitim adımı: komut listesi analitik (dizi_sistem_golden.is_komutlari / komut_sablonu döngüleri).
-    Döner: toplam çevrim, döküm (akış / yükleme+ek / sabit komutlar), MAC sayısı."""
+    Döner: toplam çevrim, döküm (akış / yükleme+ek / sabit komutlar), MAC sayısı.
+    dokum (dict) verilirse (katman, faz) başına {cevrim, akis, mac} doldurulur; faz 0 FP, 1 BP, 2 WG (18.12)."""
     L = len(K)
     top = akis = sabit = 0
     mac = 0
@@ -79,6 +80,7 @@ def adim(K, B):
     def is_(faz, l):
         nonlocal top, akis, sabit, n_kom
         k = K[l - 1]
+        top0, akis0 = top, akis
         top += SABIT[8] + SABIT[2]; sabit += SABIT[8] + SABIT[2]; n_kom += 2      # İŞ_BAŞLA + ÖLÇEK
         if faz == 0:
             n = tavan(k["cout"], NB) * B * tavan(k["ho"], NB) * k["cin"]
@@ -93,6 +95,9 @@ def adim(K, B):
             n = B * k["ho"]                                    # (k0, k1) başına; ilk ve son birer kez
             top += kk * (n * dizi_cevrimi(2, k, 0, 0, 0) + 1 + 9)
             akis += kk * n * T_fw(k); n_kom += kk * n
+        if dokum is not None:
+            dokum[(l, faz)] = dict(cevrim=top - top0, akis=akis - akis0,
+                                   mac=B * k["ho"] * k["wo"] * k["cout"] * k["cin"] * 9)
 
     for l in range(1, L + 1):
         is_(0, l)
@@ -160,10 +165,43 @@ def iz_dogrula(yol):
     return hata
 
 
+def dokum_yaz(K, B):
+    """Katman × faz: adımın çevriminden pay, o işin içinde akış payı, akışta MAC doluluğu, işin MAC kullanımı."""
+    d = {}
+    r = adim(K, B, d)
+    C = r["cevrim"]
+    ad = {0: "FP", 1: "BP", 2: "WG"}
+    print(f"\nDöküm (batch {B}): pay = adımın çevriminden; akış = işin çevriminde akış; dolu = akışta MAC doluluğu;"
+          f" kullanım = işin MAC'i / (2304 × işin çevrimi)")
+    print(f"{'katman':>6} {'cin>cout':>9} {'harita':>6} {'s':>2} | " +
+          " | ".join(f"{ad[f]:>2} pay  akış  dolu kull." for f in range(3)))
+    fazt = {f: dict(cevrim=0, akis=0, mac=0) for f in range(3)}
+    for l, k in enumerate(K, 1):
+        satir = f"{l:>6} {k['cin']:>4}>{k['cout']:<4} {k['h']:>3}x{k['w']:<2} {k['s']:>2} | "
+        hucre = []
+        for f in range(3):
+            v = d.get((l, f))
+            if v is None:
+                hucre.append(f"{'—':>27}")
+                continue
+            for x in fazt[f]:
+                fazt[f][x] += v[x]
+            hucre.append(f"{100 * v['cevrim'] / C:5.1f}% {100 * v['akis'] / v['cevrim']:4.0f}% "
+                         f"{100 * v['mac'] / (MAC_SAYISI * v['akis']):4.0f}% {100 * v['mac'] / (MAC_SAYISI * v['cevrim']):4.1f}%")
+        print(satir + " | ".join(hucre))
+    for f in range(3):
+        v = fazt[f]
+        print(f"  {ad[f]} toplam: pay {100 * v['cevrim'] / C:.1f}%, akış {100 * v['akis'] / v['cevrim']:.1f}%, "
+              f"dolu {100 * v['mac'] / (MAC_SAYISI * v['akis']):.1f}%, kullanım {100 * v['mac'] / (MAC_SAYISI * v['cevrim']):.1f}%")
+    kalan = C - sum(v["cevrim"] for v in d.values())
+    print(f"  SA + CLU + WU + BİTTİ: {100 * kalan / C:.2f}%")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--iz", help="tb_sistem_dizi'nin komut_cevrim.txt'si (ag1–ag6)")
     ap.add_argument("--batch", type=int, default=256)
+    ap.add_argument("--dokum", action="store_true", help="katman × faz çevrim dökümü (18.12)")
     a = ap.parse_args()
     if a.iz:
         iz_dogrula(a.iz)
@@ -184,6 +222,8 @@ def main():
     print(f"  üst sınır, yükleme tam örtüşseydi: {2 * r['mac'] / (r['akis'] / F_HZ) / 1e9:.1f} GOPS")
     fp1 = sum(k["ho"] * k["wo"] * k["cout"] * k["cin"] * 9 for k in K)
     print(f"  (kontrol: bir görüntünün FP MAC'i {fp1 / 1e6:.1f} M)")
+    if a.dokum:
+        dokum_yaz(K, a.batch)
 
 
 if __name__ == "__main__":

@@ -1920,6 +1920,23 @@ eğitimin FPGA'da mı yazılım modelinde mi yapıldığı metinde yazmıyor. NI
   Bunlar mimari tercih; durdurma kuralı gereği değiştirilmiyor, tezde sınırlama olarak yazılır.
 - **Sınırlama:** Bütün verinin çip üstünde olduğu varsayılır (VGG16-like batch 256 gerçekte 824 RAMB36'ya sığmaz;
   harici bellek modeli yok, Shao da anlatmıyor). GOPS/W için güç: Faz 4'ün `report_power`'ı (henüz yok).
+- **Ek (18.12): katman × faz dökümü** (`gops_modeli.py --dokum`, aynı model; toplamlar değişmedi: VGG16-like 1.766.043.904
+  çevrim, ag1–ag6 2518 … 383657 `[Ölçüldü (model)]`). Etkin başarım = tepenin %5,9'u; bu oran frekanstan bağımsız.
+
+  | Giriş haritası (katmanlar) | Çevrim payı | MAC payı | MAC kullanımı |
+  |---|---|---|---|
+  | 32×32 (1–3) | %5,0 | %18,5 | %21,9 |
+  | 16×16 (4–5) | %5,6 | %18,1 | %19,0 |
+  | 8×8 (6–8) | %19,5 | %30,2 | %9,2 |
+  | 4×4 (9–11) | %44,2 | %27,2 | %3,6 |
+  | 2×2 (12–14) | %25,6 | %6,1 | %1,4 |
+
+  Faza göre: FP çevrimin %33,9'u (kullanım %5,8), BP %55,1 (%3,6), WG %10,9 (%18,0); SA + CLU + WU + BİTTİ %0,09. Her işin
+  çevriminde akış %16–25, kalanı yükleme ve komut başı/sonu (D50). Akış sırasında MAC doluluğu FP/BP'de %23, WG'de %73.
+  Yorum `[Çıkarım]`: kayıp iki kaynaktan çarpımsal: (1) yükleme akışla örtüşmüyor (her işte ~4 çevrimden 3'ü), (2) derin
+  katmanlarda harita 16 satırı doldurmuyor (4×4 ve 2×2: çevrimin %70'i, MAC'in %33'ü). Shao'ya göre 771 / 10,9 ≈ 71 kat farkın
+  5'i frekans (200 → 40 MHz), 14,2'si verim (771 / 54,4). bf16 dizi boyutu için girdi: daha büyük dizi derin katmanlarda
+  doluluğu daha da düşürür; eşleme (D72/D73) ve yükleme örtüşmesi dizi boyutundan önce gelir.
 - **Durum:** Claude, 06.11. (18.12: sayılar 200 MHz içindir; place & route sonrası 40 MHz karşılığı D113'te.)
 
 ### D109 — Final Model aritmetiği golden/RTL'e: g LMS hedefi 7, a/e LMS'inde RTN, Alg. 1 satır 6'da NITI alt yarısı (D24, D33, D40/D61'i değiştirir)
