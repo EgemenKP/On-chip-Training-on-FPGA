@@ -2046,13 +2046,19 @@ eğitimin FPGA'da mı yazılım modelinde mi yapıldığı metinde yazmıyor. NI
 - **Neden / kanıt `[Ölçüldü]` (17.12):** D112 öncesi birleşik P&R (iki koşu: varsayılan ve AltSpreadLogic_high +
   AlternateCLBRouting) route'ta level 7 ile düştü; sıkışık pencerelerde u_dizi %24–44, u_motor %20–23. Dizi→motor sınırı
   256 × 448 = 114.688 tel, kullanılan 8.192 (14×). Pencerelerdeki BRAM'ların ~%56'sı D111'in `u_ps`'i (geri alınamaz).
-- **Test gücü (mutant kapısı) `[Ölçüldü]`:** motorda PE 255'in A_grup'u PE 254'ten seçilince 4 modun 4'ü FAIL
+- **Test gücü (mutant kapısı) `[Ölçüldü]`** (17.12, XSIM komut satırı, davranışsal bölücü; gerçek IP ile yeniden koşulmadı: mutant'lar PE
+  seçimini hedefliyor, bölücüye dokunmuyor): motorda PE 255'in A_grup'u PE 254'ten seçilince 4 modun 4'ü FAIL
   (`tb_dizi_motoru`: FP 26.159, BP s1 1.269, BP s2 321, WG 189 hata / 57.957; `tb_sistem_dizi`: 32.207 / 1.476 / 356 / 211
   hata / 65.142). D112 sonrası pe_dizi'de aynı mutant `tb_pe_dizi`'de FAIL 8.719. `tb_pe_dizi` her çevrim 256 PE'nin `a_flat`'ını
   rastgele `a_sec`/`a_ds`/`a_wq` ile modele karşı denetliyor: 4.659.456/4.659.456 PASS (önce 2.329.600). Diğer 5 test aynı
   sayılar (davranışsal bölücü, xsim). **Gerçek bölücü IP ile Vivado'da (Ego, 18.12) 6/6 PASS, aynı sayılar** (`tb_sistem_dizi`
   65.142/65.142, 419.000 çevrim). `tb_on_getirme` ilk denemede GUI'nin "Spawn failed" hatası (Common 17-180, araç tuzağı) yüzünden
   koşmadı; tek başına tekrarında PASS 25.054.785/25.054.785.
+  Çevrim sayısının iki bölücüde aynı çıkması tasarım gereği: IP'nin gecikmesi 66 çevrim (`div_gen_0Z.xci`, `C_LATENCY` 66),
+  davranışsal model de 66 aşamalı kaydırma hattı (`sim_model/div_gen_0Z_davranissal.v`); CLU sonucu `tvalid`'e bakmadan sabit
+  66 çevrimlik etiket hattıyla okuyor (`clu_top.v`, `DIV_LATENCY = 66`). Gecikme değişirse (IP'nin yeniden üretilmesi, Vivado
+  sürümü, başka cihaz) CLU hata vermeden yanlış kanala yazar `[Çıkarım, koddan]`; gerçek IP ile PASS iki gecikmenin bugün eşit
+  olduğunu gösteriyor.
 - **Maliyet `[Ölçüldü]`** (iki parçalı sentez): dizi LUT 98.465 → 147.315 (+48.850; PE başına ~190, tahminim 40–60 yanlıştı),
   sistem 243.920 → 186.606 (−57.314); toplam 342.385 → 333.921 (%77,1). BRAM, DSP aynı. Birleşik opt sonrası 333.454 LUT.
 - **Sonuç `[Ölçüldü]`** (direktifli P&R, aynı direktifler):
