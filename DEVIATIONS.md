@@ -1451,6 +1451,13 @@ LUT hücreleri sinyal adına göre sayıldı: ~1.024.000 hücre `v_yaz_veri` (ta
   - Kapsam dışı (sığmıyor, ön hesap `[Ölçüldü]`): 512 kanal (512→512 ağırlığı tek başına bank başına 16384 kelime >
     8192, RTL sınırı); ag8 batch 4'te 53982 komut > testbench KMAX 32768; VGG16-like hiçbir batch'te. Batch 256 ve
     512 kanal RTL'de koşulmadı, tez sınırlaması olarak kalıyor.
+  - **Kapsam (batch × kanal):** batch > 1 yalnız 48 kanala kadar doğrulandı (ag1–ag6: batch 1–4, en çok 48 kanal; ag6
+    batch 4 / 48 kanal); 64 ve 256 kanal yalnız batch 1'de (ag7, ag8). Batch > 1 ile > 48 kanal birlikte hiç koşulmadı.
+    Ölçüde tez cümlesi: "batch 256 test edilmedi" değil, "batch > 1 yalnız 48 kanala kadar doğrulandı".
+  - **Regresyon bayrağı (18.12):** ag7/ag8 yalnız `+OLCEK` plusarg'ıyla koşar (`run_sim.tcl`'de `set olcek 1`); varsayılan
+    ag1–ag6, 57957/57957. Gerekçe: durma kuralı yüzünden RTL değişmiyor, her koşuya eklenen ~9 dk bir şey korumuyor;
+    vektörler repo'da kalıyor (iddia tekrarlanabilir). `[Ölçüldü]` XSIM CLI: bayraksız 57957/57957 (6 dk 11 sn), bayraklı
+    129927/129927 (14 dk 47 sn). `run_sim.tcl` yolu (GUI) koşulmadı; property adı Vivado batch'te doğrulandı.
   - Bu test motoru (ön-getirme + dizi + grup + LMS + yazma) sınar; CLU, WU ve FSM'i değil (`tb_sistem_dizi`'ye
     eklenmedi). Vektörler `golden/system_array/vectors/ag7`, `ag8` (21 + 24 MB; golden ag7 için ~19 dk).
   - Durum: Ego "Evet, koş" (18.12); yazan ve koşan Claude.
