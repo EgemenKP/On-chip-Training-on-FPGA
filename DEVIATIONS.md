@@ -2008,6 +2008,27 @@ eğitimin FPGA'da mı yazılım modelinde mi yapıldığı metinde yazmıyor. NI
   `b` alanı 8 bit (batch ≤ 256), int ileri geçişin giriş ölçeği ve ortak G'si batch boyunca. 200. epoch ağırlıklarıyla
   (`durum.pt`) 500 / 250 / 200: tohum 1 %85,60 / 85,53 / 85,60, tohum 2 %84,64 / 84,67 / 84,67 (500 `egri.csv`'yle aynı). Fark
   ≤ 0,07 puan: Final Model'in test doğruluğu (84,99 ± 0,17) donanımın batch sınırına duyarsız (`training/diagnostics/olc_test_batch.py`).
+- **Kaynak notları (18.12):**
+  - **Satır 6, üç kaynak `[PDF tam]` (Ego'nun okuması):** Shao Alg. 1 satır 6 `f[bp/2, 0]`; NITI TPDS Alg. 3 satır 6 ve NITI
+    tezi Alg. 8 (s. 36) `f[bp/2 − 1, 0]`. Örtüşme (bp/2 biti iki yarıda) yalnız Shao'da. Shao Alg. 1'i "NITI Training
+    Framework" başlıklı II-B'de, "NITI adopted …" cümlesinin ardından veriyor; "NITI'den alındı" diyen cümle yok. Yukarıdaki
+    "aktarım farkı olabilir" çıkarımı bu üç kaynakla tutarlı; D24'ün ölçtüğü sıfıra doğru sapmanın kaynağı bu bit.
+  - **(2)'nin dayanağı NITI'nin kodu `[NITI GitHub]`:** `wangmaolin/niti` commit `d09733516edb524531d6fa50b96612bf13c731e2`,
+    `ti_torch.py:460–461` `ACT_ROUND_METHOD = ERROR_ROUND_METHOD = RoundShift`, `:463` `GRAD_ROUND_METHOD = PstoShift`
+    (kullanım `:112`, `:127`, `:147`; başka dosya bunları değiştirmiyor, `main.py:42–44` yalnız logluyor). `RoundShift`'in
+    docstring'i "stochastic rounding" diyor ama gövdesi (`:28–31`) en yakına yuvarlama + `int8_clip`. Yani (2) Shao'nun
+    metninden sapma, NITI'nin yayımlanmış gerçeklemesiyle uyumlu. Fark: NITI tabana bölüyor (iki tümleyen), bizimki
+    işaret-büyüklük; yalnız negatif tam yarılarda ayrılır (−2,5 → NITI −2, biz −3) `[Kod okuması]`.
+  - **C2g'de karışıklık `[Kod okuması]`:** C2g (`--ae alg1`, `--alt niti`) a/e'yi NITI'nin doğru alt yarısıyla
+    (`hizli_model.py:63`, h bit) ama doymasız (`DOYMA = False`, D59; 127 + 1 → −128) yuvarladı; RTN yolu (`round_shift`)
+    ±127'ye kırpıyor. C2g iki şeyi birlikte değiştirdi (pseudo-stochastic / RTN ve sarma / kırpma); çöküşün hangisinden
+    geldiği ayrılmadı. LMS hedefi 7'de grup maksimumu 64–127'de, yukarı yuvarlanırsa en büyük elemanın işareti döner;
+    aday bu `[Çıkarım, sarma sayısı ölçülmedi]`. Doymalı pseudo-stochastic a/e denenmedi; `--doyma` global (g ve GMS'i de
+    değiştirir), tek faktörlü koşu değil. Gelecek iş.
+  - **NITI tezi Tablo 3.3 tek faktörlü değil (Ego'nun okuması):** §3.4 girişi şemanın a, e ve g'ye birlikte uygulandığını
+    söylüyor; tablo m_u = 1 ile (nearest 62,79 / pseudo 86,14 / stochastic 86,36). a/e'nin payı g'ninkinden ayrılamaz, (2)'ye
+    karşı delil sayılmaz; NITI'nin kendi kodu da a/e'de RoundShift kullanıyor.
+  - Durum: Ego "Evet, ekle" (18.12); Shao/NITI PDF okumaları Ego'nun, kod okumaları ve yazım Claude'un; dış görüşle tartışıldı.
 - **Değiştirdiği maddeler:** D24 (alt yarı), D33 (a/e yuvarlaması), D40 ve D61 (gradyanın LMS hedefi). Bu maddeler blok
   testlerinde ve Adım 4'te (parametre varsayılanı 0) aynen geçerli; 16×16 sistemde yerlerini D109 aldı.
 - **Durum:** Ego'nun kararı (16.12, "uygulamaya geçelim"); danışmana sunulacak. Taslak: `docs/plans/2026-12-16-d109-taslagi.md`.
