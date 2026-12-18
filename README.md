@@ -3,7 +3,7 @@
 Shao vd., *An FPGA-Based Reconfigurable Accelerator for Low-Bit DNN Training* (ISVLSI 2021) makalesindeki int8 on-chip
 training hızlandırıcısının yeniden gerçeklenmesi: Verilog RTL, bit-exact Python golden modelleri ve donanımın yazılım
 modeliyle CIFAR-10 üzerinde int8 training. NITI (TPDS 2022) yalnız Shao'nun sessiz kaldığı yerlerde hakem olarak
-kullanılır. Bütün tasarım kararları ve makaleden sapmalar [`DEVIATIONS.md`](DEVIATIONS.md)'de (D1–D109).
+kullanılır. Bütün tasarım kararları ve makaleden sapmalar [`DEVIATIONS.md`](DEVIATIONS.md)'de (D1–D113).
 
 ## Durum özeti
 
@@ -16,8 +16,9 @@ pipeline aşaması.
 
 **Sentez** (VC709, 200 MHz hedefi; iki parça 17.12, D109–D112 dahil): LUT 333.921 (%77,1; D112 öncesi 342.385, D110/D111 öncesi 445.693, %102,9; Shao 171.248), BRAM 1.280 tile = 824 tampon + 456 Psum FIFO (%87,1; Shao 896),
 DSP 2.354 (Shao 2.324).
-WNS −11,85 ns (~59 MHz; en kötü yol CLU → bölücü). Güç ≈ 24,3 W (vektörsüz tahmin; Shao 16,27). Etkin 54,4 GOPS (D108;
-Shao 771). Ayrıntı: [`RESULTS.md`](RESULTS.md); raporlar [`rtl/system_array/sentez_cikti/`](rtl/system_array/sentez_cikti/).
+**Place & route** (birleşik, tek çip, 18.12, D113): satır bantlı pblock kat planıyla route tamam (0 hatalı net); 25 ns'te bütün
+zamanlama kısıtları tutuyor → **40 MHz** (Shao 200). Güç 4,68 W @ 40 MHz (vektörsüz tahmin; Shao 16,27 @ 200). Etkin 10,9 GOPS,
+tepe 184,3 (D108'in çevrim modeli × 40 MHz; Shao 771 @ 200). Ayrıntı: [`RESULTS.md`](RESULTS.md); raporlar [`rtl/system_array/sentez_cikti/`](rtl/system_array/sentez_cikti/).
 
 **Training** ([`training/`](training/)): sıfırdan 200 epoch int8 VGG16-like test **%73,9**; aynı ağın float training'i %83,9
 (Shao ~%88). **Bu sonuç donanımın birebir modeliyle değil, yazılım modelindeki üç teşhis ayarıyla alındı:** SRU'nun ortak üssünü
@@ -72,16 +73,16 @@ davranışsal bölücüyle ve Ego'nun Vivado 2026.1 koşusunda gerçek `div_gen`
 
 Ayrıntı ve kaynaklar: [`RESULTS.md`](RESULTS.md) §4, [`DEVIATIONS.md`](DEVIATIONS.md).
 
-1. **Route kapanmıyor `[Ölçüldü]`:** birleşik (tek çip) place & route 17.12'de üç kez koşuldu (D112 öncesi varsayılan ve direktifli, D112 sonrası direktifli); yerleşim tamamlanıyor, route global congestion level 7 ile düşüyor. D112 (seçim PE dizisine, dizi→motor 114.688 → 8.192 tel) yerleşim sıkışıklığını azalttı, route'u kapatmadı; kalan yerleşim sıcak noktası on_getirme. Ayrıntı DEVIATIONS D112. Post-place WNS −13,7 ns (yerleşim tahmini, route'suz).
-2. **200 MHz tutmuyor:** WNS −11,85 ns, ~59 MHz; en kötü yol CLU → bölücü, bizim CLU'da bu yolda register yok (Shao CLU için "multi-stage pipelines" yazıyor; D107).
+1. **Route yalnız kat planıyla kapanıyor `[Ölçüldü]`:** pblock'suz birleşik place & route üç koşuda level 7 ile düştü (17.12, D112). Teşhis: PE dizisi ve LMS çipe dağınık yerleşiyordu (motor ↔ pe_dizi dikey tel talebinin ~%25'i, on_getirme ~%5). PE satırı + Psum + P_grup + LMS'i yatay bantlara bağlayan 16 pblock ile route tamam, RTL değişmedi (18.12, D113; `rtl/system_array/yerlesim.tcl`).
+2. **200 MHz tutmuyor `[Ölçüldü]`:** place & route sonrası 40 MHz (25 ns, WNS +0,173 ns). Sınırlayan yollar çipe yayılan kontrol netleri (FSM → veri tamponu BRAM enable, tel ~%99); hemen arkada 0 FF'li LMS ağacı (42–49 seviye). Yükseltmek RTL ister (kopyalama, LMS/GMS pipeline'ı); yapılmadı (D113).
 3. **Harici bellek (DDR) yok:** VGG ölçeğinde veri ve ağırlıklar çip üstü tampona sığmaz (D103).
 4. **Max-pool ve FC donanımda yok:** ağın sonu s2 conv (D39, D101); max-pool/FC'li ağlar yalnız yazılımda.
 5. **Training sonucu yazılım ayarlarına bağlı:** %73,9 golden/RTL'de olmayan üç ayarla ve m_u 5 → 4 → 3 takvimiyle; donanımın D109
    öncesi modeliyle (m_u 2 → 1) %21,63. D109'dan sonra donanımın modeli Final Model'dir (%84,99 ± 0,17, 2 seed).
-6. **Komutlar sırayla:** yükleme hesapla örtüşmüyor, etkin 54,4 GOPS (tepe 921,6; D50, D108).
+6. **Komutlar sırayla:** yükleme hesapla örtüşmüyor, etkin GOPS tepenin %5,9'u (40 MHz'de 10,9 / 184,3; D50, D108, D113).
 7. **Açık sorular:** WG'nin dizide açılımı (D73), CLU'nun son >>4'ü (D5).
 8. **Ölçek:** RTL'in bit-exact doğruluğu test ağlarında (ag1–ag6; en çok 48 kanal, batch 4) gösterildi; VGG16-like ölçeği yalnız
-   `hizli_model` ↔ golden karşılaştırmasıyla sınandı, 54,4 GOPS RTL'den çıkarılmış çevrim modelinin tahmini (D103, D108).
+   `hizli_model` ↔ golden karşılaştırmasıyla sınandı, 10,9 GOPS (40 MHz) RTL'den çıkarılmış çevrim modelinin tahmini (D103, D108, D113).
 
 ## Geçmiş
 - **03.11:** PE, SRU, CLU, ReLU, weight update, function engine, Master Controller (FSM) ve Adım 4 tam sistemi Vivado'da

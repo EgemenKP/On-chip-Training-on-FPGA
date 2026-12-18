@@ -1,6 +1,6 @@
 # Sonuçlar: Shao (ISVLSI 2021) çıktılarının yeniden üretimi
 
-> **Durum (30.11.2026):** Table I ve Table II (bölüm 1–2) 07.11'deki son sentezin ölçümleri; raporlar
+> **Durum (18.12.2026):** Table I 17.12'deki son sentezin, Table II 18.12'deki birleşik place & route'un (40 MHz, D113) ölçümleri; raporlar
 > [`rtl/system_array/sentez_cikti/`](rtl/system_array/sentez_cikti/). Fig. 9 (bölüm 3) 25–29.11'deki training run'ları: sıfırdan 200
 > epoch int8 VGG16-like test hatası %26,1 (doğruluk %73,9), **yazılım modelindeki üç teşhis ayarıyla ve m_u 5 → 4 → 3 takvimiyle**;
 > donanımın bit-exact modeliyle (m_u 2 → 1) %78,4 hata (doğruluk %21,63). RTL testlerinin hepsi 29.11'de Vivado'da gerçek bölücü IP'siyle geçti (39/39). Training deneylerinin
@@ -8,7 +8,7 @@
 > yollar (`final/...`) için `DEVIATIONS.md` sonundaki eşleme tablolarına bakın.
 
 Hedef (Ego, 06.11): Shao'nun kurduğu sistemi birebir gerçekleyip makalenin üç çıktısına (Table I, Table II, Fig. 9) en
-yakın sonucu almak; NITI yalnızca Shao'nun sessiz kaldığı yerde hakem. Kararların kaydı: `DEVIATIONS.md` (D1–D109).
+yakın sonucu almak; NITI yalnızca Shao'nun sessiz kaldığı yerde hakem. Kararların kaydı: `DEVIATIONS.md` (D1–D113).
 Etiketler: `[Ölçüldü]` araçla ölçülen sayı; `[Çıkarım]` makalede yazmayan, bizim yorumumuz; `[Bekliyor]` henüz yok.
 
 ## 1. Table I — VC709 (XC7VX690T) kaynak kullanımı
@@ -23,27 +23,31 @@ Etiketler: `[Ölçüldü]` araçla ölçülen sayı; `[Çıkarım]` makalede yaz
 
 - Kaynak raporlar: [`rtl/system_array/sentez_cikti/`](rtl/system_array/sentez_cikti/) (`kaynak_dizi_sentez.txt` + `kaynak_sistem_sentez.txt`; blok
   ayrıntısı `kaynak_hiyerarsi_*`). İki parçalı sentez: `pe_dizi` tek başına + sistem (`pe_dizi` kara kutu); toplam = toplam.
-- Sentez sonrası rapor. LUT %77,1 (D110 GMS daraltma −53.559, D111 Psum FIFO → BRAM −49.749, D112 seçimin pe_dizi'ye taşınması −8.464; önce %102,9): tasarım sentezde VC709'a sığıyor; yerleştirme için hedef ~%85'ti. Birleşik place & route (17.12) yerleşimi tamamlıyor, route global congestion level 7 ile düşüyor (D112). BRAM %87,1'e çıktı; LUT'u kurtarırken BRAM satırında Shao'dan uzaklaşıldı.
+- Sentez sonrası rapor. LUT %77,1 (D110 GMS daraltma −53.559, D111 Psum FIFO → BRAM −49.749, D112 seçimin pe_dizi'ye taşınması −8.464; önce %102,9): tasarım sentezde VC709'a sığıyor; yerleştirme için hedef ~%85'ti. Birleşik place & route: pblock'suz route global congestion level 7 ile düşüyordu (17.12, D112); satır bantlı pblock kat planıyla route tamam, 25 ns'te zamanlama tutuyor (18.12, D113; route sonrası LUT 300.493). BRAM %87,1'e çıktı; LUT'u kurtarırken BRAM satırında Shao'dan uzaklaşıldı.
 - LUT farkının büyük kalemleri (D103–D106 ölçümü, 06.11 hızlı sentez): 16 LMS ≈ 97k, ön-getirme + 16 GMS 86k, motor 68k (izlenen
   07.11 raporunda 98k, 86k, 81k). Shao'nun
   bu bloklar için ayrıntı vermemesi yüzünden farkın tam nedeni bilinmiyor `[Çıkarım]`.
 
-## 2. Table II — 200 MHz'de başarım, güç, verim
+## 2. Table II — başarım, güç, verim (Shao 200 MHz; bizim 40 MHz, place & route sonrası)
 
 | | Shao | Bizim | Not |
 |---|---|---|---|
-| Frekans | 200 MHz | WNS −11,85 ns @ 5 ns → ~59 MHz | `[Ölçüldü]` sentez sonrası tahmin (D107 öncesi −12,23). pe_dizi tek başına +1,0 ns (200 MHz tutuyor) |
-| Tepe | — (yazılmamış) | 921,6 GOPS | 2304 MAC × 2 × 200 MHz |
-| Başarım | 771 GOPS | 54,4 GOPS (etkin, VGG16-like, batch 256) | `[Ölçüldü]` model, RTL'e komut komut eşit (D108) |
-| Güç | 16,27 W | 24,3 W | `[Ölçüldü]` sentez sonrası vektörsüz `report_power` @ 200 MHz (güven "Medium"): dinamik pe_dizi 9,03 + sistem 14,64, statik 0,62 (bir kez) |
-| Verim | 47,38 GOPS/W | 2,24 GOPS/W (tepe ile 37,9) | etkin GOPS / güç |
+| Frekans | 200 MHz | **40 MHz** (25 ns'te bütün kısıtlar tutuyor, WNS +0,173 ns) | `[Ölçüldü]` birleşik place & route, route tamam (0 hatalı net), satır bantlı pblock kat planı (D113). 5 ns'te route ediyor ama WNS −18,4 ns. Eski satır: sentez sonrası WNS −11,85 ns @ 5 ns → ~59 MHz tahmini |
+| Tepe | — (yazılmamış) | 184,3 GOPS | 2304 MAC × 2 × 40 MHz (200 MHz'de 921,6) |
+| Başarım | 771 GOPS | 10,9 GOPS (etkin, VGG16-like, batch 256) | `[Çıkarım]` D108'in çevrim modeli (RTL'e komut komut eşit `[Ölçüldü]`) × 40 MHz; 200 MHz'de 54,4 |
+| Güç | 16,27 W | 4,68 W | `[Ölçüldü]` route sonrası vektörsüz `report_power` @ 40 MHz (güven "Medium", bağlamsız, I/O yok): dinamik 4,23 + statik 0,46. Eski satır: sentez sonrası @ 200 MHz 24,3 W |
+| Verim | 47,38 GOPS/W | 2,32 GOPS/W (tepe ile 39,4) | etkin GOPS / güç |
 
-- 200 MHz: D107 motordaki yolu kırdı; en kötü yol artık CLU'da: `u_fe/a_r` → bölücü IP'sinin girişi, 68 seviye
-  (46 CARRY4). Shao CLU için "multi-stage pipelines" eklediğini yazıyor (CLU bölümü, s. 5); bizim CLU'da bu yolda register yok.
-  Sınırlama olarak yazıldı, değiştirilmedi (durdurma kuralı).
-- Kaynak raporlar: `rtl/system_array/sentez_cikti/zamanlama_{dizi,sistem}_sentez.txt` (WNS) ve `guc_{dizi,sistem}_sentez.txt` (güç).
-- Güç: sentez sonrası ve gerçek anahtarlama verisi olmadan; tasarım 200 MHz'i tutmadığı halde 200 MHz'de hesaplandı
-  (Shao'yla aynı frekansta kıyas için). Shao ölçüm mü tahmin mi yazmıyor.
+- 40 MHz'in sınırlayan yolları (route sonrası, D113): ilk 20 yolun hepsi çipe yayılan kontrol netleri, 2 mantık seviyesi, gecikmenin
+  ~%98–99'u tel: motorun FSM durumu → veri tamponu bank'larının BRAM enable'ı, `m_is_basla` → Psum BRAM'larının yazma izni. Aritmetik
+  yollar (LMS, `P_grup` → `B_c8`, 42–49 seviye) hemen arkada (yerleşim sonrası 23,8 ns). Sentez sonrası en kötü yol CLU'daydı
+  (`u_fe/a_r` → bölücü, 68 seviye; Shao CLU için "multi-stage pipelines" yazıyor, s. 5); place & route sonrası CLU sınırlayıcı değil.
+  Frekansı yükseltmek RTL değişikliği ister (kontrol netlerinin kopyalanması, LMS/GMS pipeline'ı); yapılmadı, gelecek iş.
+- Kaynak raporlar: `rtl/system_array/sentez_cikti/*_birlesik_kat25_route.txt` (zamanlama, güç, kaynak, route durumu), 5 ns koşusu
+  `*_birlesik_kat_*`; sentez sonrası eski satırlar `zamanlama_{dizi,sistem}_sentez.txt`, `guc_{dizi,sistem}_sentez.txt`. Betik
+  `rtl/system_array/yerlesim.tcl`.
+- Güç: gerçek anahtarlama verisi olmadan (SAIF yok). Shao ölçüm mü tahmin mi yazmıyor. Shao'nun güç ve GOPS'u 200 MHz'de; bizimki
+  40 MHz'de, frekansla kabaca doğru orantılı olduğu için aynı frekansta kıyas değil `[Çıkarım]`.
 
 - Shao GOPS'un hesabını yazmıyor; 771, tepenin %83,7'si `[Çıkarım]`.
 - Bizim etkin GOPS'un düşük olma nedeni (D108): çevrimlerin %80'i yükleme ve komut başı/sonu (komutlar sırayla,
@@ -89,9 +93,11 @@ Aşağıdaki tablo 06–07.11'deki ilk durumdur (tarihsel; bayraksız, yani dona
 - Ağın sonu: son max-pool + FC, Shao'nun kuralıyla tek s2 conv (D101) `[Çıkarım]`.
 
 ## 4. Bilinen sınırlamalar
-1. Yerleştirme (place & route) yok; Table I sentez sonrası. LUT %102,9 (D109 öncesi %100,7): tasarım VC709'a sığmıyor (yerleştirme için hedef ~%85).
-2. 200 MHz tutmuyor: WNS −11,85 ns (~59 MHz); en kötü yol CLU → bölücü IP'si (68 mantık seviyesi). Shao CLU için "multi-stage pipelines"
-   yazıyor; bizim CLU'da bu yolda register yok. Sınırlama olarak yazıldı (D107).
+1. Place & route ancak satır bantlı pblock kat planıyla kapanıyor (D113); pblock'suz route level 7 ile düşüyor (D112). Table I sentez
+   sonrası (LUT %77,1), route sonrası LUT 300.493 (%69,4).
+2. 200 MHz tutmuyor: place & route sonrası 40 MHz (25 ns'te WNS +0,173 ns, D113). Sınırlayan yollar çipe yayılan kontrol netleri
+   (FSM → BRAM enable, tel ~%99); sentez sonrası tahminde CLU → bölücü (68 seviye, ~59 MHz) en kötüydü. Frekans RTL değişikliğiyle
+   (kontrol netlerinin kopyalanması, LMS/GMS pipeline'ı) yükselir; yapılmadı.
 3. Pooling birimi yok (D39); ağın sonu s2 conv (D101). VGG16 (max-pool'lu) referansı yalnızca yazılımda (hizli_model'in maxpool/FC yolu).
 4. Harici bellek / DDR yok; VGG ölçeği veri çip üstüne sığmaz (D103).
 5. Komutlar sırayla, yükleme ile hesap örtüşmüyor (D50) → etkin GOPS düşük (D108).
@@ -100,7 +106,7 @@ Aşağıdaki tablo 06–07.11'deki ilk durumdur (tarihsel; bayraksız, yani dona
    taşındı (D109); Fig. 9'un yeni karşılığı odur, Table I/II sentezi D109'la henüz tekrarlanmadı.
 7. Açık sorular: WG'nin dizide açılımı (D73); CLU'nun son >>4'ü Shao'da çizilmemiş (D5).
 8. RTL'in bit-exact doğruluğu test ağlarında (ag1–ag6; en çok 48 kanal, batch 4) gösterildi; VGG16-like ölçeği yalnız `hizli_model` ↔
-   golden karşılaştırmasıyla sınandı; 54,4 GOPS çevrim modelinin tahmini (D103, D108). Ayarlar ve run'lar: [`training/README.md`](training/README.md).
+   golden karşılaştırmasıyla sınandı; 10,9 GOPS (40 MHz; 200 MHz'de 54,4) çevrim modelinin tahmini (D103, D108, D113). Ayarlar ve run'lar: [`training/README.md`](training/README.md).
 
 **Kapananlar:** gerçek bölücü IP'siyle sistem koşusu (Ego, 07.11, `dizi/run_sim.tcl`, altı test PASS; 29.11'de bütün RTL testleri,
 39/39, gerçek IP'yle yeniden geçti).

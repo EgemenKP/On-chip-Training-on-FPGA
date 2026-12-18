@@ -1920,7 +1920,7 @@ eğitimin FPGA'da mı yazılım modelinde mi yapıldığı metinde yazmıyor. NI
   Bunlar mimari tercih; durdurma kuralı gereği değiştirilmiyor, tezde sınırlama olarak yazılır.
 - **Sınırlama:** Bütün verinin çip üstünde olduğu varsayılır (VGG16-like batch 256 gerçekte 824 RAMB36'ya sığmaz;
   harici bellek modeli yok, Shao da anlatmıyor). GOPS/W için güç: Faz 4'ün `report_power`'ı (henüz yok).
-- **Durum:** Claude, 06.11.
+- **Durum:** Claude, 06.11. (18.12: sayılar 200 MHz içindir; place & route sonrası 40 MHz karşılığı D113'te.)
 
 ### D109 — Final Model aritmetiği golden/RTL'e: g LMS hedefi 7, a/e LMS'inde RTN, Alg. 1 satır 6'da NITI alt yarısı (D24, D33, D40/D61'i değiştirir)
 > **Özet:** Shao a ve e için de Alg. 1'i ve satır 6'da f[bp/2, 0] alt yarısını yazıyor, m_u'dan hiç söz etmiyor → gradyanın LMS hedefi 7 bit (m_u'ya GMS'te inilir), a ve e'nin LMS aşaması en yakına yuvarlama, Alg. 1'in alt yarısı f[bp/2 − 1, 0] seçildi; çünkü donanımın önceki aritmetiği VGG16-like'ı 200 epoch'ta %21,6'da bırakırken bu üç ayarla aynı ağ 2 seed'de %84,99'a ulaşıyor (makaleden sapma, ölçüm). Durum: geçerli (16×16 sistemde).
@@ -1974,6 +1974,10 @@ eğitimin FPGA'da mı yazılım modelinde mi yapıldığı metinde yazmıyor. NI
   motorun kendi mantığı +295. FF, LUTRAM, BRAM, DSP değişmedi; WNS −11,849 ns aynı (en kötü yol CLU → bölücü). Tahmin 3–6 kat
   düşük kalmıştı. Toplam (pe_dizi 148.214 değişmedi + sistem 297.479) **445.693 LUT, %102,9** (önce %100,7): sığmama bu
   maddeden önce de vardı, D109 açığı ~9k büyüttü (`RESULTS.md` §1).
+- **Test batch'i (18.12) `[Ölçüldü]`:** C2d-200 koşularının test doğruluğu `--test_batch 500` ile ölçülmüştü; donanım komutunun
+  `b` alanı 8 bit (batch ≤ 256), int ileri geçişin giriş ölçeği ve ortak G'si batch boyunca. 200. epoch ağırlıklarıyla
+  (`durum.pt`) 500 / 250 / 200: tohum 1 %85,60 / 85,53 / 85,60, tohum 2 %84,64 / 84,67 / 84,67 (500 `egri.csv`'yle aynı). Fark
+  ≤ 0,07 puan: Final Model'in test doğruluğu (84,99 ± 0,17) donanımın batch sınırına duyarsız (`training/diagnostics/olc_test_batch.py`).
 - **Değiştirdiği maddeler:** D24 (alt yarı), D33 (a/e yuvarlaması), D40 ve D61 (gradyanın LMS hedefi). Bu maddeler blok
   testlerinde ve Adım 4'te (parametre varsayılanı 0) aynen geçerli; 16×16 sistemde yerlerini D109 aldı.
 - **Durum:** Ego'nun kararı (16.12, "uygulamaya geçelim"); danışmana sunulacak. Taslak: `docs/plans/2026-12-16-d109-taslagi.md`.
@@ -2066,6 +2070,69 @@ eğitimin FPGA'da mı yazılım modelinde mi yapıldığı metinde yazmıyor. NI
   raporu (LUT) bunu göstermez, sınırdaki tel sayısı gösterir. Bu tasarımda tek başına yetmedi.
 - **Durum:** Claude'un önerisi, Ego'nun onayı (17.12, "D112, 3 gün kutu"; plan `docs/plans/2026-12-17-d112-plan.md`). Durma
   kuralı gereği on_getirme'ye Ego'suz başlanmadı; sıradaki adım Ego'nun kararı (kutu sonu 20.12).
+
+### D113 — Birleşik place & route kapandı: satır bantlı pblock kat planı, saat 25 ns (40 MHz); RTL değişmedi
+> **Özet:** D112'den sonra da route level 7'de düşüyordu; ölçüm PE dizisinin ve LMS'in çipe dağınık yerleştiğini gösterdi → PE satırı r, o satırın Psum belleği, P_grup[r] ve LMS[r] aynı yatay banda bağlandı (16 pblock). Route ilk kez tamamlandı (0 hatalı net). 5 ns'e ulaşılamıyor (WNS −18,4 ns); 25 ns'te bütün zamanlama kısıtları tutuyor (WNS +0,173 ns). Raporlanan frekans 40 MHz, Shao 200 MHz (mühendislik tercihi, ölçüm). Durum: geçerli.
+- **Ne:** `rtl/system_array/yerlesim.tcl` (RTL ve sentez aynı). `adim kuru`: iki sentez checkpoint'i tek netliste
+  (`link_design`, pe_dizi kara kutuya) + `opt_design`. `adim kat`: saat kısıtı (`saat_ns`, varsayılan 25), 16 pblock, place
+  (`AltSpreadLogic_high`), route (`AlternateCLBRouting`), raporlar. Bantlar: cihazın 500 SLICE satırı 5'erli birimlere
+  (1 birim = 1 RAMB36 = 2 DSP48 satırı) bölünür, 100 birim = 12 × 6 + 4 × 7; her bant çipin bütün genişliği. Banda bağlananlar:
+  `u_motor/u_dizi/satir[r]`, `u_motor/u_dizi/u_ps/satir[r]`, `u_motor/P_grup_reg[k]` (k / 512 = r), `u_motor/lms[r]`
+  (bant başına ~18 bin hücre; LUT ~%41, DSP %57–67, BRAM %27–34 dolu). FSM, ön-getirme, tamponlar, CLU, WU serbest.
+  Betik 17–18.12'de iki parça hâlinde koştu (birleştirme + pblock); repo'daki hâli ikisinin birleşimi. Repo betiği pblock
+  aşamasına kadar koşturuldu: ürettiği pblock XDC'si (54.354 satır) gece koşusununkiyle birebir aynı `[Ölçüldü]`; place/route
+  bu hâliyle yeniden koşulmadı.
+- **Shao ne diyor:** P&R, floorplan ve kısıt yazmıyor; Table II ve s. 1 "at 200MHz" `[PDF]`. **Sapma:** frekans 200 → 40 MHz.
+  Kat planı fiziksel yerleşim tercihi, mantık aynı.
+- **Teşhis `[Ölçüldü]`** (17.12, D112 yerleşimi, scratchpad betiği, repo'da yok): sınır netlerinin yarı çevre tel boyu (HPWL,
+  dikey, INT ızgara birimi). Tasarımın toplam dikey talebi ~5,7 M (1/40 örnekten, kaba). motor ↔ pe_dizi ~1,41 M (~%25):
+  `a_flat` 8.192 net 763 k (net başına ortalama 93 satır), motor → PE yayın 2.310 net / 296 k pin 652 k (ortalama 282 satır).
+  on_getirme ~0,27 M (~%5). Yerleşimde ön-getirmenin kalanı Y 13–491'e, LMS'ler (130 k hücre) çipin tamamına yayılmıştı.
+  Sonuç: sıkışıklığın kaynağı mantığın büyüklüğü değil yerleşimin dağınıklığı; on_getirme'ye RTL müdahalesi gerekmedi.
+- **Sonuç `[Ölçüldü]`** (aynı netlist, aynı direktifler; değişen yalnızca pblock ve saat):
+
+  | | D112 (pblock yok, 5 ns) | pblock, 5 ns | pblock, 25 ns |
+  |---|---|---|---|
+  | Placer tahmini (N/S/E/W pencere) | 16 / 16 / 32 / 16 | 16 / 16 / 16 / 16 | 16 / 8 / 32 / 8 |
+  | En kötü yerleşim penceresi | East level 5, %104 (u_og %84) | level 5 üstü yok | East level 5, %100 (lms[5] %38, u_dizi %36) |
+  | Yerleşim sonrası WNS | −13,69 ns | −14,74 ns | +0,849 ns |
+  | Route | level 7, **düştü** | **tamam**, 574.353 / 574.353 net | **tamam**, 573.559 / 573.559 net |
+  | Route max sıkışıklık (N/S/E/W) | 100,7 / 99,2 / 93,5 / 117,5 % | 86,2 / 86,1 / 85,2 / 86,7 % (8×8–16×16) | router tablo basmadı (eşik altı `[Çıkarım]`) |
+  | Global routing kullanımı (dikey / yatay) | — | %49,0 / %53,6 | %47,1 / %51,2 |
+  | Route sonrası WNS / TNS / WHS | — | −18,442 ns / −3,24 M ns / +0,094 ns | **+0,173 ns / 0 / +0,062 ns** |
+  | Süre place + route / tepe bellek | route 1 sa 13 dk (düştü) / 10,0 GB | 37 dk + 7 sa 43 dk / 12,6 GB | 19 dk + 49 dk / 10,6 GB |
+
+  5 ns koşusunda router 8 rip-up turunun her birinde çakışmayı sıfıra indirdi, ulaşılamaz zamanlama için yeniden söktü;
+  25 ns'te tek turda sıfır. Yani 5 ns'te de route edilebilir; süreyi zamanlama kovalamak uzatıyor `[Çıkarım]`.
+- **Kritik yol (25 ns, route sonrası) `[Ölçüldü]`:** `u_motor/FSM_sequential_durum_reg[1]` → `u_vt/bank[12].mem_reg_22/ENARDEN`,
+  24,44 ns: mantık 0,35 ns, tel 24,09 ns (%99), 2 seviye. İlk 20 yolun (benzersiz uç) hepsi iki kaynaktan: bu FSM biti → veri
+  tamponu bank'larının BRAM enable'ı, `m_is_basla_reg` → Psum satır 0 BRAM'larının yazma izni; hepsi 2 seviye, tel ~%98–99.
+  Çipe yayılan kontrol netleri; aritmetik değil.
+  Yerleşim sonrası ikinci yol LMS'ti (`P_grup` → `B_c8`, 23,76 ns, 49 seviye, tel %79). 5 ns route'unda en kötü yol LMS
+  (23,41 ns, 42–47 seviye, tel %83).
+- **Frekans:** kısıtı tutan saat 25 ns → **40 MHz** (raporlanan). Bu yerleşimin en kötü yolundan 1 / (25 − 0,173) ≈ 40,3 MHz
+  `[Çıkarım]`; başka bir saatle yeni yerleşim başka yol verir. 20 ns denenmedi: gece planındaki eşik WNS ≥ +6 ns idi (Ego onayı,
+  18.12), +0,173 altında.
+- **Kaynak (route sonrası) `[Ölçüldü]`:** 25 ns'te LUT 300.493 (%69,4), FF 62.212, BRAM 1.280 (%87,1), DSP 2.354; 5 ns'te LUT
+  328.623 (%75,9). Sentez toplamı 333.921. Farkı placer'ın LUT birleştirmesi ve zamanlama kopyalaması açıklıyor olabilir
+  `[Çıkarım]`; Table I sentez sayısında kalır.
+- **Güç (40 MHz) `[Ölçüldü]`:** route sonrası vektörsüz `report_power`, güven "Medium", bağlamsız (I/O yok): **4,683 W** = dinamik
+  4,226 (BRAM 1,533, sinyal 1,441, LUT 0,699, DSP 0,409, saat 0,145) + statik 0,457 (Tj 30,3 °C). Sentez sonrası 200 MHz tahmini
+  24,3 W idi (Table II'nin eski satırı); 5 kat düşük frekansla tutarlı `[Çıkarım]`. DRC: 0 hata, uyarılar DSP pipeline önerileri
+  (DPIP/DPOP) ve CFGBVS. Gerçek anahtarlama verisi (SAIF) yok.
+- **GOPS (40 MHz) `[Çıkarım]`, D108'in çevrim modeliyle:** çevrim sayısı frekanstan bağımsız ve D111/D112'den sonra değişmedi
+  (`tb_sistem_dizi` 17.12'de yine 419.000 çevrim `[Ölçüldü]`). Tepe 2304 × 2 × 40 MHz = **184,3 GOPS** (200 MHz'de 921,6). Etkin:
+  480,2 GOP / (1.766 M çevrim / 40 MHz = 44,15 s) = **10,9 GOPS** (200 MHz'de 54,4; Shao 771). Verim 10,9 / 4,683 = **2,32 GOPS/W**
+  (tepe ile 39,4; Shao 47,38). Etkin/tepe oranı (%5,9) frekansla değişmez.
+- **Ne değil:** frekansı yükseltmek için RTL'e dokunulmadı. Yükseltecek adaylar `[Çıkarım]`: yüksek fanout'lu kontrol netlerini
+  kopyalamak (`MAX_FANOUT` / register çoğaltma; ilk 20 yolun hepsi bu tip) ve 0 FF'li LMS/GMS ağaçlarına pipeline (LUT'ların ~%37'si
+  bu iki blokta: LMS ~105,6 k + GMS ~18 k, ikisinde de FF 0; 17.12 hiyerarşi raporları). İkisi de yeni doğrulama ister, teslim öncesi yapılmadı; gelecek iş.
+- **Ders (bf16/FP32 çalışması için de geçerli):** sentezde sığan tasarım yerleşimde dağılabilir; büyük düzenli dizilerde mantığı
+  veri akışına göre bantlara bağlamak (kat planı) RTL değiştirmeden route'u kapattı. Saat kısıtı ulaşılabilir seçilmeli:
+  ulaşılamaz kısıt route süresini 9 kat uzattı.
+- **Durum:** Claude'un önerisi (kat planı: Ego, 17.12 "Pblock kat planı dene"; 25 ns: dış görüşün önerisi, Ego "Evet, sıraya al";
+  gece planı ve eşik: Ego "Onaylıyorum", 18.12). Raporlar `rtl/system_array/sentez_cikti/*_birlesik_kat25_*`, 5 ns
+  `*_birlesik_kat_*`; checkpoint'ler git dışı.
 
 ---
 
