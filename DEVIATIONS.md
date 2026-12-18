@@ -2024,8 +2024,13 @@ eğitimin FPGA'da mı yazılım modelinde mi yapıldığı metinde yazmıyor. NI
     `ti_torch.py:460–461` `ACT_ROUND_METHOD = ERROR_ROUND_METHOD = RoundShift`, `:463` `GRAD_ROUND_METHOD = PstoShift`
     (kullanım `:112`, `:127`, `:147`; başka dosya bunları değiştirmiyor, `main.py:42–44` yalnız logluyor). `RoundShift`'in
     docstring'i "stochastic rounding" diyor ama gövdesi (`:28–31`) en yakına yuvarlama + `int8_clip`. Yani (2) Shao'nun
-    metninden sapma, NITI'nin yayımlanmış gerçeklemesiyle uyumlu. Fark: NITI tabana bölüyor (iki tümleyen), bizimki
-    işaret-büyüklük; yalnız negatif tam yarılarda ayrılır (−2,5 → NITI −2, biz −3) `[Kod okuması]`.
+    metninden sapma, NITI'nin yayımlanmış gerçeklemesiyle uyumlu. Negatif tam yarılarda (ör. −2,5) NITI ile aynı
+    davranıp davranmadığımız **belirlenemedi** (bizimki işaret-büyüklük, eşitlikte sıfırdan uzağa). (18.12 düzeltme: bu
+    notun ilk hâli "NITI tabana bölüyor, −2,5 → NITI −2, biz −3" diyordu; Python'un taban bölmesiyle yapılmış bir yeniden
+    yazıma dayanıyordu, geri çekildi.) NITI'nin ortamında (Dockerfile `pytorch:1.7.0`) tensör `//` sıfıra doğru kesiyor
+    olabilir; öyleyse davranışlar örtüşür `[Çıkarım: tensör // → floor_divide; kanıt PyTorch 1.13 dokümanının "Before
+    PyTorch 1.13 torch.floor_divide() incorrectly performed truncation division" cümlesi]`. Teslim buna bağlı değil;
+    PyTorch 1.7'de koşturulmadı.
   - **C2g'de karışıklık `[Kod okuması]`:** C2g (`--ae alg1`, `--alt niti`) a/e'yi NITI'nin doğru alt yarısıyla
     (`hizli_model.py:63`, h bit) ama doymasız (`DOYMA = False`, D59; 127 + 1 → −128) yuvarladı; RTN yolu (`round_shift`)
     ±127'ye kırpıyor. C2g iki şeyi birlikte değiştirdi (pseudo-stochastic / RTN ve sarma / kırpma); çöküşün hangisinden
