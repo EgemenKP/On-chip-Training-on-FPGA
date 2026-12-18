@@ -243,6 +243,8 @@ module tb_dizi_motoru_govde;
         ag_kos("ag4/");
         ag_kos("ag5/");
         ag_kos("ag6/");
+        ag_kos("ag7/");   // 18.12 ölçek: 64 kanal, 32x32, 7 katman, B=1
+        ag_kos("ag8/");   // 18.12 ölçek: 256 kanal, 4x4, 5 katman, B=1
         if (hata == 0) $display("SONUC tb_dizi_motoru: PASS %0d/%0d (%0d ag, %0d DIZI komutu, %0d kelime)", kontrol, kontrol, n_ag, n_dizi, n_kelime);
         else           $display("SONUC tb_dizi_motoru: FAIL %0d hata / %0d", hata, kontrol);
         sfd = $fopen({dizin, "sonuc_tb_dizi_motoru.txt"}, "w");

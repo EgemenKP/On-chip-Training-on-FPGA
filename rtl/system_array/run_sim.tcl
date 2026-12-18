@@ -22,7 +22,7 @@
 #    SONUC tb_pe_dizi: PASS 4659456/4659456 (400 komut, 16x16; D111 uyaran kurali, D112 a_flat kontrolu)
 #    SONUC tb_grup_kurucu: PASS 664/664 (2 ag, 648 grup)
 #    SONUC tb_on_getirme: PASS 25054785/25054785 (6 ag, 7243 DIZI komutu)
-#    SONUC tb_dizi_motoru: PASS 57957/57957 (6 ag, 7243 DIZI komutu, 57801 kelime)
+#    SONUC tb_dizi_motoru: PASS 129927/129927 (8 ag, 21459 DIZI komutu, 129701 kelime; 18.12 ag7/ag8, XSIM CLI ~15 dk)
 #    SONUC tb_fsm_dizi: PASS 80832/80832 (6 ag, 8082 komut)
 #    SONUC tb_sistem_dizi: PASS 65142/65142 (6 ag, 65037 kelime, 419000 cevrim)
 #  (06.11, D106/D107 sonrasi, ag6 dahil; davranissal bolucuyle XSIM CLI. 07.11: Ego, Vivado'da gercek IP'yle ayni sayilar.

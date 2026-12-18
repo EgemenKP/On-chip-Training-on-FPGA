@@ -1441,6 +1441,19 @@ LUT hücreleri sinyal adına göre sayıldı: ~1.024.000 hücre `v_yaz_veri` (ta
   bank başına 3307 adres) dahil ag1–ag6: `tb_fsm_dizi` 80832/80832 (8082 komut), `tb_on_getirme` 25054785/25054785,
   `tb_dizi_motoru` 57957/57957, `tb_sistem_dizi` 65142/65142 (411757 çevrim). İlk kez denenen birleşimler: 3 kanal
   karosu × iki satır karosu, batch 4, 8 katman, 1×1 çıkışlı s2 son katman.
+- **Ek (18.12): ölçek doğrulaması, ag7 ve ag8.** `[Ölçüldü]` XSIM CLI (davranışsal bölücü; testte CLU atlanıyor),
+  `tb_dizi_motoru` ag1–ag8: 129927/129927 (21459 DİZİ komutu, 129701 kelime; ag1–ag6 57957'ydi), 14 dk 42 sn.
+  - ag7: 3 → 64 → 64 kanal, 32×32, sonra s2 zinciriyle 1×1×10; 7 katman, batch 1, 2526 komut, bank başına 1402 veri /
+    396 ağırlık kelimesi.
+  - ag8: 3 → 64 (8×8) → 256 (s2, 4×4) → 256, sonra 1×1×10; 5 katman, batch 1, 17574 komut, bank başına 3403 veri /
+    5404 ağırlık kelimesi.
+  - İlk kez denenen: 64 ve 256 kanal (önce en çok 48), 32×32'de 64 kanal karosu, ağırlık tamponunun %66'sı.
+  - Kapsam dışı (sığmıyor, ön hesap `[Ölçüldü]`): 512 kanal (512→512 ağırlığı tek başına bank başına 16384 kelime >
+    8192, RTL sınırı); ag8 batch 4'te 53982 komut > testbench KMAX 32768; VGG16-like hiçbir batch'te. Batch 256 ve
+    512 kanal RTL'de koşulmadı, tez sınırlaması olarak kalıyor.
+  - Bu test motoru (ön-getirme + dizi + grup + LMS + yazma) sınar; CLU, WU ve FSM'i değil (`tb_sistem_dizi`'ye
+    eklenmedi). Vektörler `golden/system_array/vectors/ag7`, `ag8` (21 + 24 MB; golden ag7 için ~19 dk).
+  - Durum: Ego "Evet, koş" (18.12); yazan ve koşan Claude.
 - **Durum:** Claude, 05.11.
 
 ### D104 — PE'de gereksiz sıfırlama kapıları kaldırıldı (Faz 3, yazım küçültmesi)
