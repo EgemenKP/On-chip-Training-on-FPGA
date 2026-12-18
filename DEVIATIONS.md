@@ -2236,6 +2236,13 @@ eğitimin FPGA'da mı yazılım modelinde mi yapıldığı metinde yazmıyor. NI
 - **Ders (bf16/FP32 çalışması için de geçerli):** sentezde sığan tasarım yerleşimde dağılabilir; büyük düzenli dizilerde mantığı
   veri akışına göre bantlara bağlamak (kat planı) RTL değiştirmeden route'u kapattı. Saat kısıtı ulaşılabilir seçilmeli:
   ulaşılamaz kısıt route süresini 9 kat uzattı.
+- **Ek (19.12): tekrar üretilebilirlik.** Repo'daki `yerlesim.tcl` (6bb062f, değiştirilmeden) ayrı bir klasörde baştan
+  koşuldu: `kuru 25` (23:58 → 00:07, kara kutu 0) ardından `kat 25` (00:07 → 01:25; place 00:30, route ~55 dk). Girdi:
+  17.12'deki iki sentez checkpoint'i (`dizi_sentez.dcp`, `sistem_sentez.dcp`; git dışı). Sonuç `[Ölçüldü]` 18.12 ile aynı:
+  WNS +0,173 ns, WHS +0,062 ns, 413.772 uç; 573.559 net tamamen route'lu, 0 hata; 4,683 W; LUT 300.493, FF 62.212, BRAM 1280,
+  DSP 2354. Dört raporun (zamanlama, kaynak, route durumu, güç) farkı yalnız başlık satırları (tarih, host, komut yolu).
+  Kapsam: betik + checkpoint'ten bitstream öncesine kadar tekrar üretilebilir; Vivado aynı girdide deterministik olduğu için
+  bu gürültü ölçümü değil. Sentez yeniden koşulmadı (RTL → checkpoint adımı bu ekin dışında).
 - **Durum:** Claude'un önerisi (kat planı: Ego, 17.12 "Pblock kat planı dene"; 25 ns: dış görüşün önerisi, Ego "Evet, sıraya al";
   gece planı ve eşik: Ego "Onaylıyorum", 18.12). Raporlar `rtl/system_array/sentez_cikti/*_birlesik_kat25_*`, 5 ns
   `*_birlesik_kat_*`; checkpoint'ler git dışı.
