@@ -298,8 +298,8 @@ Durum: **geçerli** (bugünkü tasarımda böyle) · **değişti** (yerini başk
 > **Özet:** WG'de toplam bütün batch boyunca birikir; en kötü durumda int32 yalnız batch 130'a kadar garantili. Tasarım batch 256 kullanıyor: garanti yok, ama gerçek veride taşma olmadığı ölçüldü (hesap, ölçüm). Durum: geçerli.
 - **FP hesabı:** 512 kanal: 127² · 9 · 512 = 74.322.432 < 2³¹ − 1.
 - **WG hesabı:** 32×32 harita: 127² · 1024 · B < 2³¹ − 1 → B ≤ 130. İlk katmanın girişi −128 olabildiği için (D23) orada B ≤ 129.
-- **Ölçüm:** `[Ölçüldü]` Batch 256'da en büyük |G| = 1,87·10⁶; sınır 2,15·10⁹ (başlangıç ve 200. epoch ağırlıkları, 14 katman, 2 batch;
-  24.11, D109 öncesi aritmetik).
+- **Ölçüm (22.12, Final Model aritmetiği) `[Ölçüldü]`:** Batch 256'da en büyük toplam int32 sınırının FP'de %0,18'i, BP'de %0,29'u, WG'de %0,21'i
+  (başlangıç, ilk epoch, 30., 134. ve 200. epoch ağırlıkları; her birinde 2 batch). 24.11'de eski aritmetikle WG'de en büyük |G| 1,87·10⁶ idi.
 - **Taşarsa:** Donanım ve yazılım modeli aynı şekilde sarar (D89).
 
 ### D22 (PE-a9) — FC katmanlarının PE'ye eşlenmesi
@@ -1085,7 +1085,7 @@ yazmıyor. Ağın ayrıntısı ve eğitim ayarları da yok; bu bölümde NITI ha
 
   Neden işe yaradığı ölçülmedi. Aday `[Çıkarım]`: Shao'nun alt yarısı sonucu sıfıra doğru 0,28–0,38 LSB kaydırıyor (D24).
 - **Gradyanda sarma (22.12) `[Ölçüldü]`:** LMS hedefi 7 olunca gradyan grubunun en büyük değeri 128'e yuvarlanıp −128'e dönebilir (ör. 510 → −128); LMS'te gradyan
-  kırpılmıyor. Rastgele 16'lık gruplarda oran ~%0,4. Yazılım modeli de aynısını yaptığı için %84,99 bu etkiyi içeriyor.
+  kırpılmıyor. Final Model ağırlıklarında (batch 256, 3 batch) sıfırdan farklı güncellemelerin %0,07–0,17'si ters yöne gidiyor, neredeyse hepsi 1 birim. Yazılım modeli de aynısını yaptığı için %84,99 bu etkiyi içeriyor; sarmasız eğitim denenmedi, payı bilinmiyor.
 - **Kaynaklar:**
   - Satır 6: Shao Alg. 1 `f[bp/2, 0]`; NITI makalesi Alg. 3 ve NITI tezi Alg. 8 (s. 36) `f[bp/2 − 1, 0]` `[PDF tam]`. Shao algoritmayı NITI'yi anlattığı bölümde (II-B) veriyor;
     fark bir aktarım hatası olabilir `[Çıkarım]`.
