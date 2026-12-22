@@ -90,7 +90,7 @@ Durum: **geçerli** (bugünkü tasarımda böyle) · **değişti** (yerini başk
 | D19 | BP s2 hata satırı ↔ PE satırı | geçerli | D58 | PE |
 | D20 | WG'de a/e satırlarının sırası | geçerli | D58 | PE |
 | D21 | WG birikiminin int32'ye sığması | geçerli | batch 130'a kadar garantili; batch 256'da (D103) taşma olmadığı ölçüldü | PE |
-| D22 | FC katmanlarının PE'ye eşlenmesi | değişti | D101 (FC yok, son katman s2 conv) | PE |
+| D22 | FC katmanlarının PE'ye eşlenmesi | değişti | D101 (ayrı FC katmanı yok; son s2 conv tek FC'ye denk) | PE |
 | D23 | İlk katmanda −128 girişi | geçerli | — | PE |
 | D24 | SRU-a1: Alg. 1'in alt yarısı | değişti (blok testleri ve Adım 4'te geçerli) | D109 | SRU |
 | D25 | SRU-a2: tek bp | geçerli | — | SRU |
@@ -304,7 +304,7 @@ Durum: **geçerli** (bugünkü tasarımda böyle) · **değişti** (yerini başk
 
 ### D22 (PE-a9) — FC katmanlarının PE'ye eşlenmesi
 > **Özet:** Shao FC katmanlarının PE dizisine nasıl eşlendiğini anlatmıyor → konu sonradan kapsam dışına çıktı: ağın sonu FC yerine stride 2 bir konvolüsyonla yapıldı (D101). Durum: değişti.
-- **Durum:** Kapandı: ağda FC yok (D101). `[PDF tam]` Shao yalnız "output-stationary dataflow for other computation patterns" diyor.
+- **Durum:** Kapandı: ağda ayrı FC katmanı yok; son s2 conv tek FC'ye denk (D101). `[PDF tam]` Shao yalnız "output-stationary dataflow for other computation patterns" diyor.
 
 ### D23 (PE-a10) — İlk katmanda −128 girişi
 > **Özet:** NITI ilk katmanın girişini −128..127 aralığına kırpıyor, diğer katmanlar simetrik −127..127 (D9) → PE'nin ilk katmanda −128'i de doğru işlemesi gerekiyor; test vektörlerine −128 eklendi (NITI kodu). Durum: geçerli.
@@ -969,12 +969,12 @@ yazmıyor. Ağın ayrıntısı ve eğitim ayarları da yok; bu bölümde NITI ha
 - **Sınır:** Max-pool ve FC golden'da yok, yalnız bu dosyada (VGG16 referansı için). int32 taşması: D21.
 
 ### D101 — VGG16-like tamamen konvolüsyonel: son max-pool + FC yerine tek s2 conv
-> **Özet:** Shao, ağında max-pooling yerine stride 2 konvolüsyon kullandığını söylüyor ama son max-pool ve FC katmanının ne olduğunu yazmıyor → aynı kuralla ağın sonu da tek bir stride 2 konvolüsyon yapıldı; ağ tamamen konvolüsyonel (makale IV'ten çıkarım). Sonradan FC'li son da denendi ve daha kötü sonuç verdi (D102 eki). Durum: geçerli.
-- **Ne:** Son katman 3×3, s2, p1 conv 512 → 10 (2×2 → 1×1, ReLU yok). Ağ 14 katman; hepsi RTL'in desteklediği modlarda.
-- **Neden:** Shao'nun kuralı son max-pool'a da uygulandı `[Çıkarım]`; Shao son katmanları tarif etmiyor. RTL'de max-pool ve FC yok (D39).
-- **Kanıt:** `[Ölçüldü]` Bu sonla biten 4 katmanlı ağ golden'la bit bit aynı. FC'li sonla (4096-4096-10) aynı aritmetik 10. epoch'ta %12,53'te
-  kaldı, bu ağ %26,17: öğrenme sorunu ağın sonundan gelmiyordu.
-- **Durum:** Ego, 05.11.
+> **Özet:** Shao ağının VGG'den tek farkını "max-pool ve ardından gelen konvolüsyon yerine stride 2 konvolüsyon" diye veriyor, FC'den söz etmiyor; VGG max-pool ve üç FC ile bittiği için Shao'nun ağında FC büyük ihtimalle var `[Çıkarım]` → bizde son max-pool ve FC'lerin yerinde tek bir stride 2 konvolüsyon var; bu katman 2×2 girişte tek bir FC'ye denk (bizim tercihimiz, ölçüm). Durum: geçerli.
+- **Ne:** Son katman 3×3, s2, p1 conv 512 → 10 (2×2 → 1×1, ReLU yok). Ağ 14 katman; hepsi RTL'in desteklediği modlarda. Neden: RTL'de max-pool ve FC yok (D39).
+- **FC'ye denklik `[Ölçüldü]` (23.12):** Filtre tek konumda durur ve 2×2'nin tamamını görür: 2048 girişli, 10 çıkışlı, bias'sız FC. Rastgele tam sayılarla çıkış, geri giden hata ve gradyan birebir aynı. Filtrenin 9 ağırlığından 5'i hep dolguya denk gelir, etkisizdir.
+- **Kaynak `[PDF tam]`:** VGG (arXiv 1409.1556) §2.1: ağ üç FC ile biter (4096, 4096, 1000); §3.2: test sırasında FC'ler konvolüsyona çevrilir. NITI Table 5: "maxpool + dropout + FC". Shao s. 258 FC'yi kaldırdığını yazmıyor; FC sayısı ve boyu belirsiz. **Sapma:** son max-pool ve (Shao'da varsa) 4096'lık FC'ler bizde yok.
+- **Kanıt:** `[Ölçüldü]` Bu sonla biten 4 katmanlı ağ golden'la bit bit aynı. Üç FC'li son (4096-4096-10) eski aritmetikle, tek koşuda 10. epoch'ta %12,53'te kaldı, bu ağ %26,17: öğrenme sorunu ağın sonundan gelmiyordu. Final Model aritmetiğiyle (D109) denenmedi.
+- **Durum:** Ego, 05.11. Açıklama 23.12'de düzeltildi: önceki metin bu sonu Shao'nun kuralının devamı sayıyordu.
 
 ### D102 — m_u takvimi: 3 → 2 → 1 önerildi, Final Model 2 → 1 kullanıyor
 > **Özet:** 14 katmanlı ağ NITI'nin m_u takvimiyle (5 → 4 → 3) öğrenmedi → önce 3 → 2 → 1 önerildi; teşhis deneylerinden sonra Final Model 2 → 1 ile eğitildi ve %84,99'a ulaştı (D109). Teşhis deneylerinin özeti aşağıda, ayrıntısı ayrı belgede (ölçüm). Durum: değişti.

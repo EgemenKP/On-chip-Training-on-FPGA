@@ -92,7 +92,7 @@ Aşağıdaki tablo 06–07.11'deki ilk durumdur (tarihsel; bayraksız, yani dona
   `[Ölçüldü]`; aynı noktada int %22,92. Yani ağ eğitilebilir; tıkanma int8 eğitiminde (bu derinlikte NITI/Shao
   aritmetiği + bizim m_u takvimi). Hangi parçası olduğu ayrıştırılmadı `[Çıkarım]`. Shao'nun bu ağı nasıl eğittiği
   (m_u takvimi, başlatma, öğrenme ayarları) metinde yok. Float eğrisi: `training/results/vgg16like_float30/` (yerel; repo'da yok).
-- Ağın sonu: son max-pool + FC, Shao'nun kuralıyla tek s2 conv (D101) `[Çıkarım]`.
+- Ağın sonu: son max-pool + FC yerine tek s2 conv; 2×2 girişte tek bir FC'ye denk (D101). Bizim tercihimiz, Shao ağın sonunu yazmıyor.
 
 ## 4. Bilinen sınırlamalar
 1. Place & route ancak satır bantlı pblock kat planıyla kapanıyor (D113); pblock'suz route level 7 ile düşüyor (D112). Table I sentez
