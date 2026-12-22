@@ -1433,8 +1433,8 @@ LUT hücreleri sinyal adına göre sayıldı: ~1.024.000 hücre `v_yaz_veri` (ta
   - Sentez ve 4 testbench artık aynı parametrelerle (önceden sentez LMAX 4, testbench'ler 8).
   - Testbench'lerdeki komut dizileri 1024 → 32768, katman başına G dizileri 9 → 16; aşılırsa `$fatal` (önceden
     sessizce taşardı).
-- **Sınırlama (değişmedi):** batch 256'lık VGG16-like'ın çalışma kümesi tampona sığmaz (ağırlıkları bile ≈ 151 Mbit,
-  VC709'un BRAM'i ≈ 53 Mbit); harici bellek (DDR) yok, Shao da anlatmıyor.
+- **Sınırlama (değişmedi):** batch 256'lık VGG16-like'ın çalışma kümesi tampona sığmaz (ağırlıkları bile ≈ 118 Mbit = 14.756.544 × 8 bit; 22.12'ye kadar burada yanlışlıkla 151 yazıyordu,
+  VC709'un BRAM'i ≈ 54 Mbit); harici bellek (DDR) yok, Shao da anlatmıyor.
 - **Kanıt:** `[Ölçüldü]` XSIM CLI, ag1–ag5: `tb_fsm_dizi` 10230/10230, `tb_on_getirme` 1595333/1595333,
   `tb_dizi_motoru` 10001/10001, `tb_sistem_dizi` 10961/10961 (34584 çevrim, aynı). Yeni AG6 (golden'da;
   3 → 40 → 33 → 48 → 36 → 20 → 17 → 16 → 10 kanal, 32×32 → 1×1, batch 4, 8 katman, D101'in 2×2 → 1×1 s2 sonu; 7060 komut,
