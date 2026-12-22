@@ -1,6 +1,6 @@
 # training/diagnostics/: ölçüm ve teşhis betikleri
 
-> **Durum:** Ölçüm araçları; training kodu değil. Sonuçları `DEVIATIONS.md` D102 eklerinde ve [`docs/`](../../docs/) belgelerinde.
+> **Durum:** Ölçüm araçları; training kodu değil. Sonuçları `DEVIATIONS.md` D102'de, ayrıntısı [D102 eklerinde](../../docs/denetim/2026-11-28-d102-ekleri.md) ve [`docs/`](../../docs/) belgelerinde.
 > **Ne:** int8 training'in neden float'ın gerisinde kaldığını ölçmek için yazılmış betikler, iki dönem halinde.
 > Çalışma dizini `training/` (ör. `python diagnostics/olc_g8_kosinus.py`); betikler `hizli_model`/`egit`'i kendi
 > konumlarından bulur, run verilerini `results/` altında arar.

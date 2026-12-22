@@ -15,7 +15,7 @@ bayrakları; donanıma (golden/RTL) taşınmadı.
 03–09.12: danışmanın He init önerisi denendi (float'ta büyük kazanç, int8'de etkisiz), ana sonuç ikinci seed'le tekrarlandı
 (T 74,29 ± 0,22) ve "köprü deneyi"yle NITI'nin aritmetik ayarlarının aynı ağda float'a yetiştiği gösterildi (84,31 ± 0,14).
 Shao'dan en az sapan öğrenen yapılandırma (C2d, "Final Model") iki seed'de T %84,99 ± 0,17 [Kesin]. Bu ayarlar
-da henüz golden/RTL'de değil.
+16.12'de golden'a ve RTL'e taşındı (D109).
 
 ## Hangi sırayla okunmalı
 
@@ -27,12 +27,13 @@ da henüz golden/RTL'de değil.
 | 25.11 | [int8 adım denemeleri](denetim/2026-11-25-int8-av.md) | 200 epoch'ta adım m_u ile mi kesirle mi küçültülmeli? | Arm'lar "küçük adım daha iyi" dedi; NITI takvimi seçildi; adım 1472 → 878 ms | ⚠️ hız ✅, arm'lar WG hatasıyla alındı ve doğrulanmadı, takvim korundu | 200 epoch çöktü → WG taşma hatası bulundu ve düzeltildi → %73,9 |
 | 27.11 | [Training yolu ölçüm planı](plans/2026-11-27-egitim-yolu-olcum.md) | %73,9 ile %83,9 arasındaki açık nerede doğuyor? | Forward temsilde kayıpsız; ilk 30 epoch'ta (m_u 5) tek adımda yönü bozan aşama yok; en büyük pay int8 forward ile eğitmek (STE) | ⚠️ Faz 1 ✅, Faz 2 eşikleri tek seed'e dayanıyordu | STE incelemesi |
 | 28.11 | [Ölçüm defteri](denetim/2026-11-28-olcum-defteri.md) | STE'nin maliyeti nereden geliyor, tam int8'de düzeltilebilir mi? | Karma'da ortak G (+4,4) ve bunun içinde ReLU mask'i (+3,6), tek seed; tam int8'de mask düzeltmesi iki seed'de kazanç göstermedi; seed variance ~2,3 | ⚠️ kayıt doğru, yorumlar seed tekrarıyla zayıfladı | Danışman görüşmesi (açık) |
+| 05–28.11 | [D102 ekleri](denetim/2026-11-28-d102-ekleri.md) | Teşhis deneyleri hangi sırayla yapıldı, ne ölçüldü? | Bütün ölçümlerin tarih sırasıyla tam metni; özet tablosu `DEVIATIONS.md` D102'de | ✅ ölçüm kaydı (22.12'de `DEVIATIONS.md`'den taşındı) | D109 |
 | 03.12 | [He init deneyi](plans/2026-12-03-he-init-deneyi.md) | Tıkanmanın sebebi init mi (danışman)? | Float'ta He ep25–30'da +8–12 puan, 200 epoch'ta %88,0 (Xavier %83,9); int8'de etki eşik altı: `weight_quant` ve SRU init'i siliyor | ✅ | Float tavanı yükseldi, int8 açığı init dışında |
 | 04.12 | [sr_kesir deneyi](plans/2026-12-04-sr-kesir-deneyi.md) | g8 için gerçek stokastik yuvarlama açığı kapatır mı? | T %76,35 (t200'ün iki seed ort.'ndan +2,06), tek seed | ⚠️ tek seed | t200 tohum 2 ile kıyas |
 | 04.12 | [t200 tohum 2](plans/2026-12-04-t200-tohum2.md) | Ana sonucun 200 epoch seed farkı? | T 74,50 (seed 1: 74,07) → 74,29 ± 0,22 | ✅ | Köprü deneyi |
 | 04–09.12 | [Köprü deneyi](plans/2026-12-04-kopru-fark-tablosu.md) | int8 ↔ float açığı NITI'den ayrıldığımız hangi yerden? Shao'ya en yakın öğrenen ayar hangisi? | NITI modu C1-200 84,31 ± 0,14 ≈ float; C2d-200 T 84,99 ± 0,17 (2 seed); Shao'nun Alg. 1 alt yarısı bu rejimde öğrenmeyi bozuyor | ✅ C2d 2 seed [Kesin] | Final Model; golden/RTL'ye taşıma kararı (açık) |
 | 08.12 | [Parametre karşılaştırma tablosu](denetim/2026-12-08-parametre-tablosu.md) | Ağ ve eğitim parametrelerinin Shao et al., NITI ve bu çalışmadaki karşılıkları; testlerde kullanılan Python dosyaları | Üç yapılandırma, aritmetik farklar, kod satırları | ⚠️ taslak (Shao/NITI değerleri makaleden okunacak) | — |
-| 16.12 | [D109 taslağı](plans/2026-12-16-d109-taslagi.md) | Final Model'in üç ayarı golden/RTL'e nasıl taşınır, neye mal olur? | g LMS 7, a/e LMS RTN, Alg. 1 NITI alt yarısı; ~+1,5–3k LUT tahmini; D24, D33, D40, D61'i değiştirir | ⚠️ taslak, Ego + danışman onayı bekliyor | DEVIATIONS'a yazma, RTL uygulaması |
+| 16.12 | [D109 taslağı](plans/2026-12-16-d109-taslagi.md) | Final Model'in üç ayarı golden/RTL'e nasıl taşınır, neye mal olur? | g LMS 7, a/e LMS RTN, Alg. 1 NITI alt yarısı; ~+1,5–3k LUT tahmini; D24, D33, D40, D61'i değiştirir | ✅ uygulandı (16.12, D109) | D109; golden ve RTL |
 
 ## Durum işaretleri
 
@@ -96,9 +97,9 @@ sonuca bakıp yorum uydurmayı engellemek içindi.
 
 ## Kanonik kayıt ve dosyalar
 
-- Ölçümlerin kalıcı ve tek kaydı: `DEVIATIONS.md`, **D102 ekleri** (bu belgeler onu anlatır, onun yerine geçmez).
+- Ölçümlerin kalıcı ve tek kaydı: `DEVIATIONS.md` D102 (özet tablo) ve [`denetim/2026-11-28-d102-ekleri.md`](denetim/2026-11-28-d102-ekleri.md) (**D102 ekleri**, tam metin) (bu belgeler onu anlatır, onun yerine geçmez).
 - Run eğrileri: repo'da yalnız 27–28.11 ölçümlerinin dayandığı 9 run'ın `training/results/*/egri.csv` dosyası var
   (`vgg16like_float200`, `t200_sifirdan_mu5_k4`, `f2_*`). Daha eski run'lar (`l_*`, `av_*`, `v_duzeltme_*`, `l200_*`) yalnız
-  yerelde; sayıları `DEVIATIONS.md` D102 eklerinde kayıtlı.
+  yerelde; sayıları [D102 eklerinde](denetim/2026-11-28-d102-ekleri.md) kayıtlı.
 - Ölçüm betikleri: `training/diagnostics/ste_study/` (kendi README'siyle).
 - Belgelerin ilk hâlleri git geçmişinde: `git log -p -- docs/`.

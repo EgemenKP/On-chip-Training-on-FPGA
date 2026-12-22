@@ -11,7 +11,7 @@
 > kendisini değil.
 > **Ne:** Donanımın bit-exact yazılım modeliyle (`hizli_model.py`) CIFAR-10'da int8 training; teşhis modları (karma) ve
 > ölçüm betikleri. Deneylerin hikâyesi: [`docs/README.md`](../docs/README.md).
-> **Shao'daki karşılığı:** IV, Fig. 9 (s. 258). **İlgili kararlar:** D87–D89, D101, D102 (ve D102 ekleri).
+> **Shao'daki karşılığı:** IV, Fig. 9 (s. 258). **İlgili kararlar:** D87–D89, D101, D102 (ayrıntı: [D102 ekleri](../docs/denetim/2026-11-28-d102-ekleri.md)).
 
 ## Dosyalar
 

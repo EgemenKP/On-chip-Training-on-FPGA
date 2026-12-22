@@ -40,5 +40,5 @@ planıyla route tamam, 25 ns'te zamanlama tutuyor (18.12, D113, `../yerlesim.tcl
 
 Vivado Tcl Console: `set asama dizi ; source <repo>/rtl/system_array/sentez.tcl`, sonra `set asama sistem ; source ...` (ayrıntı
 `sentez.tcl`'in başında). "sistem" parçası varsayılan olarak hızlı sentezle koşar (`-directive RuntimeOptimized
--no_timing_driven`); RESULTS'taki 297.479 LUT (D109 öncesi 288.126), zamanlamaya duyarlı sentezdir (`set hizli 0`, `set duzlestir none`; `sentez.tcl`'in varsayılanı `rebuilt`; DEVIATIONS D107 "Faz 4 ölçümü"). Yeniden koşmak bu dosyaların üzerine
+-no_timing_driven`); RESULTS'taki 297.479 LUT (D109 öncesi 288.126), zamanlamaya duyarlı sentezdir (`set hizli 0`, `set duzlestir none`; `sentez.tcl`'in varsayılanı `rebuilt`; DEVIATIONS D107 "07.11 sentezi"). Yeniden koşmak bu dosyaların üzerine
 yazar ve başlıklara gerçek bilgisayar adını ve yolu geri koyar.
