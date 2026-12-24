@@ -16,7 +16,7 @@
 | [`blocks/fe/`](blocks/fe/) | `fe_golden.py`, `fe_clu_vektor_uret.py` | `vectors/` (ReLU, weight update, CLU yolu) | `rtl/blocks/fe/` |
 | [`blocks/clu_round/`](blocks/clu_round/) | `clu_yuvarlama.py` | `vectors/stok_yuvarla.txt` | `rtl/blocks/clu_round/` |
 | [`system_step4/`](system_step4/) | `sistem_golden.py` (Adım 4, tek PE) | `vectors/` (ag1, ag2) | `rtl/system_step4/` |
-| [`system_array/`](system_array/) | `dizi_golden.py`, `dizi_sistem_golden.py` (güncel 16×16 sistem); performans/GOPS modelleri | `vectors/` (ag1–ag6) | `rtl/system_array/` |
+| [`system_array/`](system_array/) | `dizi_golden.py`, `dizi_sistem_golden.py` (güncel 16×16 sistem); `gops_modeli.py` (çevrim/GOPS) | `vectors/` (ag1–ag9) | `rtl/system_array/` |
 
 Her klasörün README'si aynı düzende: ne hesaplar, kararlar (D numaralarıyla), dosyalar, vektör biçimleri, çalıştırma ve doğrulama,
 geçmiş.
@@ -31,8 +31,7 @@ geçmiş.
   klasörüne göre düzeltildi.
 - **Windows notu:** üreticiler dosyalara UTF-8 karakterler yazar; Türkçe Windows'ta `PYTHONUTF8=1` ile çalıştırın, yoksa
   `UnicodeEncodeError` verir.
-- **Kontrol betikleri:** `blocks/pe/kontrol_pe.py` ve `blocks/sru/kontrol_sru.py` golden model değil; ilk model yazılırken kullanılan
-  tek seferlik şekil okuma ve ölçüm kontrolleri (hata vermeden biter, PASS satırı basmaz).
+- **`assert` kapatılamaz:** modeller kendilerini `assert` ile denetler; `python -O` ile çalıştırılırsa `_yol.py` durdurur.
 - `training/hizli_model.py`, `system_array/dizi_golden.py`'nin GPU'daki bit-exact kopyasıdır (`training/kontrol_hizli.py` doğrular).
 
 ## Geçmiş

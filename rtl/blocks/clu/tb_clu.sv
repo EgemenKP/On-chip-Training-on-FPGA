@@ -1,7 +1,7 @@
 // ============================================================================
 // tb_clu.sv — Shao CLU (Cross-Entropy Loss Unit) testbench
 //
-// vectors.txt'i okur (golden_model.py tarafindan uretildi), her satiri DUT'a
+// vectors.txt'i okur (clu_golden.py tarafindan uretildi), her satiri DUT'a
 // uygular, DUT ciktisini golden model'in beklediği değerle karsilastirir.
 //
 // DUT arayuzu (kararlastirilan, bkz. proje hafizasi):

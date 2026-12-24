@@ -2,7 +2,7 @@
 #  kontrol_hizli.py — hizli_model.py, dizi golden'ının tensör düzeyiyle (II') bit bit aynı mı?
 #  ag1, ag2 ve 16'dan fazla kanallı (birden çok karo) rastgele ağlarda bir eğitim adımı karşılaştırılır:
 #  her katmanın aktivasyonu ve hatası, son ağırlıklar, s_a, iş başına G.
-#  Hazırlayan: Claude, 04.11.2026 (final/, Adım 6)
+#  Hazırlayan: Claude, 04.11.2026 (Adım 6)
 # =============================================================================
 import os
 import sys
@@ -89,11 +89,10 @@ def main():
         if a:
             aglar.append(a)
     hepsi = True
-    # D109 (16.12): dizi golden'ı varsayılan olarak Final Model aritmetiğinde (dizi_golden.py başı). İki aritmetik de
-    # sınanır: D109 (bugünkü RTL; egit.py'de --g_lms 7 --ae round --alt niti) ve D109 öncesi (egit.py'nin varsayılanları).
+    # İki aritmetik de sınanır: D109 (bugünkü RTL; egit.py'de --g_lms 7 --ae round --alt niti) ve D109 öncesi (egit.py'nin varsayılanları).
     modlar = [("D109", True, "niti", 7, "round"), ("D109 oncesi", False, "shao", None, "alg1")]
     for ad, d109, alt, g_lms, ae in modlar:
-        DG.FE.D109, DG.SRU.ALT_YARI = d109, alt
+        DG.aritmetik_sec(d109)
         H.G_LMS, H.YUVARLAMA_AE, H.ALT_YARI = g_lms, ae, alt
         print(f"-- {ad}: golden D109={d109}, ALT_YARI={alt}; hizli G_LMS={g_lms}, YUVARLAMA_AE={ae}")
         for ag in aglar:
@@ -101,7 +100,6 @@ def main():
             kanal = [k["cout"] for k in ag["katmanlar"]]
             print(f"[{ag['ad']}] kanallar {kanal}, batch {ag['batch']}: " + ("BIT BIT AYNI" if not h else "FARK: " + ", ".join(h)))
             hepsi = hepsi and not h
-    DG.FE.D109, DG.SRU.ALT_YARI = True, "niti"
     H.G_LMS, H.YUVARLAMA_AE, H.ALT_YARI = None, "alg1", "shao"
     S.ag_kur(S.AG1)
     print("SONUC kontrol_hizli:", "PASS" if hepsi else "FAIL")

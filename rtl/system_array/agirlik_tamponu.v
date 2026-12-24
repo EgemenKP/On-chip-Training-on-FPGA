@@ -3,13 +3,13 @@
 // -----------------------------------------------------------------------------
 //  NB bank, bank = o mod 16; kelime = w[o][c]'nin 9 int8'i (indis 3ki + kj -> [8(3ki+kj) +: 8]).
 //  Adres = katman tabanı + (o div 16) * Cin + c. Bank başına 1 eşzamanlı okuma, 1 yazma portu (WU).
-//  Yazan: Claude, 04.11.2026 (final/, Adım 5b-3b)
+//  Yazan: Claude, 04.11.2026 (Adım 5b-3b)
 // =============================================================================
 `timescale 1ns/1ps
 
 module agirlik_tamponu #(
     parameter NB = 16,
-    parameter AW = 9
+    parameter AW = 13
 ) (
     input  wire                 clk,
     input  wire [NB*AW-1:0]     oku_adr,

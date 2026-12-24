@@ -26,21 +26,10 @@
 //             gecirilip disariya verilir (group_out + group_out_valid).
 //             Son grup ciktiktan sonra layer_done ve FAZ_LMS'e donus.
 //
-// MAX_GROUPS=16: makalede acik bir sayi yok (D30 hala acik); 16, Fig.8'deki
-// 16 satirlik PE dizisiyle tutarli bir ust sinir olarak secildi -- bu bir
-// VARSAYIM, kesinlesmedi.
+// MAX_GROUPS = 64: tek PE ile bir iste 56-60 grup olusuyor (D43, D63); makalede sayi yok (D30).
 // ============================================================================
-// ----------------------------------------------------------------------------
-// DEGISIKLIK (Claude, 03.11.2026; Omer'in istegiyle, D40/D61): Egemen'in dosyasinin
-//   kopyasi. Sabit 7 yerine `hedef` girisi eklendi (a ve e icin 7, g icin m_u).
-//   hedef: 3 bit, 1..7 olmali (0 verilirse l 32'ye cikabilir, bp 5 bite sigmaz).
-//   hedef bir is (LMS + GMS) boyunca sabit tutulmali.
-// DEGISIKLIK 2 (Claude, 03.11.2026; Adim 4, D63): MAX_GROUPS 16 -> 64, grup sayaclari
-//   (wr_ptr, rd_ptr, n_groups) 5 -> 7 bit (PW). Tek PE ile bir iste 56-60 grup olusuyor (D43).
-//   Baska satir degismedi.
-// ----------------------------------------------------------------------------
-// BIRLESTIRME (final/, 03.11.2026, D70): rtl/sru_hedefli ve rtl/sru_64 kopyalari kaldirildi;
-//   tek SRU bu klasorde (hedef girisi + 64 grup). Egemen'in 16 gruplu asli: ../../../rtl/sru/.
+//   hedef: 7 (a, e) ya da m_u (g), 1..7; bir is (LMS + GMS) boyunca sabit (D40, D61).
+// ============================================================================
 `timescale 1ns/1ps
 
 module sru_top #(

@@ -3,7 +3,7 @@
 // -----------------------------------------------------------------------------
 //  FSM'siz veri yolu: FSM'in komut arayüzünü (kom, kom_gecerli, kom_bitti, maks_G) dışarı
 //  verir. Paket 2'de testbench komutlar.txt'i FSM gibi verir; Paket 3'te üst modül bu bloğu
-//  master_controller'a bağlayacak (ARAYUZ_SOZLESMESI.md Bölüm 1).
+//  master_controller'a bağlayacak (INTERFACE.md Bölüm 1).
 //  Yazan: Claude, 03.11.2026
 //
 //  Portlar:

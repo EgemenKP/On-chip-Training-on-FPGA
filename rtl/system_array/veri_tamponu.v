@@ -8,13 +8,13 @@
 //  veri bir sonraki kenarda), yazma yüzü SRU satırları / CLU / yükleme (bank başına 1 yazma portu).
 //  Fig. 8'in giriş ve çıkış tamponları bu belleğin iki yüzü (D80). Sentezde BRAM'e eşlenmesi için
 //  eşzamanlı okuma.
-//  Yazan: Claude, 04.11.2026 (final/, Adım 5b-3b)
+//  Yazan: Claude, 04.11.2026 (Adım 5b-3b)
 // =============================================================================
 `timescale 1ns/1ps
 
 module veri_tamponu #(
     parameter NB = 16,
-    parameter AW = 9,               // bank başına 2^AW kelime
+    parameter AW = 13,              // bank başına 2^AW kelime
     parameter KW = 134              // kelime genişliği
 ) (
     input  wire                 clk,

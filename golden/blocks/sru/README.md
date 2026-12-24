@@ -35,7 +35,7 @@ tampondaki int8 değerleri bütün grupların ortak en büyük değerine (ortak 
 doyma = yok, gms = fark). Testbench bunu yazdırırsa yanlış sürüm dosyayla test yapılmaz. Bir kararı değiştirmek için
 `sru_golden.py`'nin başındaki bayrağı değiştirip betiği yeniden çalıştırmak yeter.
 
-**Bu kararların ölçülmüş sonuçları** (28.10–02.11; sistem düzeyindeki ag1/ag2 oranları dışında bu klasördeki model ve `kontrol_sru.py` ile):
+**Bu kararların ölçülmüş sonuçları** (28.10–02.11; sistem düzeyindeki ag1/ag2 oranları dışında bu klasördeki model ve `archive/kontrol_sru.py` ile):
 - **Doyma yok:** rastgele değerlerin %0,30'unda yuvarlama 128'e ulaşır (200.000 rastgele pozitif int32; bp kendi B'sinden) ve
   8 bitte −128'e sarılır. Örnek: 2040 → LMS'te 128 → −128 → GMS'ten sonra −64 (doğrusu ≈ 63,75); grubun en büyük değeri işaret
   değiştirir. 200'er rastgele training adımında aktivasyon sapması %10'u aşan adımların oranı: doyma yokken ag1'de %7, ag2'de
@@ -51,7 +51,6 @@ doyma = yok, gms = fark). Testbench bunu yazdırırsa yanlış sürüm dosyayla 
 | Dosya | Görevi |
 |---|---|
 | `sru_golden.py` | Model ve vektör üreticisi (ek kütüphane gerekmez) |
-| `kontrol_sru.py` | Golden model değil: yukarıdaki ölçülmüş sayıları üreten ve NITI `PstoShift`/`RoundShift` mantığının elle yeniden yazımıyla karşılaştıran tek seferlik kontrol (yalnız standart Python) |
 | `sru_array_vektor_uret.py` | `vectors/sru_array_test.txt`'yi üretir: `sru_katman.txt`'nin 2 gruplu 6 case'i 6 SRU kanalında aynı anda, ortak G ile (16 kanallı `tb_sru_array` için). 29.11'e kadar başka bir ortamın yolunu (`/home/claude/...`) içeriyordu; artık kendi klasörüne göre çalışır ve dosyayı birebir üretir |
 | `vectors/sru_bm.txt` | B(m) birimi (öncelik kodlayıcı) |
 | `vectors/sru_yuvarla.txt` | Alg. 1 yuvarlama birimi |
@@ -98,7 +97,6 @@ sonuçtur (+128 → −128; D59); `tasma` sütunu taşmanın olduğunu gösterir
 ## Çalıştırma ve doğrulama
 
 - Vektör üretimi (bu klasörde): `PYTHONUTF8=1 python sru_golden.py` → `vectors/` (deterministik; repo'daki dosyaları birebir üretir).
-- Ölçüm kontrolü: `python kontrol_sru.py` (hata vermeden biter; karşılaştırmalar `True` / fark 0).
 - RTL testi: Vivado'da `source <repo>/rtl/blocks/sru/run_sim.tcl` → 8 testbench PASS (`tb_sru_gradyan`
   `golden/blocks/fe/vectors/wu_katman.txt`'yi de okur).
 

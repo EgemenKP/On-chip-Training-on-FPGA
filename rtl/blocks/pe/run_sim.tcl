@@ -20,7 +20,7 @@
 #    SONUC tb_pe_wg_s2: PASS 5/5
 #  Egemen'in testbench'leri sonuc dosyasi yazmiyor; sonuc simulate.log'daki TOPLAM satirindan
 #  okunur (HATALI=0 ise PASS). Script bu klasorde gecici projeler (vivado_sim_*/) kurar.
-#  Yazan: Claude, 03.11.2026 (final/)
+#  Yazan: Claude, 03.11.2026
 # =============================================================================
 
 set kok  [file normalize [file dirname [info script]]]

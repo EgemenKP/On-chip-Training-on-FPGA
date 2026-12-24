@@ -177,12 +177,7 @@ module clu_top #(
         end
     end
 
-    // NOT (acik nokta): "valid" burada basitlestirilmis -- N kanal bir
-    // kere dolunca 1'de kalir, girisler degisse de otomatik 0'a donup
-    // yeniden saymiyor. Su anki testbench akisi (sabit bekleme suresi)
-    // bu basitlestirmeden etkilenmiyor, ama gercek bir ust-seviye
-    // kontrolcuyle (master controller) entegre edilirken bu sinyalin
-    // "giris degisti, yeniden say" mantigina genisletilmesi gerekecek.
+    // valid ilk dolumdan sonra 1'de kalir; hazir zamanini fe_top sabit gecikmeyle sayar (D62).
     assign valid = (fill_cnt >= N);
 
     // ---- gi2_reg dizisini flat bus'a paketle ----

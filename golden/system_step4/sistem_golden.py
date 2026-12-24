@@ -20,45 +20,25 @@
 #         ve iki aşamalı SRU ile hesaplar. (I) ve (II) bit bit aynı olmalı.
 #    (III) FLOAT: aynı ağ numpy ile ondalıklı; int sonuçların yönü/büyüklüğü tutmalı.
 #
-#  Güncelleme (03.11.2026): SRU'da doyma yok (D59, sru_golden.DOYMA = False); CLU'nun son
-#  >>4'ü en yakına (D60, D8_YUVARLAMA = "a"); (III)'ün sıkı eşikleri doymalı referans
-#  çalıştırmada (D65).
-#
-#  Kararlar: K4+K5 (1 PE, son katman 3x3 conv), K6a (kopyalama geçişi), K6b (doğrudan
-#  ağırlık yazma), K9 (grup = bir PE satırının bir geçişi), K7 ve m_u kural gereği NITI.
-#  Revizyon (02.11.2026, Ömer'in kuralı: önce Shao; Shao sessizse NITI; ikisi de
-#  sessizse uygun bir alternatif. Ayrıntı: TASARIM_FSM.md Bölüm 9):
-#    T1  Örnek (batch) döngüsü kanal çiftinin içinde: FP o→c→b→r, BP c→o→b→p,
-#        WG o→c→b→r (Shao III-D: örnekler PE satırlarına, çıkış kanalları sütunlara açılır).
-#    T4  Max Regs ayrı bir blok ve grubun yerel maksimumunu (M, 32 bit) saklar
-#        (Shao III-B, Fig. 6).
-#    T8  KOPYA'da önce ReLU, sonra GMS (Fig. 8: fonksiyon motoru çıkış tamponunda;
-#        Fig. 6: GMS tampondan PE'ye giden yolda). Sonuç bit bit aynı; kontrol ediliyor.
-#    Yeni komut İŞ_BAŞLA: her PE işinden önce gelir; tamponları ve Max Regs'i sıfırlar,
-#    SRU hedef genişliğini (7 ya da m_u) bildirir.
-#  CLU: YER TUTUCU (Shao Alg. 2 + DEVIATIONS D1-D9'dan yazıldı). D8 (03.11, D60): (a) en
-#  yakına yuvarlama; Egemen'in golden_model.py'siyle 1940 vektörde birebir aynı.
-#  D8_YUVARLAMA = "c" yapılırsa LFSR'li stokastik (D57, clu_yuvarlama.py). Gerçek CLU golden
-#  modeliniz gelince clu_yer_tutucu() değiştirilecek. FSM komut sırası CLU'ya bağlı
-#  değil; yalnızca veriye bağlı alanlar (s_a, M, G, Δ) değişir, dosyalar yeniden üretilir.
+#  Kararlar: K4+K5 (1 PE, son katman 3x3 conv), K6a (kopyalama geçişi), K6b (doğrudan ağırlık
+#  yazma), K9 (grup = bir PE satırının bir geçişi), K7 ve m_u NITI'den. SRU'da doyma yok (D59),
+#  bu yüzden (III)'ün sıkı eşikleri doymalı bir referans koşusunda denetlenir (D65).
+#    T1  Örnek (batch) döngüsü kanal çiftinin içinde: FP o-c-b-r, BP c-o-b-p, WG o-c-b-r (Shao III-D).
+#    T4  Max Regs grubun yerel maksimumunu (M, 32 bit) saklar (Shao III-B, Fig. 6).
+#    T8  KOPYA'da önce ReLU, sonra GMS (Fig. 6 ve 8); sonuç ters sırayla bit bit aynı, denetleniyor.
 #
 #  Hazırlayan: Claude (Ömer'in isteğiyle), 02.11.2026
-#  Çalıştırma: python3 sistem_golden.py  (pe_golden.py, sru_golden.py, fe_golden.py
-#              aynı klasörde; float kontrol için numpy gerekir)
+#  Çalıştırma: python sistem_golden.py   (float kontrolü için numpy gerekir)
 # =============================================================================
 
 import os
 import random
-import numpy as np            # yalnızca (III) float kontrolünde kullanılıyor
-
-import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")); import _yol  # kardeş golden klasörleri (golden/_yol.py)
+import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1])); import _yol
+import numpy as np            # yalnızca (III) float kontrolünde
 import pe_golden as PE
 import sru_golden as SRU
 import fe_golden as FE
-import clu_yuvarlama as CY     # D8 = c seçilirse: CLU çıkışındaki >>4'ün stokastik yuvarlaması
-
-D8_YUVARLAMA = "a"            # D60 (Ömer, 03.11): "a" = (e + 8) >> 4, en yakına (Egemen'in CLU'su)
-                              #   | "c" = LFSR'li stokastik (D57, askıda)
+from clu_golden import clu_golden
 
 # ----------------------------------------------------------------------------
 # 4.1 TEST AĞLARI
@@ -170,37 +150,8 @@ def kopya(x):
 
 
 # ----------------------------------------------------------------------------
-# CLU — YER TUTUCU (Shao Alg. 2 + D1-D9). Gerçek modeliniz gelince değiştirin.
-# ----------------------------------------------------------------------------
-def clu_yer_tutucu(a, s_a, y, lfsr):
-    """a: N int8 aktivasyon, s_a: ölçek üssü, y: doğru sınıf -> e: N int8 hata.
-    lfsr: kanal başına LFSR durumları (CY.kanal_tohumlari ile başlar, yerinde güncellenir)."""
-    if s_a > -7:
-        x = []
-        for ai in a:                               # EPU (Fig. 7): a*184 >> 7 (D4), sonra Shift Unit (D2)
-            t = (ai * 184) >> 7                    # [varsayım] aritmetik kaydırma (aşağı)
-            t = t << s_a if s_a >= 0 else t >> (-s_a)
-            x.append(t)
-        ofset = max(x) - 10
-        g = [(1 << max(0, xi - ofset)) - 1 for xi in x]                     # D1: 2^a - 1
-    else:                                          # TEU: 2^(1-2s) + a*2^(1-s) + a*a
-        g = [(1 << (1 - 2 * s_a)) + ai * (1 << (1 - s_a)) + ai * ai for ai in a]
-    toplam = sum(g)
-    g2 = [(gi << 11) // toplam for gi in g]        # D7: kesmeli bölme
-    toplam2 = sum(g2)
-    e = [g2[i] - toplam2 if i == y else g2[i] for i in range(len(a))]
-    cikis = []
-    for i, ei in enumerate(e):                     # D5 + D8 + D9: >>4, sonra ±127
-        if D8_YUVARLAMA == "a":
-            cikis.append(max(-127, min(127, (ei + 8) >> 4)))   # D60: en yakına (Egemen: (e + 8) >>> 4)
-        else:
-            cikis.append(CY.kanal_yuvarla(lfsr, i, ei))        # D57: LFSR'li stokastik
-    return cikis
-
-
-# ----------------------------------------------------------------------------
 # (FSM'İN DAVRANIŞI) Komut şablonları — veriye bağlı alanlar (s_a) None
-#   Komut = 10 tamsayı: [op, faz, katman, b, x, y, z, a1, a2, a3]  (tablo: TASARIM_FSM.md)
+#   Komut = 10 tamsayı: [op, faz, katman, b, x, y, z, a1, a2, a3]  (tablo: FSM_DESIGN.md)
 # ----------------------------------------------------------------------------
 def pe_isi(K, faz, l):
     """Bir PE işi: İŞ_BAŞLA + 4 sayaçlı döngü + ÖLÇEK. Dönüş: grup sayısı.
@@ -402,7 +353,6 @@ def yorumla(sablon, AKT0, W0, etiket):
     olaylar = []                                   # maksreg.txt
     isler = []                                     # iş başına özet
     fifo_en_cok = 0                                # FIFO'nun en büyük doluluğu (int32)
-    clu_lfsr = CY.kanal_tohumlari(N_SINIF)         # CLU'nun kanal LFSR'leri (D8)
     cik_en_cok = 0                                 # çıkış tamponunun en büyük doluluğu (bayt)
     komutlar = []
     iz = []                                        # Paket 2: PE iz kaydı (pe_izi.txt); hesabı değiştirmez
@@ -557,7 +507,7 @@ def yorumla(sablon, AKT0, W0, etiket):
                 HATA[L] = [[[[0]] for _ in range(N_SINIF)] for _ in range(BATCH)]
             kom[4] = s_a
             a_vek = [AKT[L][b][o][0][0] for o in range(N_SINIF)]
-            e = clu_yer_tutucu(a_vek, s_a, etiket[b], clu_lfsr)
+            e = clu_golden(a_vek, s_a, etiket[b])
             for o in range(N_SINIF):
                 HATA[L][b][o] = [[e[o]]]
         elif op == OP_WU:                                # GMS + w - g -> ağırlık tamponu
@@ -598,7 +548,6 @@ def tensor_adimi(AKT0, W0, etiket):
     isler = []
     olaylar = []
     G32 = [None] * L                                 # float kontrolü için ham gradyanlar
-    clu_lfsr = CY.kanal_tohumlari(N_SINIF)           # CLU'nun kanal LFSR'leri (D8)
     # İleri
     for li, k in enumerate(KATMANLAR):
         Y = {}
@@ -627,7 +576,7 @@ def tensor_adimi(AKT0, W0, etiket):
     # CLU
     HATA[L] = [[[[0]] for _ in range(N_SINIF)] for _ in range(BATCH)]
     for b in range(BATCH):
-        e = clu_yer_tutucu([AKT[L][b][o][0][0] for o in range(N_SINIF)], s_a, etiket[b], clu_lfsr)
+        e = clu_golden([AKT[L][b][o][0][0] for o in range(N_SINIF)], s_a, etiket[b])
         for o in range(N_SINIF):
             HATA[L][b][o] = [[e[o]]]
     # Geri

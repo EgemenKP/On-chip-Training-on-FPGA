@@ -2,7 +2,7 @@
 // =============================================================================
 //  master_controller.v — Ana denetleyici (Master Controller, FSM)
 // -----------------------------------------------------------------------------
-//  Bir eğitim adımının komut sırasını üretir (TASARIM_FSM.md Bölüm 3-7):
+//  Bir eğitim adımının komut sırasını üretir (FSM_DESIGN.md Bölüm 3-7):
 //    İLERİ  katman 1..L : İŞ_BAŞLA, PE geçişleri, ÖLÇEK, SA, KOPYA'lar
 //    CLU    örnek 0..B-1
 //    GERİ   katman L..1 : (l > 1 ise) İŞ_BAŞLA, PE, ÖLÇEK, KOPYA'lar;

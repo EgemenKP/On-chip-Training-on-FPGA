@@ -11,7 +11,7 @@
 //  kullanır; B portu CLU'nun etiket okuması içindir; yazma portu yalnızca bu bloktadır.
 //  Golden: sistem_golden.py, yorumla(). Yazan: Claude, 03.11.2026
 //
-//  Komutlar (TASARIM_FSM.md Bölüm 3; alanlar kom[16k +: 16], k = 0 op, 1 faz, 2 katman, 3 b,
+//  Komutlar (FSM_DESIGN.md Bölüm 3; alanlar kom[16k +: 16], k = 0 op, 1 faz, 2 katman, 3 b,
 //  4 x, 5 y, 6 z, 7 a1, 8 a2, 9 a3):
 //    8 İŞ_BAŞLA : hedef <- x; SRU rst; GMS FIFO ve Psum FIFO boşaltılır; bekleyen grup silinir
 //    1 PE       : PE motoru; son = 1 ise grup bekleyen kayda girer, önceki bekleyen SRU'ya itilir (A4)

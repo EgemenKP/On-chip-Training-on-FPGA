@@ -8,7 +8,7 @@
 //  kaydırır. Fig. 6'da Max Regs, PE'den "local max" alıp iki SRU aşamasına bilgi veren
 //  ayrı bir blok.
 //  Kaydırma miktarlarının hesabı (B, l, G, Δ) iki kaynakta da blok düzeyinde
-//  tanımlanmamış; burada yapılması tasarım kararı (T4, TASARIM_FSM.md Bölüm 9):
+//  tanımlanmamış; burada yapılması tasarım kararı (T4, FSM_DESIGN.md Bölüm 9):
 //    B(m) = m'yi yazmak için gereken bit sayısı (D28); m = 0 ise 0
 //    l    = max(0, B(M_yerel)  - hedef)    LMS kaydırması
 //    G    = max(0, B(M_global) - hedef)    katmanın toplam kaydırması

@@ -1,7 +1,7 @@
 # =============================================================================
 #  dizi_sistem_golden.py — Adım 5b-3a: dizili sistemin komutları ve tampon düzeni
 # -----------------------------------------------------------------------------
-#  Tasarım: final/rtl/dizi/TASARIM_DIZI.md (D78–D86). Bu dosya:
+#  Tasarım: rtl/system_array/DESIGN.md (D78–D86). Bu dosya:
 #    1) FSM'in üretmesi gereken DİZİ komut listesini üretir (D85; KOPYA yok).
 #    2) (III'') KOMUT YORUMLAYICI, tampon modeliyle: veri tamponu (16 bank, kelime = 16 kanal + l,
 #       bank = satır mod 16, D80/D81), bölge başına G, ağırlık tamponu (bank = o mod 16, D82).
@@ -11,17 +11,18 @@
 #       Bu, D53/D86'nın (ReLU'yu LMS çıkışında uygulamak = önce GMS) ve tampon düzeninin uçtan uca kontrolü.
 #    4) Vektörler: komutlar_dizi.txt, bolgeler.txt, veri_baslangic.txt, veri_beklenen.txt,
 #       agirlik_baslangic.txt, agirlik_beklenen.txt (biçimler yaz_* fonksiyonlarında).
-#  Hazırlayan: Claude, 04.11.2026 (final/, Adım 5b-3a)
+#  Hazırlayan: Claude, 04.11.2026 (Adım 5b-3a)
 #  Çalıştırma: python dizi_sistem_golden.py
 # =============================================================================
 
 import os
-import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")); import _yol  # kardeş golden klasörleri (golden/_yol.py)
+import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1])); import _yol
 import sistem_golden as S
 import dizi_golden as DG
 from sistem_golden import PE, SRU, FE, FAZ_FP, FAZ_BP, FAZ_WG
 
 NB = 16                                   # bank sayısı (= dizi boyu)
+DERINLIK = 8192                           # iki tamponda da bank başına kelime (AW = 13); aşılırsa RTL'de adres başa sarar
 OP_DIZI, OP_OLCEK, OP_SA, OP_CLU, OP_WU, OP_BITTI, OP_IS_BASLA = 1, 2, 4, 5, 6, 7, 8
 OP_ADI = {1: "DIZI", 2: "OLCEK", 4: "SA", 5: "CLU", 6: "WU", 7: "BITTI", 8: "IS_BASLA"}
 
@@ -50,7 +51,8 @@ def bolgeleri_kur():
         n_karo = tavan(C, NB)
         bolge[ad] = dict(taban=taban, B=B, C=C, H=H, W=W, n_karo=n_karo)
         taban += B * n_karo * tavan(H, NB) * W
-    return bolge, taban
+    assert taban <= DERINLIK, f"veri tamponu: bank başına {taban} kelime gerekiyor, {DERINLIK} var"
+    return bolge
 
 
 def adres(bg, b, karo, r, x):
@@ -64,24 +66,21 @@ class Tampon:
         self.veri = [dict() for _ in range(NB)]
         self.G = {ad: 0 for ad in bolge}
         self.agr = [dict() for _ in range(NB)]
-        self.n_oku = 0
-        self.n_yaz = 0
+        self.iz = []                      # DİZİ komutu başına ön-getirme izi (onget_izi.txt)
+        self.fifo_en_cok = 0              # D94: PE başına en çok bekleyen geçiş
 
     # ---- veri ----
     def kelime_yaz(self, ad, b, karo, r, x, degerler, l):
         bg = self.bolge[ad]
         w = list(degerler) + [0] * (NB - len(degerler))
         self.veri[r % NB][adres(bg, b, karo, r, x)] = (w, l)
-        self.n_yaz += 1
 
-    def kelime_oku_gms(self, ad, b, karo, r, x, hedef_G=None):
+    def kelime_oku_gms(self, ad, b, karo, r, x):
         """Ön-getirmenin okuması: kelime GMS'ten geçer (Δ = G − l, D78). Dönüş: 16 int8."""
         bg = self.bolge[ad]
         w, l = self.veri[r % NB][adres(bg, b, karo, r, x)]
-        self.n_oku += 1
-        G = self.G[ad] if hedef_G is None else hedef_G
-        d = G - l
-        assert d >= 0, (ad, b, karo, r, x, G, l)
+        d = self.G[ad] - l
+        assert d >= 0, (ad, b, karo, r, x, self.G[ad], l)
         return [SRU.sru_yuvarla(v, d)[0] for v in w]
 
     def harita(self, ad, b, ch):
@@ -103,12 +102,13 @@ class Tampon:
 
 
 def tampon_kur(AKT0, W0):
-    bolge, _ = bolgeleri_kur()
+    bolge = bolgeleri_kur()
     T = Tampon(bolge)
     T.agr_taban, t = {}, 0
     for li, k in enumerate(S.KATMANLAR):
         T.agr_taban[li + 1] = t
         t += tavan(k["cout"], NB) * k["cin"]
+    assert t <= DERINLIK, f"ağırlık tamponu: bank başına {t} kelime gerekiyor, {DERINLIK} var"
     for b in range(S.BATCH):                       # giriş: l = 0, G = 0 (Δ = 0)
         for r in range(S.KATMANLAR[0]["h"]):
             for x in range(S.KATMANLAR[0]["w"]):
@@ -126,13 +126,9 @@ def tampon_kur(AKT0, W0):
 # 1) Komut listesi (FSM'in davranışı, D85)
 #    Komut = [op, faz, katman, b, x, y, z, a1, a2, a3]
 # ----------------------------------------------------------------------------
-def hedef_genislik(faz):
-    return S.M_U if faz == FAZ_WG else S.HEDEF_AKT
-
-
 def is_komutlari(K, faz, l):
     k = S.KATMANLAR[l - 1]
-    K.append([OP_IS_BASLA, faz, l, 0, hedef_genislik(faz), 0, 0, 0, 0, 0])
+    K.append([OP_IS_BASLA, faz, l, 0, S.hedef_genislik(faz), 0, 0, 0, 0, 0])
     # D94: toplanan kanal döngüsü (FP'de c, BP'de o) en içte; Psum FIFO yalnızca bir geçişin çıkışlarını tutar
     # (derinlik T, batch'ten bağımsız). Eski sıra (kanal b ve karonun dışında) B × karo × T kayıt istiyordu.
     if faz == FAZ_FP:                              # o-karo -> b -> r-karo -> c
@@ -189,12 +185,12 @@ class Is:
         self.fifo = {}
         self.akum = {}
         self.B_max = 0
+        self.fifo_en_cok = 0
         self.olay = {}              # grup anahtarı -> (M, l)  (dizi_golden ile karşılaştırma için)
 
     def fifo_yaz(self, ij, anahtar, v):
         self.fifo.setdefault(ij, []).append((anahtar, v))
-        global FIFO_EN_COK                         # D94: PE başına en çok bekleyen geçiş sayısı
-        FIFO_EN_COK = max(FIFO_EN_COK, len(self.fifo[ij]))
+        self.fifo_en_cok = max(self.fifo_en_cok, len(self.fifo[ij]))
 
     def fifo_oku(self, ij, anahtar):
         a, v = self.fifo[ij].pop(0)
@@ -210,10 +206,6 @@ def lms_yaz(T, J, ad, b, karo, r, x, grup, anahtar, islem=None):
     T.kelime_yaz(ad, b, karo, r, x, c8, l)
     J.B_max = max(J.B_max, B)
     J.olay[anahtar] = (M, l)
-
-
-FIFO_EN_COK = 0    # D94: ölçüm (Is.fifo_yaz)
-IZ = None          # liste verilirse her DİZİ komutunun ön-getirme izi buraya eklenir (onget_izi.txt)
 
 
 def alanlar(mod, g):
@@ -238,11 +230,9 @@ def hata_alani(mod, g):
     return g[1] if mod == 4 else g[2]
 
 
-def iz_kaydet(kom_no, mod, satir_cev, sutun):
-    if IZ is None:
-        return
+def iz_kaydet(T, kom_no, mod, satir_cev, sutun):
     T_ = len(next(iter(satir_cev.values())))
-    IZ.append((kom_no, mod, T_, {i: [alanlar(mod, g) for (g, _, _) in c] for i, c in satir_cev.items()},
+    T.iz.append((kom_no, mod, T_, {i: [alanlar(mod, g) for (g, _, _) in c] for i, c in satir_cev.items()},
                {j: (v if mod < 4 else [hata_alani(mod, g) for (g, _, _) in v]) for j, v in sutun.items()}))
 
 
@@ -269,7 +259,7 @@ def dizi_gecisi(T, J, kom, AKT_relu, kom_no=0):
                 cikis[(i, j)] = [d[0] for (_, d) in cik]
                 satir_cev.setdefault(i, cev)
                 sutun.setdefault(j, PE.duzlestir(Wk))
-        iz_kaydet(kom_no, k["s"] - 1, satir_cev, sutun)
+        iz_kaydet(T, kom_no, k["s"] - 1, satir_cev, sutun)
         for (i, j), v in cikis.items():
             if not son:
                 J.fifo_yaz((i, j), (b, r0), v)
@@ -305,7 +295,7 @@ def dizi_gecisi(T, J, kom, AKT_relu, kom_no=0):
                     cikis[(i, j)] = [d[0] for (_, d) in cik]
                     satir_cev.setdefault(i, cev)
                     sutun.setdefault(j, PE.duzlestir(Wr))
-            iz_kaydet(kom_no, 2, satir_cev, sutun)
+            iz_kaydet(T, kom_no, 2, satir_cev, sutun)
             if not son:
                 for ij, v in cikis.items():
                     J.fifo_yaz(ij, (b, m0), v)
@@ -335,7 +325,7 @@ def dizi_gecisi(T, J, kom, AKT_relu, kom_no=0):
                 serit[(i, j)] = [[d[s_] for (_, d) in cik] for s_ in range(4)]
                 satir_cev.setdefault(i, cev)
                 sutun.setdefault(j, PE.duzlestir(w_yuklu))
-        iz_kaydet(kom_no, 3, satir_cev, sutun)
+        iz_kaydet(T, kom_no, 3, satir_cev, sutun)
         if not son:
             for ij, v in serit.items():
                 J.fifo_yaz(ij, (b, p0), v)
@@ -371,7 +361,7 @@ def dizi_gecisi(T, J, kom, AKT_relu, kom_no=0):
                                            J.akum[(i, j)])
             satir_cev.setdefault(i, cev)
             sutun.setdefault(j, cev)
-    iz_kaydet(kom_no, 3 + k["s"], satir_cev, sutun)
+    iz_kaydet(T, kom_no, 3 + k["s"], satir_cev, sutun)
     if son:
         for i in range(nc):
             for q in range(9):
@@ -383,7 +373,6 @@ def yorumla(sablon, T, etiket):
     L = S.L
     s_a = S.S_A0
     s_a_list = [s_a]
-    lfsr = S.CY.kanal_tohumlari(S.N_SINIF)
     komutlar, isler = [], []
     J = None
     for kom_no, kom in enumerate(sablon):
@@ -395,6 +384,7 @@ def yorumla(sablon, T, etiket):
             dizi_gecisi(T, J, kom, l > 1 and S.KATMANLAR[l - 2]["relu"], kom_no)
         elif op == OP_OLCEK:
             assert all(not f for f in J.fifo.values()), "iş sonunda Psum FIFO boş olmalı"
+            T.fifo_en_cok = max(T.fifo_en_cok, J.fifo_en_cok)
             G = max(0, J.B_max - J.hedef)
             ad = {FAZ_FP: f"AKT{l}", FAZ_BP: f"HATA{l - 1}", FAZ_WG: f"GRAD{l}"}[faz]
             T.G[ad] = G
@@ -407,7 +397,7 @@ def yorumla(sablon, T, etiket):
             b = kom[3]
             kom[4] = s_a
             a = T.kelime_oku_gms(f"AKT{L}", b, 0, 0, 0)[:S.N_SINIF]
-            e = S.clu_yer_tutucu(a, s_a, etiket[b], lfsr)
+            e = S.clu_golden(a, s_a, etiket[b])
             T.kelime_yaz(f"HATA{L}", b, 0, 0, 0, e, 0)           # CLU çıkışı SRU'dan geçmez: l = 0, G = 0
         elif op == OP_WU:
             k0, c = kom[4], kom[5]
@@ -502,6 +492,7 @@ def yaz_onget_izi(yol, iz):
 # Ana program
 # ----------------------------------------------------------------------------
 def calistir(ag, klasor):
+    DG.aritmetik_sec()
     S.ag_kur(ag)
     ad = ag["ad"]
     AKT0, W0, etiket = S.baslangic_verisi()
@@ -511,10 +502,7 @@ def calistir(ag, klasor):
     yaz_veri(os.path.join(klasor, "veri_baslangic.txt"), T)
     yaz_agirlik(os.path.join(klasor, "agirlik_baslangic.txt"), T)
     sablon = komut_sablonu()
-    global IZ
-    IZ = []
     komutlar, s_a, isler = yorumla(sablon, T, etiket)      # (III'')
-    iz, IZ = IZ, None
     AKT, HATA, W = coz(T)
     for l in range(1, S.L + 1):
         assert S.esit_mi(AKT[l], t["AKT"][l]), f"{ad}: AKT {l} farklı"
@@ -533,68 +521,84 @@ def calistir(ag, klasor):
     yaz_bolgeler(os.path.join(klasor, "bolgeler.txt"), T)
     yaz_veri(os.path.join(klasor, "veri_beklenen.txt"), T)
     yaz_agirlik(os.path.join(klasor, "agirlik_beklenen.txt"), T)
-    yaz_onget_izi(os.path.join(klasor, "onget_izi.txt"), iz)
+    yaz_onget_izi(os.path.join(klasor, "onget_izi.txt"), T.iz)
     S.yaz_ag(os.path.join(klasor, "ag_yapilandirma.txt"))
     with open(os.path.join(klasor, "etiket.txt"), "w") as f:      # CLU'nun doğru sınıfları (örnek sırasıyla)
         f.write(" ".join(str(y) for y in etiket) + "\n")
-    print(f"[{ad}] Vektörler yazıldı: {klasor}/ (PE başına en çok bekleyen Psum geçişi: {FIFO_EN_COK})")
+    print(f"[{ad}] Vektörler yazıldı: {klasor}/ (PE başına en çok bekleyen Psum geçişi: {T.fifo_en_cok})")
     return komutlar, T
 
 
-# AG3 (5b-3c): 16x16 giriş; 1. katmanda 16 PE satırının hepsi dolu, 2. katman BP s2'de 9 geçiş (> 8: satır i ve
-# i + 8 aynı banka yazar, iki yarıda yazma yolu, D83), FP s2 dolgulu ve dolgusuz.
+def _k(cin, cout, h, s, p, relu, sw):
+    return dict(cin=cin, cout=cout, h=h, w=h, s=s, p=p, relu=relu, sw=sw)
+
+
+# AG3: 16x16 giriş; 1. katmanda 16 PE satırının hepsi dolu, 2. katmanın BP s2'sinde 9 geçiş (> 8: satır i ve i + 8 aynı
+# banka yazar, D83), FP s2 dolgulu ve dolgusuz.
 AG3 = dict(ad="ag3", batch=2, tohum=77, katmanlar=[
-    dict(cin=2, cout=3,  h=16, w=16, s=1, p=1, relu=1, sw=-8),
-    dict(cin=3, cout=4,  h=16, w=16, s=2, p=1, relu=1, sw=-8),
-    dict(cin=4, cout=5,  h=8,  w=8,  s=2, p=0, relu=1, sw=-8),
-    dict(cin=5, cout=10, h=3,  w=3,  s=1, p=0, relu=0, sw=-9),
-])
+    _k(2, 3, 16, 1, 1, 1, -8),
+    _k(3, 4, 16, 2, 1, 1, -8),
+    _k(4, 5, 8, 2, 0, 1, -8),
+    _k(5, 10, 3, 1, 0, 0, -9)])
 
-
-# AG4 (5b-3d): 16'dan fazla kanal -> birden çok karo: FP'de 2 o-karosu, BP'de 2 c-karosu, WG'de 2 x 2 karo,
-# WU'da 2 o-karosu (D85'in karo döngüleri RTL'de ilk kez).
+# AG4: 16'dan fazla kanal; FP'de 2 o-karosu, BP'de 2 c-karosu, WG'de 2x2 karo, WU'da 2 o-karosu (D85).
 AG4 = dict(ad="ag4", batch=2, tohum=99, katmanlar=[
-    dict(cin=3,  cout=20, h=7, w=7, s=1, p=1, relu=1, sw=-8),
-    dict(cin=20, cout=18, h=7, w=7, s=2, p=0, relu=1, sw=-9),
-    dict(cin=18, cout=10, h=3, w=3, s=1, p=0, relu=0, sw=-9),
-])
+    _k(3, 20, 7, 1, 1, 1, -8),
+    _k(20, 18, 7, 2, 0, 1, -9),
+    _k(18, 10, 3, 1, 0, 0, -9)])
 
-
-# AG5 (5c-c, D97): 32x32 giriş, H, W <= 32 (line buffer). 1. ve 2. katmanda FP/BP s1'de iki satır karosu (z = 1),
-# 3. katmanda FP s2'nin 33 satırlık penceresi ve BP s2'de 17 geçiş (z = 1: dX satırı 2z - 1 bloğu -> -W payı;
-# 16 <= e: +W payı), WG'de satır payı 1. Veri tamponu (AW = 9) için batch 1, 6 katman (LMAX >= 6).
+# AG5 (D97): 32x32 giriş. FP/BP s1'de iki satır karosu (z = 1), 3. katmanda FP s2'nin 33 satırlık penceresi ve BP s2'de
+# 17 geçiş (dX satırı 2z - 1 bloğu: -W payı; 16 <= e: +W payı), WG'de satır payı 1.
 AG5 = dict(ad="ag5", batch=1, tohum=55, katmanlar=[
-    dict(cin=2, cout=3,  h=32, w=32, s=1, p=1, relu=1, sw=-8),
-    dict(cin=3, cout=4,  h=32, w=32, s=1, p=1, relu=1, sw=-8),
-    dict(cin=4, cout=4,  h=32, w=32, s=2, p=1, relu=1, sw=-8),
-    dict(cin=4, cout=5,  h=16, w=16, s=2, p=0, relu=1, sw=-8),
-    dict(cin=5, cout=6,  h=7,  w=7,  s=2, p=0, relu=1, sw=-8),
-    dict(cin=6, cout=10, h=3,  w=3,  s=1, p=0, relu=0, sw=-9),
-])
+    _k(2, 3, 32, 1, 1, 1, -8),
+    _k(3, 4, 32, 1, 1, 1, -8),
+    _k(4, 4, 32, 2, 1, 1, -8),
+    _k(4, 5, 16, 2, 0, 1, -8),
+    _k(5, 6, 7, 2, 0, 1, -8),
+    _k(6, 10, 3, 1, 0, 0, -9)])
 
-
-# AG6 (Faz 2, D103; AW = 13, LMAX = 15): bugüne kadar denenmeyen birleşimler — 33-48 kanal (3 karo) x 32x32 harita
-# (karo + iki satır karosu birlikte), batch 4, 8 katman, ve D101'in sonu (2x2 -> 1x1, 3x3 s2 p1, ReLU yok).
+# AG6 (D103): 33-48 kanal (3 karo) x 32x32 harita, batch 4, 8 katman ve D101'in sonu (2x2 -> 1x1, 3x3 s2 p1, ReLU yok).
 AG6 = dict(ad="ag6", batch=4, tohum=66, katmanlar=[
-    dict(cin=3,  cout=40, h=32, w=32, s=1, p=1, relu=1, sw=-8),
-    dict(cin=40, cout=33, h=32, w=32, s=2, p=1, relu=1, sw=-9),
-    dict(cin=33, cout=48, h=16, w=16, s=1, p=1, relu=1, sw=-9),
-    dict(cin=48, cout=36, h=16, w=16, s=2, p=1, relu=1, sw=-9),
-    dict(cin=36, cout=20, h=8,  w=8,  s=1, p=0, relu=1, sw=-9),
-    dict(cin=20, cout=17, h=6,  w=6,  s=2, p=1, relu=1, sw=-9),
-    dict(cin=17, cout=16, h=3,  w=3,  s=2, p=1, relu=1, sw=-8),
-    dict(cin=16, cout=10, h=2,  w=2,  s=2, p=1, relu=0, sw=-9),
-])
+    _k(3, 40, 32, 1, 1, 1, -8),
+    _k(40, 33, 32, 2, 1, 1, -9),
+    _k(33, 48, 16, 1, 1, 1, -9),
+    _k(48, 36, 16, 2, 1, 1, -9),
+    _k(36, 20, 8, 1, 0, 1, -9),
+    _k(20, 17, 6, 2, 1, 1, -9),
+    _k(17, 16, 3, 2, 1, 1, -8),
+    _k(16, 10, 2, 2, 1, 0, -9)])
+
+# AG7, AG8 (D103 eki): kanal ölçeği; 64 kanal x 32x32 ve 256 kanal x 4x4. Yalnız tb_dizi_motoru +OLCEK okur.
+AG7 = dict(ad="ag7", batch=1, tohum=7, katmanlar=[
+    _k(3, 64, 32, 1, 1, 1, -8),
+    _k(64, 64, 32, 1, 1, 1, -9),
+    _k(64, 16, 32, 2, 1, 1, -9),
+    _k(16, 16, 16, 2, 1, 1, -9),
+    _k(16, 16, 8, 2, 1, 1, -9),
+    _k(16, 16, 4, 2, 1, 1, -9),
+    _k(16, 10, 2, 2, 1, 0, -9)])
+AG8 = dict(ad="ag8", batch=1, tohum=7, katmanlar=[
+    _k(3, 64, 8, 1, 1, 1, -8),
+    _k(64, 256, 8, 2, 1, 1, -9),
+    _k(256, 256, 4, 1, 1, 1, -9),
+    _k(256, 16, 4, 2, 1, 1, -9),
+    _k(16, 10, 2, 2, 1, 0, -9)])
+
+# AG9: LMAX = 15 katman (iki haneli bölge numaraları); kanal az, harita küçük.
+AG9 = dict(ad="ag9", batch=1, tohum=9, katmanlar=
+    [_k(2, 3, 5, 1, 1, 1, -8)] + [_k(3, 3, 5, 1, 1, 1, -8) for _ in range(12)] +
+    [_k(3, 4, 5, 2, 1, 1, -8), _k(4, 10, 3, 1, 0, 0, -8)])
 
 
 def main(klasor="vectors"):
-    calistir(S.AG1, klasor)
-    calistir(S.AG2, os.path.join(klasor, "ag2"))
-    calistir(AG3, os.path.join(klasor, "ag3"))
-    calistir(AG4, os.path.join(klasor, "ag4"))
-    calistir(AG5, os.path.join(klasor, "ag5"))
-    calistir(AG6, os.path.join(klasor, "ag6"))
-    S.ag_kur(S.AG1)
+    """Argümansız: ag1-ag6 ve ag9. "olcek" argümanıyla: ag7, ag8 (yavaş)."""
+    if sys.argv[1:] == ["olcek"]:
+        aglar = [AG7, AG8]
+    else:
+        calistir(S.AG1, klasor)
+        aglar = [S.AG2, AG3, AG4, AG5, AG6, AG9]
+    for ag in aglar:
+        calistir(ag, os.path.join(klasor, ag["ad"]))
 
 
 if __name__ == "__main__":

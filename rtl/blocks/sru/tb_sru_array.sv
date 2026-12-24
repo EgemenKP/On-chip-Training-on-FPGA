@@ -1,4 +1,4 @@
-// final/ (03.11.2026, D70): birlesik SRU'nun hedef girisi 7'ye baglandi (a/e yolu); baska degisiklik yok.
+// hedef girisi 7'ye bagli (a/e yolu, D70)
 `timescale 1ns/1ps
 module tb_sru_array;
 

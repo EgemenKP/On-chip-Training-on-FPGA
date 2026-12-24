@@ -9,13 +9,13 @@
 #    N satır  : q32 lms8 lms_tasma gms8 gms_tasma
 #  Case'ler: 64 grup (tam dolu), 60 (ag2'nin en çoğu), 56 (ag1'in en çoğu), 17 (eski
 #  16 sınırını aşan en küçük), 1 grup, ve grup boyu 1..16 karışık 64 grup.
-#  Çalıştırma: python3 sru_buyuk_uret.py   (sru_golden.py aynı klasörde)
-#  Çıktı: adim4_vektorleri/sru_buyuk.txt
+#  Çalıştırma: python sru_buyuk_uret.py
+#  Çıktı: vectors/sru_buyuk.txt
 #  Yazan: Claude, 03.11.2026
 # =============================================================================
 import os
 import random
-import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")); import _yol  # kardeş golden klasörleri (golden/_yol.py)
+import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1])); import _yol
 import sru_golden as SRU
 
 

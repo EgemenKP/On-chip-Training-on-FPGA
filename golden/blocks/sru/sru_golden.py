@@ -11,7 +11,7 @@
 #    1) MODEL        : B(m), Algoritma 1, LMS, GMS ve iki aşamalı katman ölçeklemesi.
 #    2) KENDİNİ KONTROL: modeli, makaleyi satır satır izleyen ayrı bir uygulamaya ve
 #                       bağımsız hesaplanan ölçeklere karşı test eder.
-#    3) TEST VEKTÖRLERİ: sru_vektorleri/ klasörüne testbench dosyaları yazar.
+#    3) TEST VEKTÖRLERİ: vectors/ klasörüne testbench dosyaları yazar.
 #    4) İSTATİSTİK   : seçilen kararların sonuçlarını (sapma, taşma oranı) ölçer.
 #
 #  Çalıştırma : python3 sru_golden.py

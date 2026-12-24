@@ -31,9 +31,8 @@ if __name__ == "__main__":
     ap.add_argument("--h0", type=int, default=8, help="giriş boyu; son katmana 1x1 ya da 2x2 ulaşmalı")
     ap.add_argument("--eski", action="store_true", help="D109 öncesi aritmetiği sına")
     a = ap.parse_args()
-    if a.eski:
-        DG.FE.D109, DG.SRU.ALT_YARI = False, "shao"
-    else:
+    DG.aritmetik_sec(not a.eski)
+    if not a.eski:
         H.G_LMS, H.YUVARLAMA_AE, H.ALT_YARI = 7, "round", "niti"
     t0 = time.time()
     g = ag(a.katman, a.h0)

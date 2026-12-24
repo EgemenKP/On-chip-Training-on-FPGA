@@ -3,7 +3,7 @@
 // -----------------------------------------------------------------------------
 //  İki devre aynı uyarıyla adım adım (lockstep) çalışır; her akış çevriminde cikis_flat ve
 //  g_flat bit bit aynı olmalı. Uyarı, PE motorunun (pe_motoru.v) komut düzenini taklit eder:
-//    - komutlar arası 1..3 çevrim boşta (mod 6/7, bütün girişler 0)       [D_BOSTA]
+//    - komutlar arası 1..3 çevrim boşta (mod 6, bütün girişler 0)       [D_BOSTA]
 //    - komutun modunda 4 çevrim 0 akış (ağırlık + 3 satır okuması)          [D_AGIRLIK, D_SATIR]
 //      Bu çevrimlerde karşılaştırma yok: ortak register'lar önceki modu temizliyor (D69).
 //    - WG'de ilk komut 1 çevrim rst; aynı WG işinin sonraki komutları rst'siz (akümülatör
@@ -41,7 +41,7 @@ module tb_pe_birlesik;
     wire [127:0] c_yeni, c_eski;
     wire [287:0] g_yeni, g_eski;
 
-    pe_birlesik    dut (.clk(clk), .rst(rst_pe), .mod(mod), .w_flat(w),
+    pe_birlesik    dut (.clk(clk), .rst(rst_pe), .mod(mod), .w_flat(w), .ps_sec(1'b1),
                         .akis1(a1), .akis2(a2), .akis3(a3), .ps_flat(ps),
                         .cikis_flat(c_yeni), .g_flat(g_yeni));
     pe_sarmalayici ref_pe (.clk(clk), .rst(rst_pe), .mod(mod), .w_flat(w),
@@ -99,7 +99,7 @@ module tb_pe_birlesik;
             // ---- boşta (D_BOSTA) ----
             bos = 1 + rnd(0) % 3;
             for (i = 0; i < bos; i = i + 1) begin
-                @(negedge clk); mod = 3'd6 + (rnd(0) & 1); a1 = 0; a2 = 0; a3 = 0; ps = 0; rst_pe = 0;
+                @(negedge clk); mod = 3'd6; a1 = 0; a2 = 0; a3 = 0; ps = 0; rst_pe = 0;
                 @(posedge clk); #1 karsilastir("bosta");
             end
 

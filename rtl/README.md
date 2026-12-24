@@ -39,15 +39,15 @@ flowchart TD
   M --> PD["pe_dizi<br/>(16×16 PE)"]
   PD --> PE["pe_birlesik × 256<br/>(PE, Fig. 2)"]
   PE --> MAC["mac_dsp × 9<br/>(MAC, DSP48E1)"]
-  PD --> PF["psum_fifo × 256<br/>(Psum FIFO)"]
+  PD --> PF["psum_bellek<br/>(256 Psum FIFO, BRAM)"]
   M --> LMS["lms_group16 × 16<br/>(SRU: LMS)"]
   M --> GM["global_max_reducer16<br/>(SRU: global maksimum → ortak G)"]
   FE --> CLU["clu_top<br/>(CLU, Fig. 7)"]
   CLU --> DIV["div_stage_ip → div_gen_0Z<br/>(Xilinx bölücü IP)"]
 ```
 
-ReLU ve ReLU-geri `dizi_motoru`'nun yazma yolunda. `gms_group16` ve `lms_group16` içinde `stochastic_round` (Shao Alg. 1); `lms_group16` içinde ayrıca
-`max_tree` ve `bit_length32`, `global_max_reducer16` içinde `max_tree`; `clu_top` içinde `epu`, `teu`, `max_tree`, `adder_tree`. Ayrıntı: [`system_array/DESIGN.md`](system_array/DESIGN.md).
+ReLU ve ReLU-geri `dizi_motoru`'nun yazma yolunda. `gms_group16` ve `lms_group16` içinde `sr_cekirdek` (Shao Alg. 1); FSM, motor ve ön-getirme içinde `katman_boyut`; `lms_group16` içinde ayrıca
+`bit_length32`, `global_max_reducer16` içinde `max_tree`; `clu_top` içinde `epu`, `teu`, `max_tree`, `adder_tree`. Ayrıntı: [`system_array/DESIGN.md`](system_array/DESIGN.md).
 
 ## Testler nasıl çalıştırılır
 
@@ -61,15 +61,15 @@ Betik geçici bir Vivado projesi kurar, gerekli RTL'i ve `golden/` altındaki te
 koşar ve sonda `SONUC ... PASS n/n` özetini yazar. Bölücü IP'si (`blocks/clu/ip/div_gen_0Z.xci`) bulunamazsa
 `blocks/clu/sim_model/` altındaki davranışsal model kullanılır.
 
-| Betik | Test sayısı | Beklenen (29.11) |
+| Betik | Test sayısı | Beklenen |
 |---|---|---|
 | `blocks/pe/run_sim.tcl` | 7 testbench × 2 kaynak seti | hepsi HATALI=0 |
-| `blocks/sru/run_sim.tcl` | 8 | hepsi PASS (ör. `tb_lms_uc` 20.013/20.013) |
+| `blocks/sru/run_sim.tcl` | 9 | hepsi PASS (ör. `tb_lms_uc` 20.013/20.013) |
 | `blocks/clu/run_sim.tcl` | 1 | PASS |
 | `blocks/clu_round/run_sim.tcl` | 1 | `tb_stok_yuvarla` 40.960/40.960 |
 | `blocks/fe/run_sim.tcl` | 3 | `tb_fe_top` 456.144/456.144 |
 | `system_step4/run_sim.tcl` | 6 | `tb_sistem` 21.415/21.415 |
-| `system_array/run_sim.tcl` | 6 | `tb_sistem_dizi` 65.142/65.142 (419.000 çevrim) |
+| `system_array/run_sim.tcl` | 6 | `tb_sistem_dizi` 66.457/66.457 (425.176 çevrim) |
 
 29.11'de 39 testin hepsi iki yolla geçti: XSIM'de davranışsal bölücüyle ve Ego'nun Vivado 2026.1 koşusunda gerçek `div_gen`
 IP'siyle. Vivado uzun oturumda birkaç büyük testten sonra "Spawn failed" ya da `USF-XSim-62` verebilir; Vivado'yu yeniden açıp kalan

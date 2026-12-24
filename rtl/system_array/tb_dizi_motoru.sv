@@ -1,7 +1,7 @@
 // =============================================================================
 //  tb_dizi_motoru.sv — dizi_motoru + tamponlar, golden'ın komut listesini yürütür (Adım 5b-3c)
 // -----------------------------------------------------------------------------
-//  Vektörler (models/sistem/adim5_vektorleri/, ag2/ ve ag3/, dizi_sistem_golden.py): ag_yapilandirma.txt,
+//  Vektörler (golden/system_array/vectors/, ag2/ ve ag3/, dizi_sistem_golden.py): ag_yapilandirma.txt,
 //  bolgeler.txt, komutlar_dizi.txt, veri_baslangic.txt, veri_beklenen.txt, agirlik_baslangic.txt.
 //  Başlangıç: veri tamponu = AKT0 (veri_baslangic) + HATA[L] (CLU'nun çıkışı, veri_beklenen'den; CLU 3e'de);
 //  ağırlık tamponu = başlangıç (DİZİ komutları WU'dan önce okuyor, D46); bölgelerin G'si bolgeler.txt'ten
@@ -10,7 +10,7 @@
 //  ve BİTTİ atlanır (3d/3e). Sonunda veri tamponunun golden'da yazılı bütün kelimeleri (16 int8 + l)
 //  veri_beklenen.txt ile karşılaştırılır.
 //  Sonuç: "SONUC tb_dizi_motoru: PASS n/n". Üst modülde sinyal yok (araç tuzağı 13).
-//  Yazan: Claude, 04.11.2026 (final/, Adım 5b-3c)
+//  Yazan: Claude, 04.11.2026 (Adım 5b-3c)
 // =============================================================================
 `timescale 1ns/1ps
 
@@ -66,7 +66,7 @@ module tb_dizi_motoru_govde;
         .taban_agr(taban_agr), .G_akt(G_akt), .G_hata(G_hata),
         .v_oku_adr(m_v_adr), .v_oku_veri(v_veri), .v_yaz_en(m_yaz_en), .v_yaz_adr(m_yaz_adr), .v_yaz_veri(m_yaz_veri),
         .a_oku_adr(a_adr), .a_oku_veri(a_veri),
-        .sis_G_sec(1'b0), .sis_G(6'd0), .gms_flat());              // D100: yürütücü yok
+        .sis_G(6'd0), .gms_flat());
 
     integer kontrol = 0, hata = 0, n_ag = 0, n_dizi = 0, n_kelime = 0;
     // D111 (17.12.2026): Psum FIFO bayrakları her ps_temizle'de (İŞ_BAŞLA) sıfırlanır; ara bir işte kalkıp sonra silinen
@@ -80,7 +80,7 @@ module tb_dizi_motoru_govde;
     integer fd, n, i, q, x, v, L, tmp, bank, adr, ll, bekle, hl_bas, hl_son;
     localparam KMAX = 32768;
     integer kom [0:KMAX-1][0:9];       // D103: önceden 0:1023 (AG6 aşar)
-    reg [8*16-1:0] ad;
+    string ad;
     string dizin, yol;
     reg [133:0] kel;
     reg [71:0]  wk;
@@ -99,9 +99,6 @@ module tb_dizi_motoru_govde;
         t_yaz_en = 0;
     endtask
 
-    task automatic kelime_oku(input string satir_dosya_kaydi);
-    endtask
-
     task automatic ag_kos(input string alt);
         tb_surer = 1'b1;
         dosya_ac(alt, "ag_yapilandirma.txt");
@@ -118,10 +115,9 @@ module tb_dizi_motoru_govde;
         hl_bas = -1; hl_son = 1 << AW;
         for (i = 0; i < n; i = i + 1) begin
             void'($fscanf(fd, "%s %d %d %d %d %d %d %d", ad, adr, tmp, tmp, tmp, tmp, tmp, v));
-            ll = ad[7:0] - "0";
-            if ((ad >> 8) == "AKT")  begin taban_akt[AW*ll +: AW] = adr;  G_akt[6*ll +: 6] = v; end
-            if ((ad >> 8) == "HATA") begin taban_hata[AW*ll +: AW] = adr; G_hata[6*ll +: 6] = v; if (ll == L) hl_bas = adr; end
-            if ((ad >> 8) == "GRAD") begin taban_grad[AW*ll +: AW] = adr; G_grad[6*ll +: 6] = v; if (ll == 1) hl_son = adr; end
+            if ($sscanf(ad, "AKT%d", ll) == 1) begin taban_akt[AW*ll +: AW] = adr;  G_akt[6*ll +: 6] = v; end
+            if ($sscanf(ad, "HATA%d", ll) == 1) begin taban_hata[AW*ll +: AW] = adr; G_hata[6*ll +: 6] = v; if (ll == L) hl_bas = adr; end
+            if ($sscanf(ad, "GRAD%d", ll) == 1) begin taban_grad[AW*ll +: AW] = adr; G_grad[6*ll +: 6] = v; if (ll == 1) hl_son = adr; end
         end
         for (i = 0; i < L; i = i + 1) begin
             void'($fscanf(fd, "%s %d %d", ad, ll, adr));
@@ -243,7 +239,8 @@ module tb_dizi_motoru_govde;
         ag_kos("ag4/");
         ag_kos("ag5/");
         ag_kos("ag6/");
-        // 18.12 ölçek (D103 eki): yalnız +OLCEK ile (XSIM CLI 6 dk -> ~15 dk); varsayılan regresyon ag1–ag6
+        ag_kos("ag9/");
+        // 18.12 ölçek (D103 eki): yalnız +OLCEK ile (XSIM CLI 6 dk -> ~15 dk); varsayılan regresyon ag1–ag6 ve ag9
         if ($test$plusargs("OLCEK")) begin
             ag_kos("ag7/");   // 64 kanal, 32x32, 7 katman, B=1
             ag_kos("ag8/");   // 256 kanal, 4x4, 5 katman, B=1

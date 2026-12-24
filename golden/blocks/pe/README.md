@@ -63,7 +63,6 @@ Kapsam dışı: FC katmanları (D22), SRU ve 16×16 dizi (bkz. `golden/system_ar
 | Dosya | Görevi |
 |---|---|
 | `pe_golden.py` | Model ve vektör üreticisi (ek kütüphane gerekmez) |
-| `kontrol_pe.py` | Golden model değil: Shao Fig. 3–5 okumalarını çevrim düzeyinde simüle edip referans hesapla karşılaştıran tek seferlik kontrol (numpy gerekir) |
 | `vectors/pe_<mod>.txt` | Testbench vektörleri: `pe_fp_s1`, `pe_fp_s2`, `pe_bp_s1`, `pe_bp_s2`, `pe_wg_s1`, `pe_wg_s2` |
 | `vectors/OKUNUR_case0.txt`, `vectors/CASE_LISTESI.txt` | Üreticinin yan dosyaları (git'te yok): her modun el kontrolü case'i çevrim çevrim; bütün case'lerin açıklaması (boyut, kanal, uç değerler) |
 
@@ -109,7 +108,6 @@ var (D23).
 ## Çalıştırma ve doğrulama
 
 - Vektör üretimi (bu klasörde): `PYTHONUTF8=1 python pe_golden.py` → `vectors/` (deterministik; repo'daki dosyaları birebir üretir).
-- Şekil okumalarının kontrolü: `python kontrol_pe.py` (hata vermeden biter; karşılaştırmalar `True`).
 - RTL testi: Vivado'da `source <repo>/rtl/blocks/pe/run_sim.tcl` → 7 testbench × 2 kaynak seti `HATALI=0`.
 
 Modelin kendi doğrulaması (28.10): 300 rastgele adjoint testinde ⟨FP(X), E⟩ = ⟨X, BP(E)⟩ = ⟨W, WG(X, E)⟩ (BP döndürme/dolgu ve

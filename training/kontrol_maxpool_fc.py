@@ -6,7 +6,7 @@
 #    - max-pool ileri (2x2, s2) ve geri (hata, penceredeki ilk en büyüğün konumuna; satır öncelikli)
 #    - FC ileri / geri (dX) / gradyan, int32 sarmalı toplam (PE'nin MAC'i gibi)
 #  SRU ve CLU burada denetlenmez (kontrol_hizli.py golden'la bit bit denetliyor).
-#  Hazırlayan: Claude, 05.11.2026 (final/, Adım 6, Faz 1)
+#  Hazırlayan: Claude, 05.11.2026 (Adım 6, Faz 1)
 # =============================================================================
 import random
 import torch

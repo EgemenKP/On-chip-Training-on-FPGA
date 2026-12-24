@@ -1,7 +1,7 @@
 // =============================================================================
 //  tb_sru_buyuk.sv — Adım 4 (D63): sru_top'un 64 gruplu tamponu
 // -----------------------------------------------------------------------------
-//  DUT: rtl/sru/sru_top.v (Egemen'in SRU'su + hedef girişi (D61) + MAX_GROUPS 64 (D63)).
+//  DUT: rtl/blocks/sru/sru_top.v (Egemen'in SRU'su + hedef girişi (D61) + MAX_GROUPS 64 (D63)).
 //  Vektör: sru_buyuk.txt (sru_buyuk_uret.py; sru_katman.txt biçimi). Case'lerde 64, 60, 56,
 //  17, 1 ve boyu karışık 64 grup var.
 //  Her case: rst, hedef = 7, grupları sırayla it (son grupta last_group); push anında LMS

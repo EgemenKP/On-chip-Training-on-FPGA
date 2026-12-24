@@ -11,9 +11,9 @@
 #    - SRU: grup = bir konumdaki 16 kanal (D76); LMS (Alg. 1, SRU-a1/a2, doymasız D59) -> paylaşılan G ->
 #      GMS (Δ = G − l, SRU-a8). FP'de ReLU, BP'de ReLU-geri (maske nihai aktivasyon, D86).
 #    - WG: gradyan grupları aynı (c, ki, kj)deki 16 çıkış kanalı, hedef m_u (D40, D76); w − g ±127 (D41).
-#    - CLU: sistem_golden.clu_yer_tutucu'nun vektör hâli (D1–D9, D60).
+#    - CLU: clu_golden'ın vektör hâli (D1–D9, D60).
 #    - s_a(l) = s_a(l−1) + s_w + G (D32).
-#  Hazırlayan: Claude, 04.11.2026 (final/, Adım 6)
+#  Hazırlayan: Claude, 04.11.2026 (Adım 6)
 # =============================================================================
 
 import torch
@@ -178,7 +178,7 @@ def sru_wg(Gw, m_u):
 
 
 # ----------------------------------------------------------------------------
-# CLU (sistem_golden.clu_yer_tutucu, D60 = a)
+# CLU (clu_golden, D60)
 # ----------------------------------------------------------------------------
 def clu(a, s_a, y):
     """a (N, 10) int8 değerli, s_a int, y (N,) -> e (N, 10)."""

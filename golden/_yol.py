@@ -1,13 +1,16 @@
-"""Kardeş golden klasörlerini import yoluna ekler (her modülün tek kopyası kendi bloğunun klasöründe durur).
-Kullanım (golden/<klasör>/ içindeki bir betikte; golden/blocks/<blok>/ içinde ".." yerine "..", ".."):
-    import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")); import _yol
-Bundan sonra `import pe_golden`, `import sru_golden`, `import fe_golden`, `import clu_yuvarlama`, `import sistem_golden`, `import dizi_golden`
-hangi klasörden çalıştırılırsa çalıştırılsın bulunur."""
-import os
+"""Golden klasörlerini import yoluna ekler; her modülün tek kopyası kendi klasöründedir.
+
+Bir betikten kullanımı (blocks/<blok>/ içinden parents[2], system_*/ içinden parents[1]):
+    import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1])); import _yol
+"""
+import pathlib
 import sys
 
-_KOK = os.path.dirname(os.path.abspath(__file__))
-for _blok in ("blocks/pe", "blocks/sru", "blocks/fe", "blocks/clu_round", "system_step4", "system_array"):
-    _yol = os.path.join(_KOK, _blok)
+if not __debug__:
+    raise SystemExit("golden modelleri assert ile kendini denetler; python -O ile çalıştırılamaz")
+
+_KOK = pathlib.Path(__file__).resolve().parent
+for _klasor in ("blocks/pe", "blocks/sru", "blocks/clu", "blocks/fe", "blocks/clu_round", "system_step4", "system_array"):
+    _yol = str(_KOK / _klasor)
     if _yol not in sys.path:
         sys.path.append(_yol)

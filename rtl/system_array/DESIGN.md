@@ -1,6 +1,6 @@
 # 16×16 dizili sistemin tasarımı (güncel hâl)
 
-> **Durum:** ✅ Güncel (Adım 5c donanımlaştırması ve Faz 2–5 sonrası, D72–D108). Bu belge sistemin **bugünkü** RTL'ini anlatır;
+> **Durum:** ✅ Güncel (Adım 5c donanımlaştırması ve Faz 2–5 sonrası, D72–D115). Bu belge sistemin **bugünkü** RTL'ini anlatır;
 > sayılar `.v` dosyalarındaki parametrelerden ve DEVIATIONS maddelerinden alınmıştır.
 > **Ne:** Shao Fig. 8'in bloklarının bu tasarımdaki karşılıkları: tamponlar, ön-getirme, SRU tarafı, function engine, komut seti
 > ve FSM döngüleri, parametreler, doğrulama.
@@ -27,8 +27,9 @@ ilgili D maddesinde.
 | Input Buffer, Output Buffer | `veri_tamponu.v`: **tek** çok bankalı tampon; okuma yüzü ön-getirmeye, yazma yüzü SRU'lara | D79–D81 |
 | Weight Buffer | `agirlik_tamponu.v`: 16 bank, sütun başına | D82 |
 | Input / Weight Prefetch Module | `on_getirme.v` (`dizi_motoru.v` içinde): line buffer, ağırlık yükleme, **GMS** | D78, D90, D95–D97, D100 |
-| PE dizisi | `pe_dizi.v`: 256 `pe_birlesik` (`blocks/pe/`), her PE'nin içinde Psum FIFO | D72–D75, D104, D105 |
+| PE dizisi | `pe_dizi.v`: 256 `pe_birlesik` (`blocks/pe/`); Psum FIFO'ları `psum_bellek.v`'de, BRAM'da | D72–D75, D104, D105, D111, D115 |
 | SRU (satır başına) | `dizi_motoru.v` içinde 16 `lms_group16` + paylaşılan `global_max_reducer16` (`blocks/sru/`) | D76, D83, D106, D107 |
+| — | `katman_boyut.v`: katmanın çıkış boyu, karo ve geçiş sayıları; FSM, motor ve ön-getirme aynı modülü kullanır | D115 |
 | Function Engine | ReLU / ReLU-geri motorun yazma yolunda; CLU `fe_top` → `clu_top` (`blocks/fe/`, `blocks/clu/`); weight update 9 `wu_unit` | D41, D60, D62, D86, D93 |
 
 `grup_kurucu.v` bir bileşen testidir (D76, D77; `tb_grup_kurucu`): tam sistemde gruplamayı `dizi_motoru` kendisi yapar, bu modül
@@ -92,7 +93,8 @@ tampondan PE'ye giden yolda SRU yok; GMS alt modülünü ön-getirmeye koymak ik
 4. **BP s2:** PE bir çevrimde 4 çıkış üretir; son geçişin çıkışları PE'nin kendi Psum FIFO'sunda (128 bit = 4 şerit) bekler ve
    akıştan sonra (q, şerit) sırasıyla FIFO başından boşaltılır (D98; önceki ayrı kayıt belleği 448 RAMB36'ydı). Satır i ve i + 8 aynı
    banka yazdığı için 8'den fazla satır etkinse her adım iki yarıda (D83). Dolguya düşen konumlar yazılmaz (D52).
-5. **WG:** akıştan sonra mod tutulur, 9 çevrimde akümülatör q = 3ki + kj grubu → GRAD[l].
+5. **WG:** akıştan sonra 9 çevrimde akümülatör q = 3ki + kj grubu → GRAD[l]. Akümülatörler satırın DSP zincirinden sağa kaydırılarak
+   okunur, kj = 2, 1, 0 sırasıyla (D115).
 
 **İş başı (İŞ_BAŞLA):** hedef (a/e için 7, gradyan için m_u) tutulur, G toplayıcı ve Psum FIFO'lar sıfırlanır.
 
@@ -128,6 +130,7 @@ Test ağlarında ve VGG16-like'ta en büyük H 32, yani kullanılmıyor.
 - **ReLU (FP)** ve **ReLU-geri (BP):** motorun yazma yolunda (§4).
 - **CLU:** AKT[L] kelimesi (örnek b) GMS'ten geçer → `fe_top` → `clu_top` (Shao Alg. 2, Fig. 7; bölücü Xilinx `div_gen` IP'si, sabit
   77 çevrim bekleme, D62) → HATA[L] kelimesi (l = 0). Etiketler yapılandırma portundan (`cfg_etiket`, örnek başına 4 bit). `[Çıkarım]`
+  Ara değerler 48 bit: −22 ≤ s_a ≤ 38 dışında taşar, golden model bu aralıkta `assert` verir (training'de en küçük −13 görüldü).
 - **WU (l, o-karo, c):** 16 sütun bankasından ağırlık kelimeleri, bank (c mod 16)'dan 9 GRAD kelimesi (GMS, G = GRAD[l] bölgesinin G'si;
   gradyanın hedefi m_u, D40), 9 `wu_unit` (w − g, ±127'ye doyurma, D41), 16 bankaya geri yazma. Bir komut 9 kelime.
 
@@ -158,7 +161,7 @@ Komut 10 alanlı (`op faz katman b x y z a1 a2 a3`); FSM (`master_controller_diz
 geçişin çıkışları bekler (T ≤ W + 4 = 36 ≤ 64), FIFO derinliği batch'ten bağımsızdır (D94).
 
 **Çevrim modeli (D108):** komut başına çevrim formülü RTL'den çıkarıldı (`golden/system_array/gops_modeli.py`) ve `tb_sistem_dizi`'nin
-yazdığı komut izine (`komut_cevrim.txt`, ag1–ag6, 8082 komut) karşı komut komut doğrulandı. Çevrimlerin çoğu yükleme ve komut başı/sonu;
+yazdığı komut izine (`komut_cevrim.txt`, ag1–ag6 ve ag9, 8396 komut) karşı komut komut doğrulandı. Çevrimlerin çoğu yükleme ve komut başı/sonu;
 etkin başarım ve nedenleri `RESULTS.md` Table II'de.
 
 ---
@@ -178,7 +181,7 @@ etkin başarım ve nedenleri `RESULTS.md` Table II'de.
 | Harita | W ≤ 32 (`WMAX`), H ≤ 255 (8 bit alan; line buffer H'den bağımsız); 3×3 conv, s ∈ {1, 2} (test ağlarında ve VGG16-like'ta p ∈ {0, 1}) | D95, D97 |
 
 **Sınırlamalar (Shao'ya göre):** harici bellek (DDR) modellenmedi; batch 256'lık VGG16-like'ın çalışma kümesi çip üstü tampona sığmaz
-(D103). Max-pool ve FC donanımda yok (D39, D101). Sentezde en kötü yol CLU → bölücü (WNS −11,85 ns, ~59 MHz; `RESULTS.md`).
+(D103). Max-pool ve FC donanımda yok (D39, D101). Saat: `RESULTS.md` Table II.
 
 ---
 
@@ -186,19 +189,19 @@ etkin başarım ve nedenleri `RESULTS.md` Table II'de.
 
 Golden: `golden/system_array/` (`dizi_golden.py` tensör düzeyi, `dizi_sistem_golden.py` komutlar ve tampon düzeni). Test ağları ag1–ag6
 (ag3: 16×16 giriş, 16 satırın hepsi dolu; ag4: 16'dan fazla kanal, karo döngüleri; ag5: 32×32; ag6: VGG ölçeğine yakın, 8 katman,
-batch 4; D91, D92, D97, D103).
+batch 4; ag9: 15 katman, `LMAX` sınırı; D91, D92, D97, D103). ag7 ve ag8 kanal ölçeği içindir, yalnız `+OLCEK` ile koşar.
 
 | Testbench | Neyi sınar | Sonuç |
 |---|---|---|
-| `tb_pe_dizi` | 16×16 dizi, 400 komut | 2.363.392/2.363.392 |
+| `tb_pe_dizi` | 16×16 dizi, 400 komut, akümülatör boşaltması dahil | 4.984.320/4.984.320 |
 | `tb_grup_kurucu` | grup kurucu + SRU dizisi (bileşen testi) | 664/664 |
-| `tb_on_getirme` | ön-getirmenin her çevrimdeki akışı (6 ağ, 7243 DİZİ komutu) | 25.054.785/25.054.785 |
-| `tb_dizi_motoru` | komut listesi + tamponun son hâli | 57.957/57.957 |
-| `tb_fsm_dizi` | FSM'in her komutu (8082 komut) | 80.832/80.832 |
-| `tb_sistem_dizi` | bir training adımı uçtan uca, 6 ağ, 419.000 çevrim | 65.142/65.142 |
+| `tb_on_getirme` | ön-getirmenin her çevrimdeki akışı (7 ağ, 7407 DİZİ komutu) | 25.300.670/25.300.670 |
+| `tb_dizi_motoru` | komut listesi + tamponun son hâli | 59.146/59.146 |
+| `tb_fsm_dizi` | FSM'in her komutu (8396 komut) | 83.974/83.974 |
+| `tb_sistem_dizi` | bir training adımı uçtan uca, 7 ağ, 425.176 çevrim | 66.457/66.457 |
 
-Training adımı başına çevrim (`tb_sistem_dizi`): ag1 2518, ag2 3722, ag3 5736, ag4 9746, ag5 13621, ag6 383657. Altı test 29.11'de
-XSIM'de (davranışsal bölücü) ve Ego'nun Vivado 2026.1 koşusunda (gerçek `div_gen` IP'si) geçti. Her tasarım adımında bilinçli hata
+Training adımı başına çevrim (`tb_sistem_dizi`): ag1 2518, ag2 3722, ag3 5736, ag4 9746, ag5 13621, ag6 383657, ag9 6176. Altı test
+24.12'de XSIM'de davranışsal bölücüyle geçti; gerçek `div_gen` IP'siyle son koşu 18.12'de, bu yeniden yazımdan önce. Her tasarım adımında bilinçli hata
 (mutasyon) testleri yapıldı; sayıları ilgili D maddelerinde.
 
 ---
@@ -207,7 +210,7 @@ XSIM'de (davranışsal bölücü) ve Ego'nun Vivado 2026.1 koşusunda (gerçek `
 
 1. **GMS'in yeri (§4):** GMS'i SRU'nun bir parçası sayıp ön-getirmeye koymak bir yorum (D78, D83); tezde açıkça yazılmalı.
 2. **WG açılımı (D73):** WG'de PE satırlarına giriş kanalının açılması Shao'nun metninden çözülemiyor; açık soru olarak kayıtlı.
-3. **200 MHz:** CLU → bölücü yolunda register yok; Shao CLU için "multi-stage pipelines" anıyor. Sınırlama olarak yazıldı (D107).
+3. **200 MHz tutmuyor:** LMS ve CLU içinde register yok; Shao CLU için "multi-stage pipelines" anıyor. Ölçülen saat: `RESULTS.md`.
 
 ---
 

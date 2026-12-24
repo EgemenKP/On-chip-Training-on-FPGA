@@ -13,14 +13,8 @@
 // accumulated in int32 precision" (sayfa 255, Bolum II-A metni) -- bu
 // YAZIYOR, varsayim degil. Bu yuzden ic toplama/mux yolu 32-bit.
 //
-// ACIK NOKTA (D13): `sel` kodlamasi (partial_sum/passed_value/accumulated_value
-// arasinda hangi 2-bit degerin hangisini sectigi) ve bu secimin FP/BP/WG
-// fazlarina gore NE ZAMAN degistigi makalede yazmiyor -- Omer Faruk'un
-// golden model'i (Fig.3-5'teki 6 bağlanti semasini kodlayinca) netlesecek.
-// Simdilik duz bir 2-bit secim sinyaliyle disariya acik birakildi.
-//
-// final/ (04.11, Claude, D75): use_dsp ozniteligi eklendi. Shao Table I (s. 258): 2324 DSP,
-// "the MACs in PE array consume the most DSP"; 256 PE x 9 MAC = 2304. Davranis degismedi.
+// sel, FP/BP/WG fazlarina gore PE'nin kontrolunden gelir (D13).
+// use_dsp: Shao Table I (s. 258) "the MACs in PE array consume the most DSP"; 256 PE x 9 MAC = 2304 (D75).
 // ============================================================================
 `timescale 1ns/1ps
 
@@ -33,7 +27,7 @@ module mac (
     input  wire signed [31:0] partial_sum,       // ic port 3
     input  wire signed [31:0] passed_value,      // ic port 4 (ya da 0)
     input  wire signed [31:0] accumulated_value, // ic port 5
-    input  wire [1:0]         sel,          // D13: kodlama acik -- 00=partial_sum, 01=passed_value, 10=accumulated_value
+    input  wire [1:0]         sel,          // 00=partial_sum, 01=passed_value, 10=accumulated_value
     output reg  signed [31:0] result
 );
 

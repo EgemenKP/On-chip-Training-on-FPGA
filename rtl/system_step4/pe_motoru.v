@@ -8,8 +8,8 @@
 //  t. çevrimde verilen girişin çıkışı, t. saat kenarından sonraki çevrimde okunur (D16'daki
 //  "kayma 2/1", Egemen'in testbench'lerinin kendi indekslemesi; ölçüldü, 03.11).
 //  Yazan: Claude, 03.11.2026
-//  final/ (03.11.2026, D69): PE artik rtl/pe/pe_birlesik.v (Shao Fig. 2, 9 MAC); eski
-//  pe_sarmalayici (5 devre, 45 MAC) yalnizca tb_pe_blok ve tb_pe_birlesik icin referans.
+//  PE: rtl/blocks/pe/pe_birlesik.v (D69). pe_sarmalayici (5 devre, 45 MAC) yalnizca tb_pe_blok ve
+//  tb_pe_birlesik icin referans.
 //
 //  Bir geçişin aşamaları:
 //    1) AĞIRLIK : AGR[l][o][c]'den 9 bayt; BP s1'de 180° döndürülür, BP s2'de satır başına
@@ -81,7 +81,7 @@ module pe_motoru #(
     localparam PS = 64;          // kısmi toplam / çıkış tamponu (kelime)
 
     localparam FAZ_FP = 2'd0, FAZ_BP = 2'd1, FAZ_WG = 2'd2;
-    localparam M_FP1 = 3'd0, M_FP2 = 3'd1, M_BP1 = 3'd2, M_BP2 = 3'd3, M_WG1 = 3'd4, M_WG2 = 3'd5, M_YOK = 3'd7;
+    localparam M_FP1 = 3'd0, M_FP2 = 3'd1, M_BP1 = 3'd2, M_BP2 = 3'd3, M_WG1 = 3'd4, M_WG2 = 3'd5, M_YOK = 3'd6;
 
     localparam [3:0] D_BOSTA = 4'd0, D_AGIRLIK = 4'd1, D_SATIR = 4'd2, D_ESATIR = 4'd3,
                      D_PSUM = 4'd4, D_WGRST = 4'd5, D_AKIS = 4'd6, D_SAKLA = 4'd7,
@@ -239,9 +239,9 @@ module pe_motoru #(
     wire pe_rst = (durum == D_WGRST);                      // WG akümülatörlerini sıfırla (saatsiz)
     wire [127:0] pe_cikis;
     wire [287:0] pe_g;
-    pe_birlesik u_pe (                                     // D69: tek PE, 9 MAC (final/)
+    pe_birlesik u_pe (                                     // D69: tek PE, 9 MAC
         .clk(clk), .rst(pe_rst), .mod(pe_mod), .w_flat(w_r),
-        .akis1(pe_a1), .akis2(pe_a2), .akis3(pe_a3), .ps_flat(pe_ps),
+        .akis1(pe_a1), .akis2(pe_a2), .akis3(pe_a3), .ps_sec(1'b1), .ps_flat(pe_ps),
         .cikis_flat(pe_cikis), .g_flat(pe_g)
     );
 

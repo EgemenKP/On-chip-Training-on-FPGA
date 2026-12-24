@@ -5,7 +5,7 @@
 #  Girdi: egit.py'nin egri.csv dosyaları. Kullanım:
 #    python fig9_ciz.py --cikti results/fig9.png results/vgg16like_int:"VGG16-like (int8, bu çalışma)" \
 #        results/vgg16_int:"VGG16 (int8)" results/vgg16like_float:"VGG16-like (float32)"
-#  Hazırlayan: Claude, 05.11.2026 (final/, Adım 6, Faz 1)
+#  Hazırlayan: Claude, 05.11.2026 (Adım 6, Faz 1)
 # =============================================================================
 import argparse
 import csv

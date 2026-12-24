@@ -13,7 +13,7 @@
 #    SONUC tb_clu: PASS 40/40
 #  tb_clu sonuc dosyasi yazmiyor; sonuc simulate.log'daki "TOPLAM: n test, k GECTI, h BASARISIZ"
 #  satirindan okunur. Script bu klasorde gecici bir proje (vivado_sim/) kurar.
-#  Yazan: Claude, 03.11.2026 (final/; IP kismi rtl/blocks/fe/run_sim.tcl'den)
+#  Yazan: Claude, 03.11.2026 (IP kismi rtl/blocks/fe/run_sim.tcl'den)
 # =============================================================================
 
 set kok  [file normalize [file dirname [info script]]]

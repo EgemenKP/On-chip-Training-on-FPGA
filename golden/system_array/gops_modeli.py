@@ -6,11 +6,11 @@
 #    etkin = bir eğitim adımının yararlı işlem sayısı (2 × MAC; FP + BP + WG) / adımın süresi (çevrim / 200 MHz)
 #  Adımın çevrimi: FSM'in komut listesi (dizi_sistem_golden.komut_sablonu ile aynı döngüler, burada analitik
 #  sayılır) × komut başına çevrim formülü. Formül RTL'den (on_getirme.v / dizi_motoru.v / sistem_dizi.v'nin
-#  durum sırası) çıkarıldı ve tb_sistem_dizi'nin komut izine (komut_cevrim.txt, ag1–ag6, 8082 komut) karşı
+#  durum sırası) çıkarıldı ve tb_sistem_dizi'nin komut izine (komut_cevrim.txt, ag1–ag6 ve ag9) karşı
 #  komut komut doğrulanır: sapma 0 olmalı (--iz ile).
 #  Varsayım (sınırlama): bütün veri çip üstü tamponlarda (harici bellek / DDR yok, Shao da anlatmıyor);
 #  VGG16-like batch 256'nın verisi gerçekte 824 RAMB36'ya sığmaz. Sayı yalnızca hesap + çip üstü yükleme süresi.
-#  Yazan: Claude, 06.11.2026 (final/, Faz 5)
+#  Yazan: Claude, 06.11.2026 (Faz 5)
 #  Çalıştırma: python gops_modeli.py [--iz <komut_cevrim.txt>]
 # =============================================================================
 import argparse, os
@@ -19,7 +19,7 @@ NB = 16
 F_HZ = 200e6
 MAC_SAYISI = 256 * 9
 V = os.path.join(os.path.dirname(os.path.abspath(__file__)), "vectors")
-ALT = ["", "ag2", "ag3", "ag4", "ag5", "ag6"]
+ALT = ["", "ag2", "ag3", "ag4", "ag5", "ag6", "ag9"]
 
 
 def tavan(a, b):
@@ -197,6 +197,24 @@ def dokum_yaz(K, B):
     print(f"  SA + CLU + WU + BİTTİ: {100 * kalan / C:.2f}%")
 
 
+def batch_acilimi(K, B):
+    """Shao III-D: girişler PE satırlarına "batch or row" açılır; RTL yalnız satır açar (D72). FP / BP'de boş satırlar
+    batch'in örnekleriyle doldurulsaydı: (toplam çevrim, akış çevrimi). RTL'de yok; geçiş başına çevrim aynı kalır, geçiş
+    sayısı m'de bire iner. m örneğin satırlarının ayrı banklarda durduğu varsayılır."""
+    r = adim(K, B)
+    top, akis = r["cevrim"], r["akis"]
+    for l, k in enumerate(K, 1):
+        for faz, sat, har, w, sabit, T, ic in ((0, k["ho"], k["h"], k["w"], 12, T_fw(k), tavan(k["cout"], NB) * k["cin"]),
+                                               (1, n_bp(k), k["ho"], k["wo"], 27, T_b(k), tavan(k["cin"], NB) * k["cout"])):
+            if sat > NB or (faz == 1 and l == 1):
+                continue
+            m = next(m for m in (16, 8, 4, 2, 1) if m * sat <= NB)
+            once, sonra = ic * B, ic * tavan(B, m)
+            top += sonra * (sabit + w * tavan(m * har, NB) + T) - once * (sabit + w * tavan(har, NB) + T)
+            akis += (sonra - once) * T
+    return top, akis
+
+
 def yukleme_yaz(K, B):
     """Yükleme + komut başı/sonu payının (D108'in %79,9'u) bileşenleri, faz başına (18.12). dizi_cevrimi'nin
     terimleri: harita = w·⌈h/16⌉ (FP) / wo·⌈ho/16⌉ (BP) / w + wo (WG); ağırlık okuma (AGR) = FP 1, BP 16
@@ -237,7 +255,7 @@ def yukleme_yaz(K, B):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--iz", help="tb_sistem_dizi'nin komut_cevrim.txt'si (ag1–ag6)")
+    ap.add_argument("--iz", help="tb_sistem_dizi'nin komut_cevrim.txt'si ")
     ap.add_argument("--batch", type=int, default=256)
     ap.add_argument("--dokum", action="store_true", help="katman × faz çevrim dökümü (18.12)")
     ap.add_argument("--yukleme", action="store_true", help="yükleme + komut başı/sonu kırılımı (18.12)")
@@ -263,6 +281,9 @@ def main():
     for ad, c in (("yalnız örtüşme", max(r["cevrim"] - r["akis"], r["akis"])), ("yükleme işi sıfır", r["akis"])):
         print(f"  üst sınır, {ad} ({r['cevrim'] / c:.3f}x): " + ", ".join(
             f"{2 * r['mac'] / (c / f) / 1e9:.1f} GOPS @ {f / 1e6:.0f} MHz" for f in (F_HZ, 40e6)))
+    top, akis = batch_acilimi(K, a.batch)
+    for ad, c in (("", top), (" + yükleme işi sıfır", akis)):
+        print(f"  satırlara batch açılsaydı{ad} ({r['cevrim'] / c:.2f}x): {2 * r['mac'] / (c / F_HZ) / 1e9:.1f} GOPS @ 200 MHz")
     fp1 = sum(k["ho"] * k["wo"] * k["cout"] * k["cin"] * 9 for k in K)
     print(f"  (kontrol: bir görüntünün FP MAC'i {fp1 / 1e6:.1f} M)")
     if a.dokum:

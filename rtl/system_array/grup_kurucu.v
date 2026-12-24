@@ -14,6 +14,9 @@
 //  bekleyenlerin hepsi aynı çevrimde last_group = 1 ile itilir. Hiç grubu olmayan satır itilmez.
 //  kur ve son_it aynı çevrimde verilmemeli.
 //
+//  Tam sistemde örneklenmez: gruplamayı dizi_motoru yapar. Yalnız tb_grup_kurucu, sru_array'i dizinin gerçek
+//  gruplarıyla sınamak için kullanır.
+//
 //  Portlar:
 //    clk, rst        : saat; rst bekleyen grupları siler (İŞ_BAŞLA'da)
 //    cikis_flat, g_flat : pe_dizi'nin çıkışları (PE (i, j): indis i*C + j)
@@ -24,7 +27,7 @@
 //    n_sutun [4:0]   : grubun boyu (1..16)
 //    son_it          : bekleyen bütün grupları last_group ile it
 //    push_group_all, group_in_flat_all, group_n_all, last_group_all : sru_array'in girişleri
-//  Yazan: Claude, 04.11.2026 (final/, Adım 5b)
+//  Yazan: Claude, 04.11.2026 (Adım 5b)
 // =============================================================================
 `timescale 1ns/1ps
 

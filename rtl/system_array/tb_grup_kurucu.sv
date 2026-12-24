@@ -1,14 +1,14 @@
 // =============================================================================
 //  tb_grup_kurucu.sv — grup_kurucu + sru_array (16 kanal), dizi golden'ının gruplarına karşı
 // -----------------------------------------------------------------------------
-//  Vektör: models/sistem/adim5_vektorleri/dizi_grup.txt ve ag2/dizi_grup.txt (dizi_golden.py).
+//  Vektör: golden/system_array/vectors/dizi_grup.txt ve ag2/dizi_grup.txt (dizi_golden.py).
 //  Her iş: SRU ve kurucu sıfırlanır, hedef verilir; her kayıtta PE çıkışları (cikis_flat ya da g_flat)
 //  kurulur, kayıttaki her seçim için 1 çevrim `kur`; sonra `son_it`. Ardından 16 SRU kanalının GMS
 //  çıkışları, golden'ın grup başına int8 değerleriyle sırayla karşılaştırılır; G de kontrol edilir.
 //  Kayıtta olmayan PE'ler, dolu sütunların dışı ve kullanılmayan şeritler her kayıtta rastgele: grup
 //  kurucunun seçimi ve sütun maskesi böylece denetleniyor.
 //  Sonuç: "SONUC tb_grup_kurucu: PASS n/n" (+ VEKTOR_DIZINI varsa sonuc_tb_grup_kurucu.txt)
-//  Yazan: Claude, 04.11.2026 (final/, Adım 5b)
+//  Yazan: Claude, 04.11.2026 (Adım 5b)
 // =============================================================================
 `timescale 1ns/1ps
 

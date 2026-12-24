@@ -55,7 +55,7 @@ m_u, doyma ±127, GMS weight update'ten önce).
 | Dosya | Görevi |
 |---|---|
 | `fe_golden.py` | ReLU ve weight update modeli, vektör üreticisi |
-| `fe_clu_vektor_uret.py` | `fe_top` testinin CLU yolu vektörlerini üretir (D60: CLU çıkışında en yakına yuvarlama; `golden/blocks/clu/clu_golden.py` ile 1500 inceleme vektöründe ve üretilen 1940 vektörün hepsinde aynı, 03.11) |
+| `fe_clu_vektor_uret.py` | `fe_top` testinin CLU yolu vektörlerini üretir (model: `golden/blocks/clu/clu_golden.py`) |
 | `vectors/relu.hex` | ReLU birimi: 65.536 satır, bütün (a, e) çiftleri (`tb_relu`, `tb_fe_top`) |
 | `vectors/wu_cikarma.hex` | Çıkarma + doyma: 65.536 satır, bütün (w, g8) çiftleri (`tb_wu`, `tb_fe_top`) |
 | `vectors/wu_katman.txt` | Katman düzeyi: m_u hedefli LMS/GMS ve güncelleme, 16 case (`rtl/blocks/sru/`'daki `tb_sru_gradyan` okur) |

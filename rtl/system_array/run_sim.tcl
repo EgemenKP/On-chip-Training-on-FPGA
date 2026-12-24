@@ -8,11 +8,12 @@
 #                     (D76; vektorler golden/system_array/vectors/, ag1 ve ag2)
 #    tb_on_getirme  : veri/agirlik tamponlari + on_getirme (GMS'li), dizili sistem golden'inin izine karsi (D90)
 #    tb_dizi_motoru : dizi motoru (on-getirme + dizi + grup + LMS + yazma), golden'in komut listesiyle; son
-#                     tampon golden'in son haliyle (D91; ag1, ag2, ag3, ag4)
+#                     tampon golden'in son haliyle (D91)
 #    tb_fsm_dizi    : master_controller_dizi, golden'in komut listesine karsi (D92)
 #    tb_sistem_dizi : tam sistem (FSM + motor + CLU + WU + tamponlar), bir egitim adimi uctan uca (D93)
 #  Bolucu IP'si (CLU, yalnizca tb_sistem_dizi): rtl/blocks/clu/ip/div_gen_0Z.xci gecici projeye kopyalanip uretilir;
 #  bulunamaz ya da uretilemezse rtl/blocks/clu/sim_model/ altindaki davranissal model kullanilir ve OZET'te yazilir.
+#  Aglar: ag1-ag6 ve ag9 (15 katman, LMAX siniri).
 #  Kullanim:
 #    1) Vivado'yu ac. Acik bir proje varsa kapat (File > Close Project).
 #    2) Tcl Console'a yaz:   source C:/.../rtl/system_array/run_sim.tcl
@@ -20,20 +21,18 @@
 #    Olcek aglari (ag7/ag8, D103 eki; tb_dizi_motoru 6 dk -> ~15 dk):   set olcek 1 ; source .../run_sim.tcl
 #  Beklenen (OZET basligi altinda):
 #    BOLUCU: gercek IP (...)
-#    SONUC tb_pe_dizi: PASS 4659456/4659456 (400 komut, 16x16; D111 uyaran kurali, D112 a_flat kontrolu)
+#    SONUC tb_pe_dizi: PASS 4984320/4984320 (400 komut, 16x16)
 #    SONUC tb_grup_kurucu: PASS 664/664 (2 ag, 648 grup)
-#    SONUC tb_on_getirme: PASS 25054785/25054785 (6 ag, 7243 DIZI komutu)
-#    SONUC tb_dizi_motoru: PASS 57957/57957 (6 ag, 7243 DIZI komutu, 57801 kelime)
+#    SONUC tb_on_getirme: PASS 25300670/25300670 (7 ag, 7407 DIZI komutu)
+#    SONUC tb_dizi_motoru: PASS 59146/59146 (7 ag, 7407 DIZI komutu, 58901 kelime)
 #      (set olcek 1 ile: PASS 129927/129927 (8 ag, 21459 DIZI komutu, 129701 kelime); 18.12 XSIM CLI 6 dk -> 15 dk)
-#    SONUC tb_fsm_dizi: PASS 80832/80832 (6 ag, 8082 komut)
-#    SONUC tb_sistem_dizi: PASS 65142/65142 (6 ag, 65037 kelime, 419000 cevrim)
-#  (06.11, D106/D107 sonrasi, ag6 dahil; davranissal bolucuyle XSIM CLI. 07.11: Ego, Vivado'da gercek IP'yle ayni sayilar.
-#   tb_on_getirme ag6 yuzunden uzun: XSIM'de ~10-15 dk; tb_sistem_dizi Vivado'da ~17 dk.)
-#  Sure: tb_pe_dizi komut satirindaki XSIM'de ~4 dk (512 PE), digerleri birer-iki dakika.
+#    SONUC tb_fsm_dizi: PASS 83974/83974 (7 ag, 8396 komut)
+#    SONUC tb_sistem_dizi: PASS 66457/66457 (7 ag, 66303 kelime, 425176 cevrim)
+#  (24.12, davranissal bolucuyle XSIM CLI: tb_sistem_dizi ~6 dk, tb_dizi_motoru ~5 dk, tb_pe_dizi ~4 dk, digerleri < 1 dk.)
 #  tb_pe_dizi disindaki testbench'lerin ust modulunde sinyal yok (govde alt modulde): Vivado'nun dalga
 #  gorunumu buyuk register'li testbench'lerde cokuyordu (arac tuzagi 13); boylece dalga penceresi acilmiyor.
 #  Script bu klasorde gecici bir proje (vivado_sim/) kurar ve sonunda kapatir.
-#  Yazan: Claude, 04.11.2026 (final/, Adim 5a-5b)
+#  Yazan: Claude, 04.11.2026 (Adim 5a-5b)
 # =============================================================================
 
 set kok  [file normalize [file dirname [info script]]]
@@ -80,10 +79,7 @@ if {$parca eq ""} { set parca [lindex [get_parts -quiet xc7*] 0] }
 if {$parca eq ""} { create_project -force $pad $pdir } else { create_project -force $pad $pdir -part $parca }
 
 # ---- Tasarim kaynaklari ----
-set rtl {}
-foreach ad {psum_bellek pe_dizi grup_kurucu veri_tamponu agirlik_tamponu on_getirme dizi_motoru master_controller_dizi sistem_dizi} {
-    lappend rtl "$kok/$ad.v"
-}
+set rtl [glob "$kok/*.v"]
 foreach ad {blocks/pe/mac blocks/pe/mac_dsp blocks/pe/pe_birlesik blocks/fe/relu_unit blocks/fe/wu_unit blocks/fe/fe_top \
             blocks/clu/max_tree blocks/clu/clu_top blocks/clu/epu blocks/clu/teu blocks/clu/adder_tree blocks/clu/div_stage_ip} {
     lappend rtl "$repo/rtl/$ad.v"

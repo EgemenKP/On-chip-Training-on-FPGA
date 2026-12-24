@@ -1,7 +1,7 @@
 // =============================================================================
 //  tb_sistem_dizi.sv — 16x16 dizili tam sistem: bir eğitim adımı uçtan uca (Adım 5b-3e)
 // -----------------------------------------------------------------------------
-//  Vektörler (models/sistem/adim5_vektorleri/, ag2/, ag3/, ag4/; dizi_sistem_golden.py):
+//  Vektörler (golden/system_array/vectors/, ag2/, ag3/, ag4/; dizi_sistem_golden.py):
 //    ag_yapilandirma.txt, bolgeler.txt, etiket.txt, veri_baslangic.txt, agirlik_baslangic.txt,
 //    veri_beklenen.txt, agirlik_beklenen.txt
 //  Her ağ: tamponlar sıfırlanır, başlangıç hâli yüklenir (yalnızca AKT0 ve ağırlıklar), sistem `basla` ile
@@ -11,7 +11,7 @@
 //    - bölge G register'ları
 //  golden'ın son hâliyle karşılaştırılır. Dört ağ art arda, aralarında reset yok.
 //  Sonuç: "SONUC tb_sistem_dizi: PASS n/n". Üst modülde sinyal yok (araç tuzağı 13).
-//  Yazan: Claude, 04.11.2026 (final/, Adım 5b-3e)
+//  Yazan: Claude, 04.11.2026 (Adım 5b-3e)
 // =============================================================================
 `timescale 1ns/1ps
 
@@ -66,7 +66,7 @@ module tb_sistem_dizi_govde;
         end
     integer fd, n, i, q, x, v, tmp, bank, adr, ll, bekle, a, b_, c_, d_, e_, f_, g_, h_;
     integer G_bek_akt [0:15], G_bek_hata [0:15], G_bek_grad [0:15];   // D103: LMAX 15
-    reg [8*16-1:0] ad;
+    string ad;
     string dizin, yol;
     reg [133:0] kel;
     reg [71:0]  wk;
@@ -120,10 +120,9 @@ module tb_sistem_dizi_govde;
         for (i = 0; i < 9; i = i + 1) begin G_bek_akt[i] = 0; G_bek_hata[i] = 0; G_bek_grad[i] = 0; end
         for (i = 0; i < n; i = i + 1) begin
             void'($fscanf(fd, "%s %d %d %d %d %d %d %d", ad, adr, tmp, tmp, tmp, tmp, tmp, v));
-            ll = ad[7:0] - "0";
-            if ((ad >> 8) == "AKT")  begin taban_akt[AW*ll +: AW] = adr;  G_bek_akt[ll] = v; end
-            if ((ad >> 8) == "HATA") begin taban_hata[AW*ll +: AW] = adr; G_bek_hata[ll] = v; end
-            if ((ad >> 8) == "GRAD") begin taban_grad[AW*ll +: AW] = adr; G_bek_grad[ll] = v; end
+            if ($sscanf(ad, "AKT%d", ll) == 1) begin taban_akt[AW*ll +: AW] = adr;  G_bek_akt[ll] = v; end
+            if ($sscanf(ad, "HATA%d", ll) == 1) begin taban_hata[AW*ll +: AW] = adr; G_bek_hata[ll] = v; end
+            if ($sscanf(ad, "GRAD%d", ll) == 1) begin taban_grad[AW*ll +: AW] = adr; G_bek_grad[ll] = v; end
         end
         for (i = 0; i < cfg_L; i = i + 1) begin
             void'($fscanf(fd, "%s %d %d", ad, ll, adr));
@@ -219,6 +218,7 @@ module tb_sistem_dizi_govde;
         ag_kos("ag4/");
         ag_kos("ag5/");
         ag_kos("ag6/");
+        ag_kos("ag9/");
         if (hata == 0) $display("SONUC tb_sistem_dizi: PASS %0d/%0d (%0d ag, %0d kelime, %0d cevrim)", kontrol, kontrol, n_ag, n_kelime, cevrim_top);
         else           $display("SONUC tb_sistem_dizi: FAIL %0d hata / %0d", hata, kontrol);
         sfd = $fopen({dizin, "sonuc_tb_sistem_dizi.txt"}, "w");

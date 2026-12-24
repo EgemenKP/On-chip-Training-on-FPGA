@@ -12,7 +12,7 @@
 #    yatay çevirme + normalizasyon, data.py), ağırlık başlatma (xavier uniform -> weight_quant, ti_torch.py),
 #    giriş TiFloatToInt8, batch 256, 200 epoch, m_u 5 -> 4 -> 3 (100. ve 150. epoch; ti_vgg.py regime),
 #    fp32 referansında lr 0.01 -> 0.001 -> 0.0001 (NITI makalesi §4.3).
-#  Hazırlayan: Claude, 04.11.2026 (final/, Adım 6)
+#  Hazırlayan: Claude, 04.11.2026 (Adım 6)
 #  Kullanım: python egit.py --ag vgg16like --mod int --epoch 200 --cikti results/vgg16like_int
 # =============================================================================
 import argparse

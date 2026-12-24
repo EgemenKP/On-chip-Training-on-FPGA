@@ -5,7 +5,7 @@
 > **Ne:** Shao Fig. 8'in bütün blokları: 16×16 PE dizisi, ön-getirme (GMS dahil), satır başına 16 SRU (LMS), çok bankalı veri ve
 > ağırlık tamponları, ana denetleyici, function engine.
 > **Shao'daki karşılığı:** III-D, Fig. 8 (s. 258).
-> **İlgili kararlar:** D72–D107 (dizi açılımı, tamponlar, donanımlaştırma, zamanlama). Ayrıntılı tasarım: [`DESIGN.md`](DESIGN.md).
+> **İlgili kararlar:** D72–D115 (dizi açılımı, tamponlar, donanımlaştırma, zamanlama). Ayrıntılı tasarım: [`DESIGN.md`](DESIGN.md).
 
 ## Dosyalar
 
@@ -17,21 +17,22 @@
 | `pe_dizi.v` | 16×16 PE dizisi (256 `pe_birlesik`) |
 | `psum_bellek.v` | 256 PE'nin Psum FIFO'ları, BRAM'da: satır başına bellek, ortak işaretçi (D111) |
 | `on_getirme.v` | Giriş ve ağırlık ön-getirme; GMS burada (Fig. 6/8, D78, D84) |
+| `katman_boyut.v` | Katman boyutlarından karo ve akış sabitleri; FSM, motor ve ön-getirme aynı modülü kullanır (D115) |
+| `bank_secici.v` | Bank başına yazma seçimi: bankı eşleşen son geçerli satır (D99) |
 | `grup_kurucu.v` | Satır başına SRU grubu kurucu (D76, D77); yalnız bileşen testi (`tb_grup_kurucu`), tam sistemde gruplamayı `dizi_motoru` yapar |
 | `veri_tamponu.v`, `agirlik_tamponu.v` | Çok bankalı veri ve ağırlık tamponları (D79–D82) |
 | `tb_*.sv` | Testbench'ler (`tb_pe_dizi`, `tb_grup_kurucu`, `tb_on_getirme`, `tb_dizi_motoru`, `tb_fsm_dizi`, `tb_sistem_dizi`) |
 | `run_sim.tcl` | Altı testi XSIM'de koşar |
-| `sentez.tcl` | Sentez/zamanlama/güç betiği; çıktıları `sentez_cikti/` |
+| `sentez.tcl`, `yerlesim.tcl` | İki parçalı sentez; birleşik place & route (D113). Çıktıları `sentez_cikti/` |
 | [`sentez_cikti/`](sentez_cikti/) | Son sentezin raporları (RESULTS Table I/II'nin kaynağı); `.dcp`/`.log` git dışı |
 | `DESIGN.md` | Tasarım belgesi (tampon düzeni, komutlar, ön-getirme) |
 
 ## Nasıl test edilir
 Vivado Tcl Console: `source C:/<repo yolu>/rtl/system_array/run_sim.tcl` (yalnız bazı testler için önce
-`set sadece {tb_sistem_dizi}`). Vektörler: [`golden/system_array/vectors/`](../../golden/system_array/vectors/) (ag1–ag6).
+`set sadece {tb_sistem_dizi}`). Vektörler: [`golden/system_array/vectors/`](../../golden/system_array/vectors/) (ag1–ag9).
 
-Beklenen (29.11; XSIM'de davranışsal bölücüyle ve Ego'nun Vivado 2026.1 koşusunda gerçek `div_gen` IP'siyle): `tb_pe_dizi` 4.659.456/4.659.456 (17.12, D112: her çevrim 256 PE'nin `a_flat`'ı da denetlenir; D111 kuralıyla 2.329.600, önce 2.363.392) · `tb_grup_kurucu` 664/664 ·
-`tb_on_getirme` 25.054.785/25.054.785 · `tb_dizi_motoru` 57.957/57.957 · `tb_fsm_dizi` 80.832/80.832 ·
-`tb_sistem_dizi` 65.142/65.142 (419.000 çevrim).
+Beklenen (24.12, XSIM'de davranışsal bölücüyle): `tb_pe_dizi` 4.984.320 · `tb_grup_kurucu` 664 · `tb_on_getirme` 25.300.670 ·
+`tb_dizi_motoru` 59.146 · `tb_fsm_dizi` 83.974 · `tb_sistem_dizi` 66.457 (425.176 çevrim); hepsi PASS.
 
 ## Sonuçlar
 Sentez, zamanlama, güç ve GOPS: [`RESULTS.md`](../../RESULTS.md) (Table I/II).

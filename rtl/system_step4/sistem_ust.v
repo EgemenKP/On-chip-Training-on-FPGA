@@ -1,7 +1,7 @@
 // =============================================================================
 //  sistem_ust.v — Adım 4 üst modülü: master controller (FSM) + veri yolu (Paket 3)
 // -----------------------------------------------------------------------------
-//  ARAYUZ_SOZLESMESI.md Bölüm 1:
+//  INTERFACE.md Bölüm 1:
 //    - FSM değişmedi (A1). maks_reg çıkarıldı; FSM'in maks_G girişi SRU'nun G_out'u.
 //    - FSM'in komutları (kom, kom_gecerli) komut yürütücüsüne gider; kom_bitti'yi yalnızca
 //      yürütücü verir (A2).

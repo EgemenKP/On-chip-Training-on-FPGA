@@ -1,7 +1,7 @@
 // =============================================================================
 //  tb_on_getirme.sv — on_getirme + veri/ağırlık tamponları, dizili sistem golden'ının izine karşı
 // -----------------------------------------------------------------------------
-//  Vektörler (models/sistem/adim5_vektorleri/ ve ag2/, dizi_sistem_golden.py):
+//  Vektörler (golden/system_array/vectors/ ve ag2/, dizi_sistem_golden.py):
 //    ag_yapilandirma.txt, bolgeler.txt, komutlar_dizi.txt, veri_beklenen.txt, agirlik_baslangic.txt,
 //    onget_izi.txt
 //  Veri tamponu golden'ın son hâliyle yüklenir: her bölge bir kez yazılıyor, okunduğu andaki hâli son hâliyle
@@ -10,7 +10,7 @@
 //  Her DİZİ komutunda ön-getirme başlatılır; akışın her çevriminde 16 PE satırının akis1/2/3'ü ve 16
 //  sütunun hattı (ağırlık ya da WG hatası) golden'ın izine karşı karşılaştırılır; akış boyu ve mod da.
 //  Sonuç: "SONUC tb_on_getirme: PASS n/n"
-//  Üst modülde sinyal yok (araç tuzağı 13). Yazan: Claude, 04.11.2026 (final/, Adım 5b-3b)
+//  Üst modülde sinyal yok (araç tuzağı 13). Yazan: Claude, 04.11.2026 (Adım 5b-3b)
 // =============================================================================
 `timescale 1ns/1ps
 
@@ -44,10 +44,9 @@ module tb_on_getirme_govde;
     reg  [NB*134-1:0]  v_yaz_veri = 0;
     reg  [NB*72-1:0]   a_yaz_veri = 0;
 
-    wire [2:0]         mod;
-    wire [NB*24-1:0]   a1, a2, a3;
+    wire [NB*24-1:0]   a1, a2;
     wire [NB*72-1:0]   sw;
-    wire               akis, bitti, mesgul;
+    wire               akis, mesgul;
     wire [7:0]         t, T;
 
     veri_tamponu #(.NB(NB), .AW(AW)) u_vt (.clk(clk), .oku_adr(v_adr), .oku_veri(v_veri),
@@ -60,10 +59,9 @@ module tb_on_getirme_govde;
         .cfg_cin(cfg_cin), .cfg_cout(cfg_cout), .cfg_h(cfg_h), .cfg_w(cfg_w), .cfg_s(cfg_s), .cfg_p(cfg_p),
         .taban_akt(taban_akt), .taban_hata(taban_hata), .taban_agr(taban_agr), .G_akt(G_akt), .G_hata(G_hata),
         .v_oku_adr(v_adr), .v_oku_veri(v_veri), .a_oku_adr(a_adr), .a_oku_veri(a_veri),
-        .dis_G_sec(1'b0), .dis_G(6'd0), .gms_flat(),               // D100: tek birim
-
-        .mod(mod), .satir_akis1_flat(a1), .satir_akis2_flat(a2), .satir_akis3_flat(a3), .sutun_w_flat(sw),
-        .akis(akis), .t(t), .T(T), .bitti(bitti), .mesgul(mesgul));
+        .dis_G(6'd0), .gms_flat(), .nr(), .nc(),
+        .satir_akis1_flat(a1), .satir_akis2_flat(a2), .sutun_w_flat(sw),
+        .akis(akis), .t(t), .T(T), .mesgul(mesgul));
 
     integer kontrol = 0, hata = 0, n_ag = 0, n_kayit_top = 0;
     integer bekle;
@@ -72,7 +70,7 @@ module tb_on_getirme_govde;
     integer kom [0:KMAX-1][0:9];       // D103: önceden 0:1023 (AG6 aşar)
     integer ex_satir [0:15][0:63][0:8];
     integer ex_sutun [0:15][0:63];
-    reg [8*16-1:0] ad;
+    string ad;
     string dizin, yol;
     reg [133:0] kel;
     reg [71:0]  wk;
@@ -107,10 +105,8 @@ module tb_on_getirme_govde;
         void'($fscanf(fd, "%d %d", n, tmp));
         for (i = 0; i < n; i = i + 1) begin
             void'($fscanf(fd, "%s %d %d %d %d %d %d %d", ad, adr, tmp, tmp, tmp, tmp, tmp, v));
-            // ad = AKTl / HATAl / GRADl; son karakter katman
-            ll = ad[7:0] - "0";
-            if ((ad >> 8) == "AKT")  begin taban_akt[AW*ll +: AW] = adr;  G_akt[6*ll +: 6] = v; end
-            if ((ad >> 8) == "HATA") begin taban_hata[AW*ll +: AW] = adr; G_hata[6*ll +: 6] = v; end
+            if ($sscanf(ad, "AKT%d", ll) == 1) begin taban_akt[AW*ll +: AW] = adr;  G_akt[6*ll +: 6] = v; end
+            if ($sscanf(ad, "HATA%d", ll) == 1) begin taban_hata[AW*ll +: AW] = adr; G_hata[6*ll +: 6] = v; end
         end
         for (i = 0; i < L; i = i + 1) begin
             void'($fscanf(fd, "%s %d %d", ad, ll, adr));
@@ -173,22 +169,21 @@ module tb_on_getirme_govde;
                 $display("SONUC tb_on_getirme: FAIL %0d hata / %0d (zaman asimi)", hata, kontrol);
                 $finish;
             end
-            kontrol = kontrol + 2;
-            if (T != TT) hata_say(kn, "T", 0, 0, T, TT);
-            if (mod != md) hata_say(kn, "mod", 0, 0, mod, md);
+            kontrol = kontrol + 1;
+            if (T !== TT) hata_say(kn, "T", 0, 0, T, TT);
             for (x = 0; x < TT; x = x + 1) begin
-                if (!akis || t != x) hata_say(kn, "akis/t", 0, x, t, x);
+                if (akis !== 1'b1 || t !== x) hata_say(kn, "akis/t", 0, x, t, x);
                 for (j = 0; j < 16; j = j + 1) begin
                     for (q = 0; q < 3; q = q + 1) begin
                         kontrol = kontrol + 3;
-                        if ($signed(a1[24*j + 8*q +: 8]) != ex_satir[j][x][q])     hata_say(kn, "akis1", j, x, $signed(a1[24*j + 8*q +: 8]), ex_satir[j][x][q]);
-                        if ($signed(a2[24*j + 8*q +: 8]) != ex_satir[j][x][3 + q]) hata_say(kn, "akis2", j, x, $signed(a2[24*j + 8*q +: 8]), ex_satir[j][x][3 + q]);
-                        if ($signed(a3[24*j + 8*q +: 8]) != ex_satir[j][x][6 + q]) hata_say(kn, "akis3", j, x, $signed(a3[24*j + 8*q +: 8]), ex_satir[j][x][6 + q]);
+                        if ($signed(a1[24*j + 8*q +: 8]) !== ex_satir[j][x][q])     hata_say(kn, "akis1", j, x, $signed(a1[24*j + 8*q +: 8]), ex_satir[j][x][q]);
+                        if ($signed(a2[24*j + 8*q +: 8]) !== ex_satir[j][x][3 + q]) hata_say(kn, "akis2", j, x, $signed(a2[24*j + 8*q +: 8]), ex_satir[j][x][3 + q]);
+                        if (ex_satir[j][x][6 + q] !== 0) hata_say(kn, "akis3", j, x, 0, ex_satir[j][x][6 + q]);   // D73: hata sütundan
                     end
                     if (md < 4) begin
                         for (q = 0; q < 9; q = q + 1) begin
                             kontrol = kontrol + 1;
-                            if ($signed(sw[72*j + 8*q +: 8]) != ex_sutun[j][q]) hata_say(kn, "agirlik", j, q, $signed(sw[72*j + 8*q +: 8]), ex_sutun[j][q]);
+                            if ($signed(sw[72*j + 8*q +: 8]) !== ex_sutun[j][q]) hata_say(kn, "agirlik", j, q, $signed(sw[72*j + 8*q +: 8]), ex_sutun[j][q]);
                         end
                     end else begin
                         kontrol = kontrol + 1;
@@ -216,6 +211,7 @@ module tb_on_getirme_govde;
         ag_kos("ag4/");
         ag_kos("ag5/");
         ag_kos("ag6/");
+        ag_kos("ag9/");
         if (hata == 0) $display("SONUC tb_on_getirme: PASS %0d/%0d (%0d ag, %0d DIZI komutu)", kontrol, kontrol, n_ag, n_kayit_top);
         else           $display("SONUC tb_on_getirme: FAIL %0d hata / %0d", hata, kontrol);
         sfd = $fopen({dizin, "sonuc_tb_on_getirme.txt"}, "w");

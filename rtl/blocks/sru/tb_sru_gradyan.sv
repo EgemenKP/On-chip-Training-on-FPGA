@@ -3,7 +3,7 @@
 // -----------------------------------------------------------------------------
 //  Zincir (D40, D41, D42; fe_golden README Bölüm 3):
 //    g32 (WG çıkışı) -> sru_top (hedef = m_u): LMS, tampon, GMS -> g8 -> wu_unit -> w_yeni
-//  DUT'lar: rtl/sru_hedefli/sru_top.v (Egemen'in SRU'su + hedef girişi) ve
+//  DUT'lar: rtl/blocks/sru/sru_top.v (Egemen'in SRU'su + hedef girişi) ve
 //           rtl/wu_unit.v (Ömer'in fe_rtl'i, değişmedi).
 //  Vektör: wu_katman.txt (fe_golden.py, 03.11 sürümü; SRU ayar kodu 1 1 0 1).
 //    1. satır SRU ayar kodu (4 sayı), 2. satır FE ayar kodu (3 sayı), 3. satır CASE_SAYISI

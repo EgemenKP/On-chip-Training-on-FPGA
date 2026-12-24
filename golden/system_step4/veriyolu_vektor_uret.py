@@ -2,7 +2,7 @@
 #  veriyolu_vektor_uret.py — Paket 2 testbench'i (tb_veriyolu) için bellek dosyaları
 # -----------------------------------------------------------------------------
 #  sistem_golden.py'nin yazdığı ag_yapilandirma.txt, baslangic.txt ve beklenen_sonuc.txt
-#  dosyalarını okur; bellek düzenini (ARAYUZ_SOZLESMESI.md Bölüm 4) kurar ve iki dosya yazar:
+#  dosyalarını okur; bellek düzenini (INTERFACE.md Bölüm 4) kurar ve iki dosya yazar:
 #
 #    veriyolu_duzen.txt  : satır 1: L BATCH N (N = kullanılan bayt sayısı)
 #                          sonra L satır: cin cout h w s p
@@ -19,7 +19,7 @@
 #  diğerleri hiç.
 #
 #  Kullanım: python3 veriyolu_vektor_uret.py [klasör ...]
-#            (varsayılan: adim4_vektorleri ve adim4_vektorleri/ag2)
+#            (varsayılan: vectors ve vectors/ag2)
 #  Yazan: Claude, 03.11.2026
 # =============================================================================
 

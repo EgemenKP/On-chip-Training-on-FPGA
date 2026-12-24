@@ -96,7 +96,7 @@ if {$parca eq ""} {
 # ---- Tasarim kaynaklari ----
 set rtl [list "$repo/rtl/blocks/fe/relu_unit.v" "$repo/rtl/blocks/fe/wu_unit.v" "$repo/rtl/blocks/fe/fe_top.v"]
 set rtl [concat $rtl [glob "$repo/rtl/blocks/sru/*.v"]]
-# final/ (D70): rtl/blocks/sru/ tek, birlesik SRU (hedef girisi + 64 grup); CLU Egemen'in
+# D70: rtl/blocks/sru/ tek, birlesik SRU (hedef girisi + 64 grup); CLU Egemen'in
 foreach ad {blocks/clu/max_tree blocks/clu/clu_top blocks/clu/epu blocks/clu/teu blocks/clu/adder_tree blocks/clu/div_stage_ip} {
     lappend rtl "$repo/rtl/$ad.v"
 }

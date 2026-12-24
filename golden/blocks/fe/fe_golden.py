@@ -14,11 +14,10 @@
 #  Kütüphane  : yalnızca Python'un kendi modülleri (os, random, math)
 # =============================================================================
 
-import os          # os.makedirs: klasör oluşturur; os.path.join: dosya yolunu birleştirir
-import random      # random.seed(n): üreteci sabitler (her çalıştırmada AYNI vektörler)
-                   # random.randint(a, b): a..b arası tamsayı
-import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")); import _yol  # kardeş golden klasörleri (golden/_yol.py)
-import sru_golden as SRU   # import ... as: modülü kısa adla (SRU.) kullan
+import os
+import random
+import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2])); import _yol
+import sru_golden as SRU
 
 # ----------------------------------------------------------------------------
 # KARARLAR
@@ -46,9 +45,7 @@ def fe_ayar_kodu():
 # 1) ReLU
 # ----------------------------------------------------------------------------
 def relu_ileri(a):
-    """FP: a <- max(0, a). a int8'dir; SRU ±127'ye doyurduğu için (SRU-a3) -128 gelmez, ama birim
-    -128..127 aralığının tamamında doğru çalışır.
-    Ölçek üssü s_a değişmez."""
+    """FP: a <- max(0, a). SRU'da doyma olmadığı için (D59) -128 gelebilir. Ölçek üssü s_a değişmez."""
     if a > 0:
         return a
     return 0

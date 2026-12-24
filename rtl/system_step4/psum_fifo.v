@@ -21,7 +21,7 @@
 `timescale 1ns/1ps
 
 module psum_fifo #(
-    parameter GENISLIK = 32,       // kayıt genişliği (final/, 04.11: dizide PE başına 128, D74)
+    parameter GENISLIK = 32,       // kayıt genişliği (dizide PE başına 128, D74)
     parameter DERINLIK = 256,
     parameter AW       = 8          // DERINLIK = 2^AW
 ) (

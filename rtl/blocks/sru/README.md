@@ -17,13 +17,14 @@
 | `lms_group16.v`, `gms_group16.v` | LMS ve GMS, en fazla 16 elemanlık grup |
 | `global_max_b.v`, `global_max_reducer16.v` | Fig. 6'daki Max Regs ve global maksimum mantığı |
 | `bit_length32.v` | B(V): bir sayıyı temsil etmek için gereken en az bit |
-| `stochastic_round.v` | Shao Algoritma 1 (s. 256) |
+| `sr_cekirdek.v` | Yuvarlayıcı: Shao Algoritma 1 (s. 256) ve D109 seçenekleri; LMS ve GMS bunu paylaşır |
+| `stochastic_round.v` | `sr_cekirdek`'in işaretli girişli hâli (GMS) |
 | `tb_*.sv` | Testbench'ler |
 
 ## Nasıl test edilir
 Vivado Tcl Console: `source C:/<repo yolu>/rtl/blocks/sru/run_sim.tcl`. Vektörler: [`golden/blocks/sru/vectors/`](../../../golden/blocks/sru/vectors/)
-ve `golden/blocks/fe/vectors/wu_katman.txt`. Beklenen: 8 testbench PASS (`tb_bm_official` 154/154, `tb_sround_official`
-2.297/2.297, `tb_lms_uc` 20.013/20.013, `tb_sru_gradyan` 1.865/1.865; diğerleri "TUM TESTLER GECTI").
+ve `golden/blocks/fe/vectors/wu_katman.txt`. Beklenen: 9 testbench PASS (`tb_bm_official` 154/154, `tb_sround_official`
+2.297/2.297, `tb_lms_uc` 20.013/20.013, `tb_sru_gradyan` 1.865/1.865, `tb_sr_referans` 1.016.384/1.016.384; diğerleri "TUM TESTLER GECTI").
 29.11: Ego'nun Vivado 2026.1 koşusunda da bu sayılarla geçti.
 
 ## Bağımlılıklar

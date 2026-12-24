@@ -3,7 +3,7 @@
 #    tb_fsm       : master controller (FSM) + Max Regs (02.11)
 #    tb_sru_buyuk : SRU'nun 64 gruplu tamponu (D63, 03.11)
 #    tb_pe_blok   : PE sarmalayicisi + Psum FIFO (03.11)
-#    tb_pe_birlesik: tek PE (rtl/blocks/pe/pe_birlesik.v, 9 MAC, D69), eski sarmalayiciya karsi (final/)
+#    tb_pe_birlesik: tek PE (rtl/blocks/pe/pe_birlesik.v, 9 MAC, D69), eski sarmalayiciya karsi
 #    tb_veriyolu  : Paket 2: komut yurutucusu + PE motoru + SRU + GMS FIFO + fonksiyon
 #                   motoru (CLU dahil) + bellek; ag1 ve ag2'nin bir egitim adimi (03.11)
 #    tb_sistem    : Paket 3: tam sistem (FSM + veri yolu); komutlari FSM uretir (03.11)

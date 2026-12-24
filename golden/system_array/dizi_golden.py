@@ -23,26 +23,27 @@
 #    (II') TENSÖR DÜZEYİ: katman fonksiyonları (ref_fp/bp/wg) + aynı grup tanımıyla SRU.
 #          (I') ile (II') bit bit aynı olmalı.
 #    (III) FLOAT: sistem_golden.float_kontrol (doymalı referansta sıkı eşikler, D65).
-#  Ek: tek PE'li Adım 4 ile farkın büyüklüğü raporlanır (yalnızca bilgi).
 #
-#  Hazırlayan: Claude, 04.11.2026 (final/, Adım 5b)
-#  Çalıştırma: python dizi_golden.py   (sistem_golden.py ve onun modülleri aynı klasörde)
+#  Hazırlayan: Claude, 04.11.2026 (Adım 5b)
+#  Çalıştırma: python dizi_golden.py
 # =============================================================================
 
-import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")); import _yol  # kardeş golden klasörleri (golden/_yol.py)
+import os
+import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1])); import _yol
 import sistem_golden as S
 from sistem_golden import PE, SRU, FE, FAZ_FP, FAZ_BP, FAZ_WG
-
-# D109 (16.12, Final Model): 16x16 sistemin aritmetiği. LMS hedefi her işte 7 (g'nin m_u'ya inişi GMS'te), a/e'nin LMS'i
-# en yakına yuvarlama, Alg. 1 satır 6'nın alt yarısı f[bp/2 - 1, 0]. Blok ve Adım 4 golden'ı (ayrı süreçlerde) değişmez.
-# Bu iki satırı False / "shao" yapmak D109 öncesi aritmetiği verir (training/kontrol_hizli.py ikisini de sınar).
-FE.D109 = True
-SRU.ALT_YARI = "niti"
 
 DR = 16                # dizinin satır sayısı
 DC = 16                 # dizinin sütun sayısı
 PS_DERINLIK = 64        # D74: PE başına Psum FIFO derinliği (kayıt)
 SRU_MAKS_GRUP = 64      # D63: SRU kanalı başına bir işteki en çok grup
+
+
+def aritmetik_sec(d109=True):
+    """16x16 sistemin aritmetiği (D109, Final Model): LMS hedefi her işte 7, a/e'nin LMS'i en yakına, Alg. 1'in alt
+    yarısı f[bp/2 - 1, 0]. False: D109 öncesi; blok ve Adım 4 modellerinin varsayılanı da budur."""
+    FE.D109 = d109
+    SRU.ALT_YARI = "niti" if d109 else "shao"
 
 
 def karolar(n, boy):
@@ -81,7 +82,6 @@ def tensor_adimi_dizi(AKT0, W0, etiket):
     s_a_list = [s_a]
     G32 = [None] * L
     isler = []
-    lfsr = S.CY.kanal_tohumlari(S.N_SINIF)
     for li, k in enumerate(K):                               # ---- İleri
         Y = {}
         for b in range(B_):
@@ -105,7 +105,7 @@ def tensor_adimi_dizi(AKT0, W0, etiket):
         s_a_list.append(s_a)
     HATA[L] = [[[[0]] for _ in range(S.N_SINIF)] for _ in range(B_)]   # ---- CLU
     for b in range(B_):
-        e = S.clu_yer_tutucu([AKT[L][b][o][0][0] for o in range(S.N_SINIF)], s_a, etiket[b], lfsr)
+        e = S.clu_golden([AKT[L][b][o][0][0] for o in range(S.N_SINIF)], s_a, etiket[b])
         for o in range(S.N_SINIF):
             HATA[L][b][o] = [[e[o]]]
     for li in reversed(range(L)):                            # ---- Geri
@@ -336,7 +336,6 @@ def yorumla_dizi(AKT0, W0, etiket):
     s_a = S.S_A0
     s_a_list = [s_a]
     isler, istat = [], []
-    lfsr = S.CY.kanal_tohumlari(S.N_SINIF)
 
     def is_bitir(D, faz, l, hedef):
         """SRU: satırların grupları -> LMS, ortak G, GMS. Dönüş: (G, {anahtar: gms8}, olay)."""
@@ -362,7 +361,7 @@ def yorumla_dizi(AKT0, W0, etiket):
         s_a_list.append(s_a)
     HATA[L] = [[[[0]] for _ in range(S.N_SINIF)] for _ in range(B_)]   # ---- CLU
     for b in range(B_):
-        e = S.clu_yer_tutucu([AKT[L][b][o][0][0] for o in range(S.N_SINIF)], s_a, etiket[b], lfsr)
+        e = S.clu_golden([AKT[L][b][o][0][0] for o in range(S.N_SINIF)], s_a, etiket[b])
         for o in range(S.N_SINIF):
             HATA[L][b][o] = [[e[o]]]
     for li in reversed(range(L)):                                # ---- Geri
@@ -423,19 +422,8 @@ def grup_vektorleri_yaz(yol, istat):
 # ----------------------------------------------------------------------------
 # Ana program
 # ----------------------------------------------------------------------------
-def fark_orani(a, b):
-    """İki iç içe int listesinde farklı eleman oranı."""
-    fa, fb = duz(a), duz(b)
-    return sum(1 for x, y in zip(fa, fb) if x != y) / len(fa)
-
-
-def duz(x):
-    if isinstance(x, list):
-        return [v for e in x for v in duz(e)]
-    return [x]
-
-
 def calistir(ag, klasor=None):
+    aritmetik_sec()
     S.ag_kur(ag)
     ad = ag["ad"]
     AKT0, W0, etiket = S.baslangic_verisi()
@@ -469,21 +457,14 @@ def calistir(ag, klasor=None):
           f"{max(v for a, v in olcum_ref.items() if 'kosinüs' not in a):.3f}, kosinüs >= "
           f"{min(v for a, v in olcum_ref.items() if 'kosinüs' in a):.3f}. Kararla (doymasız) FP sapması en çok "
           f"{max(v for a, v in olcum.items() if 'kosinüs' not in a):.3f} (yalnızca rapor).")
-    # Adım 4 (tek PE, grup = kanalın bir satırı) ile fark: yalnızca bilgi
-    t4 = S.tensor_adimi(AKT0, W0, etiket)
-    print(f"[{ad}] 3) Adım 4'e göre farklı eleman oranı (grup tanımı değişti, beklenen): "
-          + ", ".join(f"AKT{l} {fark_orani(t['AKT'][l], t4['AKT'][l]):.0%}" for l in range(1, L + 1))
-          + f", W {fark_orani(t['W'], t4['W']):.0%}; s_a Adım 4 {t4['s_a']}")
     if klasor:
-        import os
         os.makedirs(klasor, exist_ok=True)
         grup_vektorleri_yaz(os.path.join(klasor, "dizi_grup.txt"), y["istat"])
-        print(f"[{ad}] 4) Vektörler yazıldı: {klasor}/dizi_grup.txt")
+        print(f"[{ad}] 3) Vektörler yazıldı: {klasor}/dizi_grup.txt")
     return y, t
 
 
 def main(klasor="vectors"):
-    import os
     calistir(S.AG1, klasor)
     calistir(S.AG2, os.path.join(klasor, "ag2"))
     S.ag_kur(S.AG1)
