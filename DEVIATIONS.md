@@ -1,6 +1,6 @@
 # Tasarım Kararları ve Makaleden Sapmalar — Shao/NITI Verilog Gerçeklemesi
 
-> **Bu dosya nedir:** projenin bütün tasarım kararlarının ve Shao (ISVLSI 2021) makalesinden sapmaların tek kaydı (D1–D114).
+> **Bu dosya nedir:** projenin bütün tasarım kararlarının ve Shao (ISVLSI 2021) makalesinden sapmaların tek kaydı (D1–D115).
 > **Nasıl okunur:** önce **Güncel durum** ve **D dizini**. Her maddenin altındaki tek satırlık **Özet**, projeyi bilmeyen okuyucu için: Shao ne diyor → ne seçildi → neden →
 > bugünkü durum. Bir kararın son hâli için dizindeki "kapatan / yerini alan" sütununa bakın.
 > **Dosya yolları:** 30.11'den önce yazılan maddelerde eski yol geçebilir; karşılıkları dosyanın sonundaki tabloda.
@@ -38,7 +38,7 @@ Makale terimleri (PE, MAC, SRU, LMS, GMS, CLU, FP/BP/WG, stride, Psum FIFO) maka
 ## Kayıt kuralları
 
 - **Öncelik (çakışmada):** 1) bu dosyadaki kesinleşmiş karar; 2) Shao'nun metni ya da şekli; 3) NITI, yalnız Shao'nun sessiz kaldığı ya da çeliştiği yerde hakem; 4) mühendislik tercihi.
-- **Yeni madde:** sıradaki boş numara **D115**. Eski madde silinmez, numarası tekrar kullanılmaz.
+- **Yeni madde:** sıradaki boş numara **D116**. Eski madde silinmez, numarası tekrar kullanılmaz.
 - **Biçim:** ne, neden/kanıt, durum. Başlığın altına `> **Özet:** … Durum: <geçerli / değişti / açık / Adım 4 / bilgi>.` Özete dosya, modül ve kişi adı yazılmaz. Madde D dizinine de eklenir.
 - **Kanıt etiketleri:**
   - `[PDF tam]`: makale metninden. `[PDF şekil]`: yalnız şekilden, daha zayıf.
@@ -46,22 +46,22 @@ Makale terimleri (PE, MAC, SRU, LMS, GMS, CLU, FP/BP/WG, stride, Psum FIFO) maka
   - `[Ölçüldü]`: bir betik, simülasyon ya da araç raporuyla.
   - `[Çıkarım]`: kaynağı olmayan, bizim yorumumuz. `[Varsayım]`: geçici.
 
-## Güncel durum (22.12.2026)
+## Güncel durum (25.12.2026)
 
 | Blok / sistem | Yolu | Durum | Testler | Kararlar |
 |---|---|---|---|---|
 | PE (9 MAC, 6 mod) | `rtl/blocks/pe/` | ✅ güncel | 176/176, iki kaynak setiyle | D10–D23, D69, D104, D105 |
-| SRU (LMS + GMS) | `rtl/blocks/sru/` | ✅ güncel | 9 test (ör. `tb_sround_official` 2.297, `tb_sr8_esdeger` 16.384) | D24–D37, D59, D61, D70, D71, D109, D110 |
+| SRU (LMS + GMS) | `rtl/blocks/sru/` | ✅ güncel | 9 test (ör. `tb_sround_official` 2.297, `tb_sr_referans` 1.016.384) | D24–D37, D59, D61, D70, D71, D109, D110 |
 | CLU | `rtl/blocks/clu/` | ✅ güncel | `tb_clu` 40/40 | D1–D9, D60, D62, D114 |
 | Function engine (ReLU, weight update) | `rtl/blocks/fe/` | ✅ güncel | `tb_relu` 196.608, `tb_wu` 65.536, `tb_fe_top` 456.144 | D39–D42, D62 |
 | CLU stokastik yuvarlama | `rtl/blocks/clu_round/` | 💤 hazır, kullanılmıyor | `tb_stok_yuvarla` 40.960 | D57, D60 |
 | Adım 4: tek PE'li sistem | `rtl/system_step4/` | ⚠️ eski mimari, testli | 6 test (ör. `tb_sistem` 21.415) | D43–D56, D63–D67 |
-| **16×16 sistem** | `rtl/system_array/` | ✅ **güncel sistem** | 6 test (ör. `tb_pe_dizi` 4.659.456, `tb_sistem_dizi` 65.142; 419.000 çevrim) | D72–D86, D90–D100, D103–D114 |
-| Yerleşim (VC709) | `rtl/system_array/sentez_cikti/` | ✅ route tamam, **40 MHz** (WNS +0,173 ns), LUT 300.493 (%69,4), BRAM 1.280 (%87,1), DSP 2.354, 4,683 W | Vivado 2026.1 | D103–D107, D109–D113 |
-| GOPS hesabı | `golden/system_array/gops_modeli.py` | ✅ etkin **10,9 GOPS** (40 MHz), 54,4 (200 MHz) | RTL'in 8082 komutunda fark 0 | D108 |
+| **16×16 sistem** | `rtl/system_array/` | ✅ **güncel sistem** | 6 test (ör. `tb_pe_dizi` 4.984.320, `tb_sistem_dizi` 66.457; 425.176 çevrim) | D72–D86, D90–D100, D103–D115 |
+| Yerleşim (VC709) | `rtl/system_array/sentez_cikti/` | ✅ route tamam, **50 MHz** (WNS +0,028 ns), LUT 201.445 (%46,5), BRAM 1.282 (%87,2), DSP 2.323, 5,544 W | Vivado 2026.1 | D103–D107, D109–D113, D115 |
+| GOPS hesabı | `golden/system_array/gops_modeli.py` | ✅ etkin **13,6 GOPS** (50 MHz), 54,4 (200 MHz) | RTL'in 8396 komutunda fark 0 | D108 |
 | CIFAR-10 training (Fig. 9) | `training/` | ✅ Final Model **%84,99 ± 0,17** (2 seed); float %83,96 | `kontrol_*` PASS | D87–D89, D101, D102, D109 |
 
-- **Simülasyon:** bütün testler XSIM'de davranışsal bölücüyle geçti. Gerçek bölücü IP'siyle Vivado'da (Ego): 29.11'de o günkü 39 test, 18.12'de 16×16 sistemin 6 testi.
+- **Simülasyon:** bütün testler XSIM'de davranışsal bölücüyle geçti. Gerçek bölücü IP'siyle Vivado'da (Ego): 29.11'de o günkü 39 test, 18.12'de 16×16 sistemin 6 testi. D115 RTL'iyle bölücüyü kullanan dört test gerçek IP'yle XSIM CLI'da geçti (25.12).
 - **Yapılmayan:** tasarım fiziksel kartta çalıştırılmadı. RTL en çok 48 kanal ve batch 4 ile uçtan uca doğrulandı; VGG ölçeği yazılım modeliyle (D89, D103).
 - **Beklenen test sayıları:** `rtl/README.md` ve her klasörün `run_sim.tcl`'i.
 
@@ -170,13 +170,14 @@ Durum: **geçerli** (bugünkü tasarımda böyle) · **değişti** (yerini başk
 | D105 | MAC seçicisi DSP48E1'in Z seçicisinde | geçerli | — | Adım 5c |
 | D106 | LMS'in önüne boru hattı aşaması | geçerli | — | Adım 5c |
 | D107 | LMS'in B'si G'ye register üzerinden | geçerli | — | Adım 5c |
-| D108 | GOPS hesabı: komut başına çevrim | geçerli | 40 MHz değerleri D113 | Adım 6 |
+| D108 | GOPS hesabı: komut başına çevrim | geçerli | güncel saat 50 MHz: D115 | Adım 6 |
 | D109 | Final Model aritmetiği: g LMS hedefi 7, a/e LMS RTN, Alg. 1 NITI alt yarısı | geçerli | D24, D33, D40, D61'i değiştirir | Adım 6 |
 | D110 | GMS yuvarlayıcısı 8 bit girişli | geçerli | — | Adım 6 |
 | D111 | Psum FIFO'ları BRAM'da | geçerli | D74'ün fiziksel yeri | Adım 6 |
 | D112 | Çıkış seçimi PE dizisinde (`a_flat`) | geçerli | route'u D113 kapattı | Adım 6 |
-| D113 | Place & route: satır bantlı kat planı, 40 MHz | geçerli | — | Adım 6 |
+| D113 | Place & route: satır bantlı kat planı, 40 MHz | geçerli | kat planı aynı; saat ve sayılar D115 | Adım 6 |
 | D114 | Bölücü gecikmesi betikle denetleniyor | geçerli | D62'nin riski | Adım 6 |
+| D115 | Akümülatörler DSP zincirinden okunuyor; RTL sadeleştirmesi | geçerli (`temiz-kod` dalı) | D112'nin seçim girişleri, D110'un modül adı | Adım 6 |
 
 ---
 
@@ -1004,7 +1005,7 @@ yazmıyor. Ağın ayrıntısı ve eğitim ayarları da yok; bu bölümde NITI ha
 - **Durum:** Claude, 05.11; koşular Ego'nun onayıyla.
 
 ### D108 — GOPS hesabı: komut başına saat çevrimi
-> **Özet:** Shao 771 GOPS'u nasıl hesapladığını yazmıyor → tepe başarım 2304 MAC × 2 işlem × frekans; etkin başarım, bir training adımının işlem sayısı bölü süresi. Süre, her komutun kaç çevrim sürdüğü hesaplanarak bulundu; hesap RTL'in komut kaydıyla birebir aynı. Sonuç: 200 MHz'de 54,4, teslim edilen 40 MHz'de 10,9 GOPS; tepenin %5,9'u (bizim çıkarımımız, ölçüm). Durum: geçerli.
+> **Özet:** Shao 771 GOPS'u nasıl hesapladığını yazmıyor → tepe başarım 2304 MAC × 2 işlem × frekans; etkin başarım, bir training adımının işlem sayısı bölü süresi. Süre, her komutun kaç çevrim sürdüğü hesaplanarak bulundu; hesap RTL'in komut kaydıyla birebir aynı. Sonuç: 200 MHz'de 54,4, teslim edilen 50 MHz'de 13,6 GOPS; tepenin %5,9'u (bizim çıkarımımız, ölçüm). Durum: geçerli.
 - **Hesap (`golden/system_array/gops_modeli.py`):** toplam çevrim = komut sayısı × komut başına çevrim.
 
   | Komut | Çevrim |
@@ -1014,10 +1015,11 @@ yazmıyor. Ağın ayrıntısı ve eğitim ayarları da yok; bu bölümde NITI ha
   | WG | 11 + w + wo + T; ilk geçişte +1, son geçişte +9 |
   | CLU / WU / diğerleri | 85 / 15 / 4 |
 
+- **Güncel saat (D115):** 50 MHz: tepe 230,4, etkin 13,6 GOPS, bir adım 35,3 s. Aşağıdaki 40 MHz sütunu D113'ün koşusudur.
 - **Doğrulama `[Ölçüldü]`:** RTL'in izindeki 8082 komutun hepsinde fark 0. Ağ toplamları da aynı: ag1–ag6 2518, 3722, 5736, 9746, 13.621, 383.657.
 - **Sonuç (VGG16-like, batch 256, bir training adımı):** 58,95 M komut, 1.766 M çevrim, 480,2 GOP.
 
-  | | 200 MHz | 40 MHz (teslim edilen) |
+  | | 200 MHz | 40 MHz (D113) |
   |---|---|---|
   | Tepe | 921,6 GOPS | 184,3 GOPS |
   | Bir adımın süresi | 8,83 s | 44,15 s |
@@ -1026,7 +1028,7 @@ yazmıyor. Ağın ayrıntısı ve eğitim ayarları da yok; bu bölümde NITI ha
   | Üst sınır: yükleme hiç olmasaydı (5,0×) | 272,1 | 54,4 |
 
   54,4 iki yerde geçer; yanına her zaman frekans yazılır. Üst sınırlar iyimserdir: örtüşme komut başına değil toplam üzerinden hesaplandı.
-- **Shao ile fark:** 771 / 10,9 ≈ 71 kat = 5 (frekans) × 14,2 (verim). 771, bizim tepe tanımımızın %83,7'si; bu oranı Shao yazmıyor `[Çıkarım]`.
+- **Shao ile fark:** 50 MHz'de 771 / 13,6 ≈ 57 kat = 4 (frekans) × 14,2 (verim); 14,2 = 2,59 (boş satırlar) × 4,49 (yükleme, komut ekleri) × 1,22 (kalan). Döküm: `RESULTS.md` §2.1. 771, bizim tepe tanımımızın %83,7'si; bu oranı Shao yazmıyor `[Çıkarım]`.
 - **Verim neden düşük:**
   1. Komutlar sırayla çalışır (D50): çevrimlerin %80'inde veri yüklenir ya da komut başlatılır, %20'sinde hesap yapılır.
   2. Derin katmanlarda harita 16 satırı doldurmaz (D72): hesap yapılan çevrimlerde MAC'lerin %29,5'i kullanılır.
@@ -1102,6 +1104,7 @@ yazmıyor. Ağın ayrıntısı ve eğitim ayarları da yok; bu bölümde NITI ha
 
 ### D110 — GMS yuvarlayıcısı 8 bit girişli (`sr8_round`)
 > **Özet:** Shao GMS'in donanımını ayrıntılandırmıyor → GMS'in girişi LMS'in 8 bitlik çıkışı olduğu için yuvarlayıcı 32 bit yerine 8 bitlik girişle kuruldu; davranış bütün girdi uzayında bit bit aynı, LUT dörtte bire indi (mühendislik tercihi, ölçüm). Durum: geçerli.
+- **D115 notu:** `sr8_round` artık ayrı dosya değil, `sr_cekirdek`'in 8 bitlik hâli.
 - **Ne:** GMS'in 16 şeridi 32 bitlik `stochastic_round` yerine `sr8_round` kullanır. LMS'in yuvarlayıcısı değişmedi.
 - **Kanıt:** `[Ölçüldü]` Bütün girdiler denendi (v −128…127, bp 0…31, iki alt yarı): 16.384/16.384 aynı. Etkilenen 21 testin hepsi PASS.
 - **Kazanç `[Ölçüldü]`:** GMS grubu 4.454 → 1.126 LUT, sistem −53.559 LUT. FF, BRAM, DSP, WNS aynı.
@@ -1166,6 +1169,42 @@ yazmıyor. Ağın ayrıntısı ve eğitim ayarları da yok; bu bölümde NITI ha
 - **Kanıt:** `[Ölçüldü]` Bugünkü dosyalarda üçü de 66, geçiyor. CLU'da 65 ya da IP'de 60 yazılınca betik duruyor.
 - **Yapılmayan:** CLU'ya `tvalid` el sıkışması eklenmedi (RTL değişikliği ister).
 - **Durum:** Ego'nun onayı, 18.12; öneri Claude chat'ten, yazan Claude.
+
+### D115 — Akümülatörler DSP zincirinden okunuyor; RTL sadeleştirmesi
+> **Özet:** WG sonunda 9 akümülatörden birini seçmek için PE başına geniş bir seçici vardı → akümülatörler satırın DSP zincirinde kaydırılarak okunuyor, seçici küçüldü. Aynı turda LMS seçimi, katman boyutları ve TEU sadeleştirildi. Aritmetik ve çevrim sayısı aynı; toplam LUT %77,1'den %50,4'e indi, saat 40 MHz'den 50 MHz'e çıktı (mühendislik tercihi, ölçüm). Durum: geçerli, `temiz-kod` dalında.
+- **Akümülatör okuma:** `mod = 7` akümülatörleri `PCIN → P` yolundan bir sağa kaydırır. Her satırın 3 akümülatörü art arda aynı uçtan çıkar: kj = 2, 1, 0. Grup yine 9 çevrimde boşalır; D112'nin `a_ds` ve `a_wq` girişleri kalktı.
+- **LMS:** B, en büyük mutlak değeri bulan ağaç yerine mutlak değerlerin VEYA'sından hesaplanır; en üst 1 biti aynı yerdedir, sonuç değişmez. Yuvarlama tek modülde: `sr_cekirdek` (LMS 32 bit, GMS 8 bit; D110'un `sr8_round`'u bunun W = 8 hâli).
+- **Katman boyutları:** FSM, motor ve ön-getirme aynı `katman_boyut.v`'yi kullanır; önceden üç ayrı kopya vardı.
+- **TEU:** çarpma yerine kaydır-topla, DSP kullanmaz.
+- **Shao ne diyor:** `[PDF tam]` Akümülatörün nasıl okunduğunu, LMS'in B'yi nasıl bulduğunu yazmıyor. Sapma yok.
+- **Kanıt `[Ölçüldü]`:** Blok, Adım 4 ve 16×16 testlerinin hepsi PASS (davranışsal bölücü). ag1–ag6 yine 419.000 çevrim. 15 katmanlı ag9 ve rastgele üretilen iki ağ takımı da geçti.
+- **Gerçek bölücü IP'siyle `[Ölçüldü]`, 25.12, XSIM CLI:** `tb_clu` geçti; `tb_fe_top` 456.144, `tb_sistem` 21.415, `tb_sistem_dizi` 66.457 (425.176 çevrim), hepsi PASS. Bölücüyü kullanan testler bunlar.
+- **Kazanç `[Ölçüldü]`, sentez:**
+
+| Yer | Önce | Sonra | Fark |
+|---|---|---|---|
+| Çıkış seçimi (`pe_dizi`) | 77.483 | 22.547 | −54.936 |
+| 16 LMS grubu | 105.600 | 60.960 | −44.640 |
+| Motorun kendisi (16 `bank_secici` dahil) | 23.667 | 8.348 | −15.319 |
+| Diğer (ön-getirme −967, CLU +982, üst düzey…) | 127.171 | 126.634 | −537 |
+| **Toplam LUT** | **333.921** | **218.489** | **−115.432** |
+
+  DSP 2.354 → 2.323, BRAM 1.280 → 1.282. PE'nin kendisi değişmedi (271 LUT).
+- **Place & route `[Ölçüldü]`, 25.12** (D113'ün kat planı ve ayarları, yalnız saat 25 → 20 ns):
+
+| | D113 | D115 |
+|---|---|---|
+| Saat | 25 ns, 40 MHz | **20 ns, 50 MHz** |
+| WNS / WHS | +0,173 / +0,062 ns | **+0,028 / +0,094 ns** |
+| Route | 573.559 net, 0 hata | 420.187 net, 0 hata |
+| LUT | 300.493 (%69,4) | 201.445 (%46,5) |
+| Güç | 4,683 W | 5,544 W (dinamik 5,074 + statik 0,470) |
+| Etkin / tepe GOPS | 10,9 / 184,3 | 13,6 / 230,4 |
+| GOPS/W (etkin) | 2,32 | 2,45 |
+
+- **En uzun yol `[Ölçüldü]`:** 19,96 ns, CLU'da `a_r` → bölücü girişi, 64 seviye, %68'i tel. CLU dışında 19,81 ns, %99'u tel (Psum FIFO'sunun yazma işaretçisi). İkisi başa baş: saati yükseltmek için ikisi de değişmeli.
+- **Payın küçüklüğü:** WNS +0,028 ns; RTL'de her değişiklikten sonra place & route yeniden koşulmalı.
+- **Durum:** Ego'nun isteği (temiz ve optimize RTL, ayrı dalda), 24.12; yazan Claude.
 
 ---
 

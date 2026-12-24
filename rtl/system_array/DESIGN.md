@@ -230,4 +230,4 @@ Training adımı başına çevrim (`tb_sistem_dizi`): ag1 2518, ag2 3722, ag3 57
 | LMS doğrudan aşama A'dan, B doğrudan G'ye | A → P → B aşamaları, B register üzerinden | D106, D107 |
 | Doğrulama planı ve süre tahminleri (paket 3a–3e) | hepsi yapıldı; sonuçlar §9 | D90–D93 |
 | Açık soru: sütun karosu, W > 16 | kapandı (W ≤ 32) | D97 |
-| Açık soru: tampon boyutu / BRAM | 824 RAMB36 (sentez) | D103 |
+| Açık soru: tampon boyutu / BRAM | 826 BRAM tile (sentez) | D103 |

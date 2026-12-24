@@ -4,9 +4,9 @@
 # Önce sentez.tcl iki parçayı üretmiş olmalı (sentez_cikti/dizi_sentez.dcp, sistem_sentez.dcp). Vivado Tcl Console veya
 #   vivado -mode batch -source yerlesim.tcl -tclargs <adim> [saat_ns]
 #   adim = kuru : link + opt_design -> sentez_cikti/birlesik_opt.dcp (~10 dk, tepe ~6 GB)
-#   adim = kat  : birlesik_opt.dcp -> pblock -> place -> route -> raporlar (25 ns: ~2 sa, 5 ns: ~9 sa; tepe ~10,8 GB)
-#   saat_ns     : saat periyodu, varsayılan 25 (40 MHz; 17.12-18.12 ölçümü). 5 ns kapanmaz (WNS ~ -18 ns) ama route eder.
-# Tcl Console'dan: set adim kat ; set saat_ns 25 ; source <repo>/rtl/system_array/yerlesim.tcl
+#   adim = kat  : birlesik_opt.dcp -> pblock -> place -> route -> raporlar (20 ns: ~1,5 sa, 5 ns: ~9 sa; tepe ~10,8 GB)
+#   saat_ns     : saat periyodu, varsayılan 20 (50 MHz, D115). 5 ns kapanmaz ama route eder (D113).
+# Tcl Console'dan: set adim kat ; set saat_ns 20 ; source <repo>/rtl/system_array/yerlesim.tcl
 #
 # Kat planı: PE satırı r + o satırın Psum belleği + P_grup[r] (k / 512 = r) + LMS[r] -> yatay bant r. 16 bant, cihaz
 # yüksekliği 5 SLICE satırlık birimlerle (= 1 RAMB36 = 2 DSP48) bölünür: 100 birim = 12 x 6 + 4 x 7. Bant başına ~18 bin
@@ -15,10 +15,10 @@
 if {[llength $argv] >= 1} { set adim [lindex $argv 0] }
 if {[llength $argv] >= 2} { set saat_ns [lindex $argv 1] }
 if {![info exists adim]} { set adim kuru }
-if {![info exists saat_ns]} { set saat_ns 25 }
+if {![info exists saat_ns]} { set saat_ns 20 }
 set c [file normalize [file join [file dirname [info script]] sentez_cikti]]
 set parca xc7vx690tffg1761-2
-set ek [expr {$saat_ns == 5 ? "kat" : "kat$saat_ns"}]   ;# 5 ns: *_birlesik_kat_*, 25 ns: *_birlesik_kat25_*
+set ek [expr {$saat_ns == 5 ? "kat" : "kat$saat_ns"}]   ;# 5 ns: *_birlesik_kat_*, 20 ns: *_birlesik_kat20_*
 set_param general.maxThreads 4
 
 if {$adim eq "kuru"} {

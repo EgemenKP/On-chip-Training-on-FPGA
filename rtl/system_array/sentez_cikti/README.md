@@ -2,12 +2,10 @@
 
 > **Durum:** ✅ `RESULTS.md` Table I ve Table II'deki sentez sayılarının kaynağı.
 > **Ne:** `sentez.tcl`'in son çalıştırmasının Vivado 2026.1 raporları (parça xc7vx690tffg1761-2, VC709; saat 5,000 ns = 200 MHz).
-> **Tarih:** **iki parçanın kaynak ve zamanlama raporları 17.12.2026, D109, D110 (GMS daraltma), D111 (Psum FIFO → BRAM) ve D112
-> (A_grup seçimi pe_dizi'de) dahil** (`set hizli 0`, `set duzlestir none`, `set guc 0`). Güç raporları 07.11.2026 (D109 öncesi, yeniden koşulmadı).
-> Önceki raporlar ve checkpoint'ler git dışında `d112once_` (D111 sonrası), `d110once_` (D109 sonrası) ve `d108son_` (D109 öncesi sistem) önekleriyle duruyor.
-> 29.11'deki klasör taşımasından beri `sentez.tcl` yeniden çalıştırılmadı: rapor başlıklarındaki dosya yolları o günün yoludur
-> (`<repo>/final/rtl/dizi/...` = bugünkü `rtl/system_array/...`). Rapor başlıklarındaki bilgisayar adı `<host>`, yerel klasör
-> `<repo>` olarak gizlendi; sayılar değiştirilmedi.
+> **Tarih:** iki parçanın kaynak ve zamanlama raporları 24.12.2026, birleşik place & route (`kat20`) 25.12.2026; ikisi de D115 RTL'iyle
+> (`set hizli 0`, `set duzlestir none`, `set guc 0`). **Eski RTL'e ait olanlar:** `kat25` ve `kat` raporları 18.12 (D113), `guc_dizi_sentez` ve
+> `guc_sistem_sentez` 07.11 (D109 öncesi). Rapor başlıklarındaki bilgisayar adı `<host>`, yerel klasör `<repo>` olarak gizlendi; sayılar
+> değiştirilmedi.
 
 ## Sentez neden iki parça
 
@@ -17,19 +15,20 @@ Tam sistemin tek seferde sentezi 15 GB RAM'li bilgisayarda bellek sınırına da
   bölücü IP, weight update.
 
 Tam sistemin kaynağı = iki parçanın toplamı. Sentez bağlamsız (out-of-context): üst modülün portları pinlere atanmaz.
-Sayılar sentez sonrasıdır. Birleşik place & route: pblock'suz route level 7 ile düştü (17.12, D112); satır bantlı pblock kat
-planıyla route tamam, 25 ns'te zamanlama tutuyor (18.12, D113, `../yerlesim.tcl`).
+Sayılar sentez sonrasıdır. Birleşik place & route satır bantlı pblock kat planıyla yapılır (D113, `../yerlesim.tcl`); 20 ns'te zamanlama
+tutuyor (25.12, D115).
 
 ## Dosyalar ve RESULTS karşılıkları
 
 | Dosya | İçerik | RESULTS'taki yeri |
 |---|---|---|
-| `kaynak_dizi_sentez.txt`, `kaynak_sistem_sentez.txt` | `report_utilization` | Table I: LUT 147.315 + 186.606 = 333.921 (D112 öncesi 98.465 + 243.920 = 342.385; D110/D111 öncesi 148.214 + 297.479), LUTRAM 0 + 1.142, FF 35.025 + 28.135, BRAM tile 456 + 824 (dizide 448 RAMB36 + 16 RAMB18, sistemde 816 RAMB36 + 16 RAMB18), DSP 2.304 + 50 |
-| `kaynak_hiyerarsi_dizi_sentez.txt`, `kaynak_hiyerarsi_sistem_sentez.txt` | `report_utilization -hierarchical -hierarchical_depth 3` | Blok başına LUT. Sistem raporu (17.12, D110 sonrası): ön-getirme + 16 GMS 34.615 (GMS grubu 1.126); D110 öncesi (17.12, D109): motorun kendi mantığı 81.045, 16 LMS 16 × 6.600 = 105.600, ön-getirme + 16 GMS 87.861 (07.11'de 80.750, 16 × 6.146 = 98.336, 86.069). RESULTS Table I notundaki 97k / 86k / 68k 06.11'deki hızlı sentezden (D106) |
-| `zamanlama_dizi_sentez.txt`, `zamanlama_sistem_sentez.txt` | `report_timing_summary -max_paths 10` | Table II: WNS −11,849 ns (sistem; en kötü yol CLU → bölücü), `pe_dizi` tek başına WNS +0,954 ns (D111 öncesi +1,000) |
-| `guc_dizi_sentez.txt`, `guc_sistem_sentez.txt` | `report_power` (vektörsüz, güven "Medium") | Table II: dinamik 9,033 + 14,637 W, statik 0,618 W (bir kez sayılır) |
-| `kaynak_birlesik_kat25_route.txt`, `zamanlama_birlesik_kat25_route.txt`, `route_durum_birlesik_kat25.txt`, `guc_birlesik_kat25_route.txt` | birleşik place & route, pblock + 25 ns, route sonrası (18.12, D113) | Table II: 40 MHz (WNS +0,173 ns), güç 4,683 W; route 573.559 / 573.559 net; LUT 300.493 |
-| `zamanlama_birlesik_kat_route.txt`, `route_durum_birlesik_kat.txt` | aynı, pblock + 5 ns (18.12) | D113: 5 ns'te de route tamam, WNS −18,442 ns |
+| `kaynak_dizi_sentez.txt`, `kaynak_sistem_sentez.txt` | `report_utilization` | Table I: LUT 92.344 + 126.145 = 218.489, LUTRAM 0 + 1.054, FF 35.005 + 27.885, BRAM tile 456 + 826 (dizide 448 RAMB36 + 16 RAMB18, sistemde 818 + 16), DSP 2.304 + 19 |
+| `kaynak_hiyerarsi_dizi_sentez.txt`, `kaynak_hiyerarsi_sistem_sentez.txt` | `report_utilization -hierarchical -hierarchical_depth 3` | Blok başına LUT: PE 271, LMS 3.810, GMS 1.222, `pe_dizi` çıkış seçimi 22.547, ön-getirme 13.716 |
+| `zamanlama_dizi_sentez.txt`, `zamanlama_sistem_sentez.txt` | `report_timing_summary -max_paths 10` | 5 ns hedefinde WNS −11,856 ns (sistem; CLU → bölücü), +1,078 ns (`pe_dizi` tek başına) |
+| `kaynak_birlesik_kat20_route.txt`, `zamanlama_birlesik_kat20_route.txt`, `route_durum_birlesik_kat20.txt`, `guc_birlesik_kat20_route.txt` | birleşik place & route, pblock + 20 ns, route sonrası (25.12, D115) | Table II: 50 MHz (WNS +0,028 ns), 5,544 W; 420.187 / 420.187 net; LUT 201.445 |
+| `guc_dizi_sentez.txt`, `guc_sistem_sentez.txt` | `report_power` (vektörsüz), 07.11 | Eski RTL; RESULTS artık kullanmıyor |
+| `kaynak_birlesik_kat25_route.txt`, `zamanlama_birlesik_kat25_route.txt`, `route_durum_birlesik_kat25.txt`, `guc_birlesik_kat25_route.txt` | birleşik place & route, pblock + 25 ns, route sonrası (18.12, eski RTL) | D113: 40 MHz (WNS +0,173 ns), güç 4,683 W; route 573.559 / 573.559 net; LUT 300.493 |
+| `zamanlama_birlesik_kat_route.txt`, `route_durum_birlesik_kat.txt` | aynı, pblock + 5 ns (18.12, eski RTL) | D113: 5 ns'te de route tamam, WNS −18,442 ns |
 | `saat.xdc` | 5 ns saat kısıtı (sentez) | — |
 | `pe_dizi_kara_kutu.v` | sistem parçasında `pe_dizi`'nin kara kutu tanımı (`sentez.tcl` üretir) | — |
 
@@ -40,5 +39,6 @@ planıyla route tamam, 25 ns'te zamanlama tutuyor (18.12, D113, `../yerlesim.tcl
 
 Vivado Tcl Console: `set asama dizi ; source <repo>/rtl/system_array/sentez.tcl`, sonra `set asama sistem ; source ...` (ayrıntı
 `sentez.tcl`'in başında). "sistem" parçası varsayılan olarak hızlı sentezle koşar (`-directive RuntimeOptimized
--no_timing_driven`); RESULTS'taki 297.479 LUT (D109 öncesi 288.126), zamanlamaya duyarlı sentezdir (`set hizli 0`, `set duzlestir none`; `sentez.tcl`'in varsayılanı `rebuilt`; DEVIATIONS D107 "07.11 sentezi"). Yeniden koşmak bu dosyaların üzerine
+-no_timing_driven`); RESULTS'taki sayılar zamanlamaya duyarlı sentezdir (`set hizli 0`, `set duzlestir none`). Place & route:
+`yerlesim.tcl -tclargs kuru`, sonra `yerlesim.tcl -tclargs kat 20`. Yeniden koşmak bu dosyaların üzerine
 yazar ve başlıklara gerçek bilgisayar adını ve yolu geri koyar.

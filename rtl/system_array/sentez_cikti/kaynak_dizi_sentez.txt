@@ -1,14 +1,14 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
---------------------------------------------------------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2026.1 (win64) Build 6511674 Tue Jun 16 11:02:23 MDT 2026
-| Date         : Thu Dec 17 19:16:35 2026
+| Date         : Thu Dec 24 23:53:46 2026
 | Host         : <host> running 64-bit major release  (build 9200)
 | Command      : report_utilization -file <repo>/rtl/system_array/sentez_cikti/kaynak_dizi_sentez.txt
 | Design       : pe_dizi
 | Device       : xc7vx690tffg1761-2
 | Speed File   : -2
 | Design State : Synthesized
---------------------------------------------------------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------------------------------------------------------------
 
 Utilization Design Information
 
@@ -28,19 +28,19 @@ Table of Contents
 1. Slice Logic
 --------------
 
-+-------------------------+--------+-------+------------+-----------+-------+
-|        Site Type        |  Used  | Fixed | Prohibited | Available | Util% |
-+-------------------------+--------+-------+------------+-----------+-------+
-| Slice LUTs*             | 147315 |     0 |          0 |    433200 | 34.01 |
-|   LUT as Logic          | 147315 |     0 |          0 |    433200 | 34.01 |
-|   LUT as Memory         |      0 |     0 |          0 |    174200 |  0.00 |
-| Slice Registers         |  35025 |     0 |          0 |    866400 |  4.04 |
-|   Register as Flip Flop |  35025 |     0 |          0 |    866400 |  4.04 |
-|   Register as Latch     |      0 |     0 |          0 |    866400 |  0.00 |
-| F7 Muxes                |     32 |     0 |          0 |    216600 |  0.01 |
-| F8 Muxes                |      0 |     0 |          0 |    108300 |  0.00 |
-| Unique Control Sets     |    263 |       |          0 |    108300 |  0.24 |
-+-------------------------+--------+-------+------------+-----------+-------+
++-------------------------+-------+-------+------------+-----------+-------+
+|        Site Type        |  Used | Fixed | Prohibited | Available | Util% |
++-------------------------+-------+-------+------------+-----------+-------+
+| Slice LUTs*             | 92344 |     0 |          0 |    433200 | 21.32 |
+|   LUT as Logic          | 92344 |     0 |          0 |    433200 | 21.32 |
+|   LUT as Memory         |     0 |     0 |          0 |    174200 |  0.00 |
+| Slice Registers         | 35005 |     0 |          0 |    866400 |  4.04 |
+|   Register as Flip Flop | 35005 |     0 |          0 |    866400 |  4.04 |
+|   Register as Latch     |     0 |     0 |          0 |    866400 |  0.00 |
+| F7 Muxes                |  8192 |     0 |          0 |    216600 |  3.78 |
+| F8 Muxes                |     0 |     0 |          0 |    108300 |  0.00 |
+| Unique Control Sets     |   516 |       |          0 |    108300 |  0.48 |
++-------------------------+-------+-------+------------+-----------+-------+
 * Warning! The Final LUT count, after physical optimizations and full implementation, is typically lower. Run opt_design after synthesis, if not already completed, for a more realistic count.
 Warning! LUT value is adjusted to account for LUT combining.
 Warning! For any ECO changes, please run place_design if there are unplaced instances
@@ -62,7 +62,7 @@ Warning! For any ECO changes, please run place_design if there are unplaced inst
 | 0     |          Yes |           - |          Set |
 | 0     |          Yes |           - |        Reset |
 | 0     |          Yes |         Set |            - |
-| 35025 |          Yes |       Reset |            - |
+| 35005 |          Yes |       Reset |            - |
 +-------+--------------+-------------+--------------+
 
 
@@ -158,18 +158,18 @@ Warning! For any ECO changes, please run place_design if there are unplaced inst
 +----------+-------+---------------------+
 | Ref Name |  Used | Functional Category |
 +----------+-------+---------------------+
-| LUT5     | 39445 |                 LUT |
-| LUT6     | 38950 |                 LUT |
-| LUT4     | 36228 |                 LUT |
-| FDRE     | 35025 |        Flop & Latch |
-| LUT3     | 23655 |                 LUT |
-| LUT2     | 16704 |                 LUT |
+| FDRE     | 35005 |        Flop & Latch |
+| LUT6     | 28712 |                 LUT |
+| LUT4     | 25497 |                 LUT |
+| LUT5     | 24391 |                 LUT |
+| LUT2     |  9034 |                 LUT |
+| MUXF7    |  8192 |               MuxFx |
+| LUT3     |  7803 |                 LUT |
 | CARRY4   |  4098 |          CarryLogic |
 | DSP48E1  |  2304 |    Block Arithmetic |
 | RAMB36E1 |   448 |        Block Memory |
-| LUT1     |   292 |                 LUT |
-| MUXF7    |    32 |               MuxFx |
 | RAMB18E1 |    16 |        Block Memory |
+| LUT1     |     1 |                 LUT |
 +----------+-------+---------------------+
 
 

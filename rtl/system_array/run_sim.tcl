@@ -25,7 +25,7 @@
 #    SONUC tb_grup_kurucu: PASS 664/664 (2 ag, 648 grup)
 #    SONUC tb_on_getirme: PASS 25300670/25300670 (7 ag, 7407 DIZI komutu)
 #    SONUC tb_dizi_motoru: PASS 59146/59146 (7 ag, 7407 DIZI komutu, 58901 kelime)
-#      (set olcek 1 ile: PASS 129927/129927 (8 ag, 21459 DIZI komutu, 129701 kelime); 18.12 XSIM CLI 6 dk -> 15 dk)
+#      (set olcek 1 ile: PASS 131116/131116 (9 ag, 21623 DIZI komutu, 130801 kelime), ~20 dk)
 #    SONUC tb_fsm_dizi: PASS 83974/83974 (7 ag, 8396 komut)
 #    SONUC tb_sistem_dizi: PASS 66457/66457 (7 ag, 66303 kelime, 425176 cevrim)
 #  (24.12, davranissal bolucuyle XSIM CLI: tb_sistem_dizi ~6 dk, tb_dizi_motoru ~5 dk, tb_pe_dizi ~4 dk, digerleri < 1 dk.)
