@@ -3,7 +3,7 @@
 Shao vd., *An FPGA-Based Reconfigurable Accelerator for Low-Bit DNN Training* (ISVLSI 2021) makalesindeki int8 on-chip
 training hızlandırıcısının yeniden gerçeklenmesi: Verilog RTL, bit-exact Python golden modelleri ve donanımın yazılım
 modeliyle CIFAR-10 üzerinde int8 training. NITI (TPDS 2022) yalnız Shao'nun sessiz kaldığı yerlerde hakem olarak
-kullanılır. Bütün tasarım kararları ve makaleden sapmalar [`DEVIATIONS.md`](DEVIATIONS.md)'de (D1–D115).
+kullanılır. Bütün tasarım kararları ve makaleden sapmalar [`DEVIATIONS.md`](DEVIATIONS.md)'de (D1–D116).
 
 ## Durum özeti
 
@@ -17,25 +17,20 @@ pipeline aşaması.
 **Sentez** (VC709, 200 MHz hedefi; 24.12, D115 dahil): LUT 218.489 (%50,4; Shao 171.248), BRAM 1.282 tile = 826 sistem + 456 Psum FIFO
 (%87,2; Shao 896), DSP 2.323 (Shao 2.324).
 **Place & route** (birleşik, tek çip, 25.12): satır bantlı pblock kat planıyla route tamam (0 hatalı net); 20 ns'te bütün zamanlama
-kısıtları tutuyor → **50 MHz** (Shao 200). Güç 5,54 W @ 50 MHz (vektörsüz tahmin; Shao 16,27 @ 200). Etkin 13,6 GOPS, tepe 230,4
+kısıtları tutuyor → **50 MHz** (Shao 200; WNS +0,010 ns, D116). Güç 5,53 W @ 50 MHz (vektörsüz tahmin; Shao 16,27 @ 200). Etkin 13,6 GOPS, tepe 230,4
 (D108'in çevrim modeli × 50 MHz; Shao 771 @ 200). Farkın dökümü: [`RESULTS.md`](RESULTS.md) §2.1; raporlar
 [`rtl/system_array/sentez_cikti/`](rtl/system_array/sentez_cikti/).
 
-**Training** ([`training/`](training/)): sıfırdan 200 epoch int8 VGG16-like test **%73,9**; aynı ağın float training'i %83,9
-(Shao ~%88). **Bu sonuç donanımın birebir modeliyle değil, yazılım modelindeki üç teşhis ayarıyla alındı:** SRU'nun ortak üssünü
-görüntü başına almak, a/e için round-to-nearest, ağırlığı 4 kesir bitiyle tutmak (22–26.11 "öğrenme etabı"; ayrıca bir taşma hatası
-düzeltildi). Bu ayarlar golden/RTL'e taşınmadı. Donanımın bit-exact modeliyle aynı ağ 200 epoch'ta test %21,63'te kaldı; iki run m_u takviminde
-de ayrılıyor (ana sonuç 5 → 4 → 3, bit-exact run 2 → 1), yani fark yalnız üç ayara bağlanamaz. Ayarların
-listesi: [`training/README.md`](training/README.md). Kalan 10 puanlık açığın teşhisi (27–28.11): kayıp forward pass'te
-değil, training yolunda; tek seed'le en güçlü sinyal SRU'nun ortak G'si, ama seed variance ~2,3 puan. Deneylerin hikâyesi:
-[`docs/README.md`](docs/README.md).
+**Training** ([`training/`](training/)): donanımın bugünkü aritmetiğiyle (Final Model, D109) sıfırdan 200 epoch int8 VGG16-like test
+**%84,99 ± 0,17** (2 seed: 85,16 / 84,81; son 10 epoch ortalaması). Aynı ağın float training'i Xavier başlatmayla %83,96, He ile %88,07
+(1'er seed; Shao ~%88, şekilden). Sayılar donanımın bit-exact yazılım modelinde ölçüldü, FPGA'da değil. Komut:
+`egit.py --mod int --g_lms 7 --ae round --alt niti --mu 2`.
 
-**03–09.12 güncellemesi:** ana sonuç ikinci seed'le T (ep191–200 ort.) 74,29 ± 0,22. "Köprü deneyi"nde NITI'nin aritmetik ayarları
-aynı ağda float'a yetişti (T 84,31 ± 0,14, 2 seed). Shao'dan en az sapan öğrenen yapılandırma (C2d, "Final Model": SRU 16'lık
-gruplar ve batch boyunca ortak G korunur; g LMS 7, a/e RTN, Alg. 1 satır 6 NITI alt yarısı) iki seed'de T **%84,99 ± 0,17**
-(85,16 / 84,81) [Kesin]. **16–17.12:** bu üç ayar golden/RTL'e taşındı (D109, `d109-final-model` dalı); 16×16 sistemin
-bit-exact modeli artık Final Model (`egit.py ... --g_lms 7 --ae round --alt niti`). Sentezi ve place & route'u yapıldı (D110–D115). Ayrıntı: [köprü planı](docs/plans/2026-12-04-kopru-fark-tablosu.md),
-run dizini [`training/results/README.md`](training/results/README.md).
+**Buraya nasıl gelindi:** D109 öncesi donanım aritmetiği aynı ağda 200 epoch'ta %21,63'te kaldı. 27.11'de golden/RTL'de olmayan üç teşhis
+ayarıyla %73,9'a ulaşıldı. "Köprü deneyi" (04–09.12) Shao'dan en az sapan öğrenen yapılandırmayı buldu: SRU'nun 16'lık grupları ve batch
+boyunca ortak G korunur; g LMS 7, a/e RTN, Alg. 1 satır 6 NITI alt yarısı. Bu üç ayar 16–17.12'de golden/RTL'e taşındı (D109). Ayrıntı:
+[`docs/README.md`](docs/README.md), [köprü planı](docs/plans/2026-12-04-kopru-fark-tablosu.md), run dizini
+[`training/results/README.md`](training/results/README.md).
 
 ## Repo haritası
 
@@ -66,24 +61,29 @@ Her klasörün kendi README'si var: ne yapar, Shao'daki karşılığı, dosyalar
 | Training modeli | `training/` içinde `python kontrol_hizli.py` (+ 4 `kontrol_*`) | `hizli_model` ↔ golden bit-exact, hepsi PASS |
 
 Simülasyonda DSP için davranışsal model kullanılır (`SIM_DAVRANISSAL`, D105). 29.11'de RTL testlerinin hepsi (7 betik, 39 test) XSIM'de
-davranışsal bölücüyle ve Ego'nun Vivado 2026.1 koşusunda gerçek `div_gen` IP'siyle geçti.
+davranışsal bölücüyle ve Ego'nun Vivado 2026.1 koşusunda gerçek `div_gen` IP'siyle geçti. D115 RTL'iyle (25.12) bölücüyü kullanan dört test
+gerçek IP'yle, diğerleri davranışsal modelle geçti.
 
-![Fig. 9 karşılığı: epoch'a göre test hatası; VGG16-like int8 (teşhis ayarlarıyla) ve float32](training/results/fig9.png)
+![Fig. 9 karşılığı: epoch'a göre test hatası; VGG16-like int8 (27.11, teşhis ayarlarıyla; Final Model değil) ve float32 (Xavier)](training/results/fig9.png)
 
 ## Sınırlamalar
 
 Ayrıntı ve kaynaklar: [`RESULTS.md`](RESULTS.md) §4, [`DEVIATIONS.md`](DEVIATIONS.md).
 
 1. **Route kat planına bağlı `[Ölçüldü]`:** her PE satırı kendi Psum belleği ve LMS'iyle bir yatay banda bağlanıyor (16 pblock, D113; `rtl/system_array/yerlesim.tcl`). D115'ten önce pblock'suz route düşüyordu (D112); D115 RTL'iyle pblock'suz denenmedi.
-2. **200 MHz tutmuyor `[Ölçüldü]`:** place & route sonrası 50 MHz (20 ns, WNS +0,028 ns). En uzun yol CLU'dan bölücüye (64 seviye, 19,96 ns); hemen arkada çipe yayılan kontrol sinyalleri (19,81 ns, %99 tel). Yükseltmek RTL ister (CLU pipeline'ı, sinyal kopyalama); yapılmadı.
-3. **Harici bellek (DDR) yok:** VGG ölçeğinde veri ve ağırlıklar çip üstü tampona sığmaz (D103).
+2. **200 MHz tutmuyor `[Ölçüldü]`:** place & route sonrası 50 MHz (20 ns, WNS +0,010 ns; pay çok ince, 48 MHz'de 0,79 ns, D116). En uzun yol CLU'dan bölücüye (69 seviye, 19,97 ns); hemen arkada çipe yayılan kontrol sinyalleri (19,74 ns, %96 tel). Yükseltmek RTL ister (CLU pipeline'ı, sinyal kopyalama); yapılmadı.
+3. **VGG16-like bu çipte çalışmaz, harici bellek (DDR) yok:** ağırlıklar ağırlık tamponunun 12,5 katı; veri batch 256'da veri tamponunun 117,
+   batch 1'de 7,5 katı `[Ölçüldü (hesap)]`. FSM'de tamponu adım ortasında yeniden dolduran bir komut da yok. VGG16-like sonuçları yazılım modelinden (D103).
 4. **Max-pool ve FC donanımda yok:** ağın sonu s2 conv (D39, D101); max-pool/FC'li ağlar yalnız yazılımda.
-5. **Training sonucu yazılım ayarlarına bağlı:** %73,9 golden/RTL'de olmayan üç ayarla ve m_u 5 → 4 → 3 takvimiyle; donanımın D109
-   öncesi modeliyle (m_u 2 → 1) %21,63. D109'dan sonra donanımın modeli Final Model'dir (%84,99 ± 0,17, 2 seed).
+5. **Training sonucu yazılım modelinden:** %84,99 bit-exact yazılım modelinde ölçüldü. Yapılandırma test doğruluğuna bakılarak seçildi, ayrı
+   doğrulama kümesi yok. He başlatmalı float (%88,07) ~3 puan üstte.
 6. **Komutlar sırayla:** yükleme hesapla örtüşmüyor, etkin GOPS tepenin %5,9'u (50 MHz'de 13,6 / 230,4; D50, D108).
 7. **Açık sorular:** WG'nin dizide açılımı (D73), CLU'nun son >>4'ü (D5).
 8. **Ölçek:** RTL'in bit-exact doğruluğu test ağlarında (ag1–ag6, ag9; en çok 48 kanal, batch 4) gösterildi; VGG16-like ölçeği yalnız
    `hizli_model` ↔ golden karşılaştırmasıyla sınandı, 13,6 GOPS (50 MHz) RTL'den çıkarılmış çevrim modelinin tahmini (D103, D108).
+9. **Reset en az 3 çevrim sürmeli:** DİZİ komutunun başına denk gelen daha kısa bir reset'in hemen ardından `basla` verilirse sonuç yanlış
+   çıkabilir (D116). Testler reset'i yalnız açılışta verir, o anda çalışan komut yok; test ve tez sonuçları etkilenmez. RTL
+   düzeltilmedi.
 
 ## Geçmiş
 - **03.11:** PE, SRU, CLU, ReLU, weight update, function engine, Master Controller (FSM) ve Adım 4 tam sistemi Vivado'da

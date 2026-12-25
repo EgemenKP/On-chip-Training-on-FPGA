@@ -1,6 +1,6 @@
 # 16×16 dizili sistemin tasarımı (güncel hâl)
 
-> **Durum:** ✅ Güncel (Adım 5c donanımlaştırması ve Faz 2–5 sonrası, D72–D115). Bu belge sistemin **bugünkü** RTL'ini anlatır;
+> **Durum:** ✅ Güncel (Adım 5c donanımlaştırması ve Faz 2–5 sonrası, D72–D116). Bu belge sistemin **bugünkü** RTL'ini anlatır;
 > sayılar `.v` dosyalarındaki parametrelerden ve DEVIATIONS maddelerinden alınmıştır.
 > **Ne:** Shao Fig. 8'in bloklarının bu tasarımdaki karşılıkları: tamponlar, ön-getirme, SRU tarafı, function engine, komut seti
 > ve FSM döngüleri, parametreler, doğrulama.
@@ -201,7 +201,7 @@ batch 4; ag9: 15 katman, `LMAX` sınırı; D91, D92, D97, D103). ag7 ve ag8 kana
 | `tb_sistem_dizi` | bir training adımı uçtan uca, 7 ağ, 425.176 çevrim | 66.457/66.457 |
 
 Training adımı başına çevrim (`tb_sistem_dizi`): ag1 2518, ag2 3722, ag3 5736, ag4 9746, ag5 13621, ag6 383657, ag9 6176. Altı test
-24.12'de XSIM'de davranışsal bölücüyle geçti; gerçek `div_gen` IP'siyle son koşu 18.12'de, bu yeniden yazımdan önce. Her tasarım adımında bilinçli hata
+24.12'de XSIM'de davranışsal bölücüyle geçti; `tb_sistem_dizi` 25.12'de gerçek `div_gen` IP'siyle de geçti. Her tasarım adımında bilinçli hata
 (mutasyon) testleri yapıldı; sayıları ilgili D maddelerinde.
 
 ---

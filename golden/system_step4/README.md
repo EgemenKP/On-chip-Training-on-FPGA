@@ -38,7 +38,7 @@ Dosyaların satır biçimleri üreten fonksiyonların başında yazılıdır.
 - Vektör üretimi (bu klasörde, sırayla): `PYTHONUTF8=1 python sistem_golden.py`, `python veriyolu_vektor_uret.py`,
   `python sru_buyuk_uret.py` → `vectors/` (deterministik; repo'daki dosyaları birebir üretir).
 - RTL testi: Vivado'da `source <repo>/rtl/system_step4/run_sim.tcl` → `tb_fsm` 6.206, `tb_sru_buyuk` 8.508, `tb_pe_blok` 380.490,
-  `tb_pe_birlesik` 80.357, `tb_veriyolu` 71.048, `tb_sistem` 21.415 (hepsi PASS).
+  `tb_pe_birlesik` 79.512, `tb_veriyolu` 71.048, `tb_sistem` 21.415 (hepsi PASS).
 
 ## Geçmiş
 - 03.11'e kadar: Adım 4 modelleri yazıldı; 03.11'de FSM iki test ağının birer training adımını kendi komutlarıyla çalıştırdı.

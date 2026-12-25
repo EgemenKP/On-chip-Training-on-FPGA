@@ -1,7 +1,7 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version     : Vivado v.2026.1 (win64) Build 6511674 Tue Jun 16 11:02:23 MDT 2026
-| Date             : Fri Dec 25 01:38:04 2026
+| Date             : Fri Dec 25 18:57:23 2026
 | Host             : <host> running 64-bit major release  (build 9200)
 | Command          : report_power -file <repo>/rtl/system_array/sentez_cikti/guc_birlesik_kat20_route.txt
 | Design           : sistem_dizi
@@ -10,7 +10,7 @@ Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanc
 | Grade            : commercial
 | Process          : typical
 | Characterization : Production
---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 Power Report
 
@@ -30,10 +30,10 @@ Table of Contents
 ----------
 
 +--------------------------+--------------+
-| Total On-Chip Power (W)  | 5.544        |
+| Total On-Chip Power (W)  | 5.533        |
 | Design Power Budget (W)  | Unspecified* |
 | Power Budget Margin (W)  | NA           |
-| Dynamic (W)              | 5.074        |
+| Dynamic (W)              | 5.063        |
 | Device Static (W)        | 0.470        |
 | Effective TJA (C/W)      | 1.1          |
 | Max Ambient (C)          | 78.7         |
@@ -53,19 +53,19 @@ Table of Contents
 | On-Chip                  | Power (W) | Used     | Available | Utilization (%) |
 +--------------------------+-----------+----------+-----------+-----------------+
 | Clocks                   |     0.162 |        3 |       --- |             --- |
-| Slice Logic              |     0.725 |   327631 |       --- |             --- |
-|   LUT as Logic           |     0.679 |   200523 |    433200 |           46.29 |
+| Slice Logic              |     0.724 |   327633 |       --- |             --- |
+|   LUT as Logic           |     0.678 |   201607 |    433200 |           46.54 |
 |   CARRY4                 |     0.025 |    10193 |    108300 |            9.41 |
 |   F7/F8 Muxes            |     0.010 |    14342 |    433200 |            3.31 |
-|   Register               |     0.009 |    61967 |    866400 |            7.15 |
+|   Register               |     0.009 |    61968 |    866400 |            7.15 |
 |   LUT as Distributed RAM |     0.002 |      908 |    174200 |            0.52 |
 |   LUT as Shift Register  |    <0.001 |       14 |    174200 |           <0.01 |
 |   Others                 |     0.000 |     7245 |       --- |             --- |
-| Signals                  |     1.724 |   420185 |       --- |             --- |
+| Signals                  |     1.714 |   420182 |       --- |             --- |
 | Block RAM                |     2.016 |     1282 |      1470 |           87.21 |
 | DSPs                     |     0.447 |     2323 |      3600 |           64.53 |
 | Static Power             |     0.470 |          |           |                 |
-| Total                    |     5.544 |          |           |                 |
+| Total                    |     5.533 |          |           |                 |
 +--------------------------+-----------+----------+-----------+-----------------+
 
 
@@ -75,7 +75,7 @@ Table of Contents
 +-----------+-------------+-----------+-------------+------------+-------------+-------------+------------+
 | Source    | Voltage (V) | Total (A) | Dynamic (A) | Static (A) | Powerup (A) | Budget (A)  | Margin (A) |
 +-----------+-------------+-----------+-------------+------------+-------------+-------------+------------+
-| Vccint    |       1.000 |     5.243 |       4.963 |      0.280 |       NA    | Unspecified | NA         |
+| Vccint    |       1.000 |     5.233 |       4.952 |      0.280 |       NA    | Unspecified | NA         |
 | Vccaux    |       1.800 |     0.055 |       0.000 |      0.055 |       NA    | Unspecified | NA         |
 | Vcco33    |       3.300 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
 | Vcco25    |       2.500 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
@@ -148,37 +148,37 @@ Table of Contents
 +--------------------------------+-----------+
 | Name                           | Power (W) |
 +--------------------------------+-----------+
-| sistem_dizi                    |     5.074 |
-|   u_at                         |     0.447 |
-|   u_fe                         |     0.160 |
-|     u_clu                      |     0.159 |
+| sistem_dizi                    |     5.063 |
+|   u_at                         |     0.446 |
+|   u_fe                         |     0.163 |
+|     u_clu                      |     0.163 |
 |       epu_teu_inst[0].u_epu    |     0.002 |
-|       epu_teu_inst[1].u_epu    |     0.001 |
+|       epu_teu_inst[1].u_epu    |     0.002 |
 |       epu_teu_inst[2].u_epu    |     0.002 |
-|       epu_teu_inst[3].u_epu    |     0.001 |
-|       epu_teu_inst[4].u_epu    |     0.001 |
-|       epu_teu_inst[9].u_epu    |     0.001 |
-|       u_adder1                 |     0.005 |
+|       epu_teu_inst[3].u_epu    |     0.002 |
+|       epu_teu_inst[4].u_epu    |     0.002 |
+|       epu_teu_inst[9].u_epu    |     0.002 |
+|       u_adder1                 |     0.006 |
 |       u_adder2                 |     0.006 |
-|       u_div                    |     0.104 |
+|       u_div                    |     0.106 |
 |       u_max_tree               |     0.007 |
 |   u_fsm                        |     0.006 |
-|   u_motor                      |     3.495 |
+|   u_motor                      |     3.479 |
 |     bank[0].u_yaz              |     0.002 |
 |     bank[10].u_yaz             |     0.002 |
 |     bank[11].u_yaz             |     0.002 |
-|     bank[12].u_yaz             |     0.002 |
+|     bank[12].u_yaz             |     0.001 |
 |     bank[13].u_yaz             |     0.002 |
 |     bank[14].u_yaz             |     0.002 |
-|     bank[15].u_yaz             |     0.001 |
+|     bank[15].u_yaz             |     0.002 |
 |     bank[1].u_yaz              |     0.002 |
-|     bank[2].u_yaz              |     0.002 |
+|     bank[2].u_yaz              |     0.001 |
 |     bank[3].u_yaz              |     0.001 |
 |     bank[4].u_yaz              |     0.002 |
-|     bank[5].u_yaz              |     0.002 |
+|     bank[5].u_yaz              |     0.003 |
 |     bank[6].u_yaz              |     0.002 |
-|     bank[7].u_yaz              |     0.002 |
-|     bank[8].u_yaz              |     0.002 |
+|     bank[7].u_yaz              |     0.003 |
+|     bank[8].u_yaz              |     0.003 |
 |     bank[9].u_yaz              |     0.003 |
 |     lms[0].u_lms               |     0.014 |
 |     lms[10].u_lms              |     0.010 |
@@ -195,8 +195,8 @@ Table of Contents
 |     lms[6].u_lms               |     0.012 |
 |     lms[7].u_lms               |     0.009 |
 |     lms[8].u_lms               |     0.013 |
-|     lms[9].u_lms               |     0.010 |
-|     u_dizi                     |     2.326 |
+|     lms[9].u_lms               |     0.011 |
+|     u_dizi                     |     2.316 |
 |       satir[0].sutun[0].u_pe   |     0.007 |
 |       satir[0].sutun[10].u_pe  |     0.006 |
 |       satir[0].sutun[11].u_pe  |     0.006 |
@@ -208,25 +208,25 @@ Table of Contents
 |       satir[0].sutun[2].u_pe   |     0.006 |
 |       satir[0].sutun[3].u_pe   |     0.007 |
 |       satir[0].sutun[4].u_pe   |     0.006 |
-|       satir[0].sutun[5].u_pe   |     0.007 |
-|       satir[0].sutun[6].u_pe   |     0.006 |
+|       satir[0].sutun[5].u_pe   |     0.006 |
+|       satir[0].sutun[6].u_pe   |     0.007 |
 |       satir[0].sutun[7].u_pe   |     0.004 |
-|       satir[0].sutun[8].u_pe   |     0.006 |
+|       satir[0].sutun[8].u_pe   |     0.007 |
 |       satir[0].sutun[9].u_pe   |     0.003 |
-|       satir[10].sutun[0].u_pe  |     0.006 |
-|       satir[10].sutun[10].u_pe |     0.006 |
-|       satir[10].sutun[11].u_pe |     0.004 |
+|       satir[10].sutun[0].u_pe  |     0.007 |
+|       satir[10].sutun[10].u_pe |     0.005 |
+|       satir[10].sutun[11].u_pe |     0.005 |
 |       satir[10].sutun[12].u_pe |     0.007 |
-|       satir[10].sutun[13].u_pe |     0.005 |
+|       satir[10].sutun[13].u_pe |     0.004 |
 |       satir[10].sutun[14].u_pe |     0.003 |
 |       satir[10].sutun[15].u_pe |     0.004 |
-|       satir[10].sutun[1].u_pe  |     0.005 |
+|       satir[10].sutun[1].u_pe  |     0.006 |
 |       satir[10].sutun[2].u_pe  |     0.005 |
 |       satir[10].sutun[3].u_pe  |     0.004 |
 |       satir[10].sutun[4].u_pe  |     0.005 |
 |       satir[10].sutun[5].u_pe  |     0.005 |
 |       satir[10].sutun[6].u_pe  |     0.005 |
-|       satir[10].sutun[7].u_pe  |     0.005 |
+|       satir[10].sutun[7].u_pe  |     0.004 |
 |       satir[10].sutun[8].u_pe  |     0.005 |
 |       satir[10].sutun[9].u_pe  |     0.003 |
 |       satir[11].sutun[0].u_pe  |     0.006 |
@@ -244,38 +244,38 @@ Table of Contents
 |       satir[11].sutun[6].u_pe  |     0.003 |
 |       satir[11].sutun[7].u_pe  |     0.007 |
 |       satir[11].sutun[8].u_pe  |     0.003 |
-|       satir[11].sutun[9].u_pe  |     0.004 |
-|       satir[12].sutun[0].u_pe  |     0.007 |
-|       satir[12].sutun[10].u_pe |     0.006 |
-|       satir[12].sutun[11].u_pe |     0.004 |
+|       satir[11].sutun[9].u_pe  |     0.005 |
+|       satir[12].sutun[0].u_pe  |     0.006 |
+|       satir[12].sutun[10].u_pe |     0.007 |
+|       satir[12].sutun[11].u_pe |     0.005 |
 |       satir[12].sutun[12].u_pe |     0.005 |
 |       satir[12].sutun[13].u_pe |     0.004 |
 |       satir[12].sutun[14].u_pe |     0.003 |
-|       satir[12].sutun[15].u_pe |     0.003 |
-|       satir[12].sutun[1].u_pe  |     0.005 |
-|       satir[12].sutun[2].u_pe  |     0.005 |
-|       satir[12].sutun[3].u_pe  |     0.005 |
+|       satir[12].sutun[15].u_pe |     0.004 |
+|       satir[12].sutun[1].u_pe  |     0.006 |
+|       satir[12].sutun[2].u_pe  |     0.006 |
+|       satir[12].sutun[3].u_pe  |     0.004 |
 |       satir[12].sutun[4].u_pe  |     0.003 |
 |       satir[12].sutun[5].u_pe  |     0.005 |
 |       satir[12].sutun[6].u_pe  |     0.005 |
 |       satir[12].sutun[7].u_pe  |     0.003 |
 |       satir[12].sutun[8].u_pe  |     0.003 |
 |       satir[12].sutun[9].u_pe  |     0.004 |
-|       satir[13].sutun[0].u_pe  |     0.006 |
+|       satir[13].sutun[0].u_pe  |     0.007 |
 |       satir[13].sutun[10].u_pe |     0.005 |
-|       satir[13].sutun[11].u_pe |     0.003 |
+|       satir[13].sutun[11].u_pe |     0.004 |
 |       satir[13].sutun[12].u_pe |     0.003 |
-|       satir[13].sutun[13].u_pe |     0.003 |
-|       satir[13].sutun[14].u_pe |     0.003 |
+|       satir[13].sutun[13].u_pe |     0.004 |
+|       satir[13].sutun[14].u_pe |     0.004 |
 |       satir[13].sutun[15].u_pe |     0.004 |
 |       satir[13].sutun[1].u_pe  |     0.006 |
 |       satir[13].sutun[2].u_pe  |     0.006 |
 |       satir[13].sutun[3].u_pe  |     0.005 |
 |       satir[13].sutun[4].u_pe  |     0.003 |
-|       satir[13].sutun[5].u_pe  |     0.005 |
+|       satir[13].sutun[5].u_pe  |     0.006 |
 |       satir[13].sutun[6].u_pe  |     0.006 |
 |       satir[13].sutun[7].u_pe  |     0.005 |
-|       satir[13].sutun[8].u_pe  |     0.004 |
+|       satir[13].sutun[8].u_pe  |     0.003 |
 |       satir[13].sutun[9].u_pe  |     0.004 |
 |       satir[14].sutun[0].u_pe  |     0.005 |
 |       satir[14].sutun[10].u_pe |     0.005 |
@@ -285,7 +285,7 @@ Table of Contents
 |       satir[14].sutun[14].u_pe |     0.005 |
 |       satir[14].sutun[15].u_pe |     0.005 |
 |       satir[14].sutun[1].u_pe  |     0.004 |
-|       satir[14].sutun[2].u_pe  |     0.004 |
+|       satir[14].sutun[2].u_pe  |     0.005 |
 |       satir[14].sutun[3].u_pe  |     0.003 |
 |       satir[14].sutun[4].u_pe  |     0.004 |
 |       satir[14].sutun[5].u_pe  |     0.004 |
@@ -300,14 +300,14 @@ Table of Contents
 |       satir[15].sutun[13].u_pe |     0.003 |
 |       satir[15].sutun[14].u_pe |     0.003 |
 |       satir[15].sutun[15].u_pe |     0.003 |
-|       satir[15].sutun[1].u_pe  |     0.007 |
-|       satir[15].sutun[2].u_pe  |     0.007 |
-|       satir[15].sutun[3].u_pe  |     0.004 |
+|       satir[15].sutun[1].u_pe  |     0.006 |
+|       satir[15].sutun[2].u_pe  |     0.005 |
+|       satir[15].sutun[3].u_pe  |     0.003 |
 |       satir[15].sutun[4].u_pe  |     0.004 |
-|       satir[15].sutun[5].u_pe  |     0.007 |
+|       satir[15].sutun[5].u_pe  |     0.006 |
 |       satir[15].sutun[6].u_pe  |     0.007 |
 |       satir[15].sutun[7].u_pe  |     0.003 |
-|       satir[15].sutun[8].u_pe  |     0.007 |
+|       satir[15].sutun[8].u_pe  |     0.006 |
 |       satir[15].sutun[9].u_pe  |     0.004 |
 |       satir[1].sutun[0].u_pe   |     0.006 |
 |       satir[1].sutun[10].u_pe  |     0.005 |
@@ -317,12 +317,12 @@ Table of Contents
 |       satir[1].sutun[14].u_pe  |     0.005 |
 |       satir[1].sutun[15].u_pe  |     0.004 |
 |       satir[1].sutun[1].u_pe   |     0.004 |
-|       satir[1].sutun[2].u_pe   |     0.006 |
+|       satir[1].sutun[2].u_pe   |     0.005 |
 |       satir[1].sutun[3].u_pe   |     0.005 |
 |       satir[1].sutun[4].u_pe   |     0.003 |
 |       satir[1].sutun[5].u_pe   |     0.005 |
 |       satir[1].sutun[6].u_pe   |     0.005 |
-|       satir[1].sutun[7].u_pe   |     0.004 |
+|       satir[1].sutun[7].u_pe   |     0.005 |
 |       satir[1].sutun[8].u_pe   |     0.003 |
 |       satir[1].sutun[9].u_pe   |     0.004 |
 |       satir[2].sutun[0].u_pe   |     0.006 |
@@ -330,29 +330,29 @@ Table of Contents
 |       satir[2].sutun[11].u_pe  |     0.004 |
 |       satir[2].sutun[12].u_pe  |     0.003 |
 |       satir[2].sutun[13].u_pe  |     0.004 |
-|       satir[2].sutun[14].u_pe  |     0.006 |
+|       satir[2].sutun[14].u_pe  |     0.005 |
 |       satir[2].sutun[15].u_pe  |     0.004 |
 |       satir[2].sutun[1].u_pe   |     0.005 |
 |       satir[2].sutun[2].u_pe   |     0.006 |
 |       satir[2].sutun[3].u_pe   |     0.003 |
 |       satir[2].sutun[4].u_pe   |     0.003 |
-|       satir[2].sutun[5].u_pe   |     0.004 |
+|       satir[2].sutun[5].u_pe   |     0.003 |
 |       satir[2].sutun[6].u_pe   |     0.003 |
 |       satir[2].sutun[7].u_pe   |     0.003 |
 |       satir[2].sutun[8].u_pe   |     0.003 |
 |       satir[2].sutun[9].u_pe   |     0.004 |
 |       satir[3].sutun[0].u_pe   |     0.006 |
 |       satir[3].sutun[10].u_pe  |     0.005 |
-|       satir[3].sutun[11].u_pe  |     0.003 |
-|       satir[3].sutun[12].u_pe  |     0.003 |
-|       satir[3].sutun[13].u_pe  |     0.003 |
+|       satir[3].sutun[11].u_pe  |     0.002 |
+|       satir[3].sutun[12].u_pe  |     0.002 |
+|       satir[3].sutun[13].u_pe  |     0.002 |
 |       satir[3].sutun[14].u_pe  |     0.003 |
 |       satir[3].sutun[15].u_pe  |     0.002 |
 |       satir[3].sutun[1].u_pe   |     0.003 |
-|       satir[3].sutun[2].u_pe   |     0.006 |
+|       satir[3].sutun[2].u_pe   |     0.005 |
 |       satir[3].sutun[3].u_pe   |     0.005 |
 |       satir[3].sutun[4].u_pe   |     0.003 |
-|       satir[3].sutun[5].u_pe   |     0.003 |
+|       satir[3].sutun[5].u_pe   |     0.002 |
 |       satir[3].sutun[6].u_pe   |     0.004 |
 |       satir[3].sutun[7].u_pe   |     0.003 |
 |       satir[3].sutun[8].u_pe   |     0.002 |
@@ -365,16 +365,16 @@ Table of Contents
 |       satir[4].sutun[14].u_pe  |     0.005 |
 |       satir[4].sutun[15].u_pe  |     0.003 |
 |       satir[4].sutun[1].u_pe   |     0.005 |
-|       satir[4].sutun[2].u_pe   |     0.005 |
-|       satir[4].sutun[3].u_pe   |     0.005 |
-|       satir[4].sutun[4].u_pe   |     0.006 |
+|       satir[4].sutun[2].u_pe   |     0.006 |
+|       satir[4].sutun[3].u_pe   |     0.004 |
+|       satir[4].sutun[4].u_pe   |     0.005 |
 |       satir[4].sutun[5].u_pe   |     0.005 |
 |       satir[4].sutun[6].u_pe   |     0.004 |
 |       satir[4].sutun[7].u_pe   |     0.003 |
 |       satir[4].sutun[8].u_pe   |     0.003 |
 |       satir[4].sutun[9].u_pe   |     0.004 |
 |       satir[5].sutun[0].u_pe   |     0.006 |
-|       satir[5].sutun[10].u_pe  |     0.005 |
+|       satir[5].sutun[10].u_pe  |     0.006 |
 |       satir[5].sutun[11].u_pe  |     0.004 |
 |       satir[5].sutun[12].u_pe  |     0.003 |
 |       satir[5].sutun[13].u_pe  |     0.003 |
@@ -385,7 +385,7 @@ Table of Contents
 |       satir[5].sutun[3].u_pe   |     0.005 |
 |       satir[5].sutun[4].u_pe   |     0.004 |
 |       satir[5].sutun[5].u_pe   |     0.006 |
-|       satir[5].sutun[6].u_pe   |     0.005 |
+|       satir[5].sutun[6].u_pe   |     0.006 |
 |       satir[5].sutun[7].u_pe   |     0.003 |
 |       satir[5].sutun[8].u_pe   |     0.006 |
 |       satir[5].sutun[9].u_pe   |     0.004 |
@@ -395,11 +395,11 @@ Table of Contents
 |       satir[6].sutun[12].u_pe  |     0.003 |
 |       satir[6].sutun[13].u_pe  |     0.003 |
 |       satir[6].sutun[14].u_pe  |     0.005 |
-|       satir[6].sutun[15].u_pe  |     0.004 |
-|       satir[6].sutun[1].u_pe   |     0.005 |
+|       satir[6].sutun[15].u_pe  |     0.003 |
+|       satir[6].sutun[1].u_pe   |     0.004 |
 |       satir[6].sutun[2].u_pe   |     0.006 |
 |       satir[6].sutun[3].u_pe   |     0.003 |
-|       satir[6].sutun[4].u_pe   |     0.007 |
+|       satir[6].sutun[4].u_pe   |     0.006 |
 |       satir[6].sutun[5].u_pe   |     0.003 |
 |       satir[6].sutun[6].u_pe   |     0.005 |
 |       satir[6].sutun[7].u_pe   |     0.006 |
@@ -409,35 +409,35 @@ Table of Contents
 |       satir[7].sutun[10].u_pe  |     0.005 |
 |       satir[7].sutun[11].u_pe  |     0.003 |
 |       satir[7].sutun[12].u_pe  |     0.002 |
-|       satir[7].sutun[13].u_pe  |     0.003 |
+|       satir[7].sutun[13].u_pe  |     0.002 |
 |       satir[7].sutun[14].u_pe  |     0.002 |
-|       satir[7].sutun[15].u_pe  |     0.002 |
-|       satir[7].sutun[1].u_pe   |     0.003 |
+|       satir[7].sutun[15].u_pe  |     0.003 |
+|       satir[7].sutun[1].u_pe   |     0.004 |
 |       satir[7].sutun[2].u_pe   |     0.003 |
 |       satir[7].sutun[3].u_pe   |     0.003 |
 |       satir[7].sutun[4].u_pe   |     0.003 |
 |       satir[7].sutun[5].u_pe   |     0.005 |
 |       satir[7].sutun[6].u_pe   |     0.005 |
-|       satir[7].sutun[7].u_pe   |     0.005 |
-|       satir[7].sutun[8].u_pe   |     0.003 |
+|       satir[7].sutun[7].u_pe   |     0.004 |
+|       satir[7].sutun[8].u_pe   |     0.002 |
 |       satir[7].sutun[9].u_pe   |     0.003 |
 |       satir[8].sutun[0].u_pe   |     0.006 |
-|       satir[8].sutun[10].u_pe  |     0.006 |
+|       satir[8].sutun[10].u_pe  |     0.005 |
 |       satir[8].sutun[11].u_pe  |     0.003 |
 |       satir[8].sutun[12].u_pe  |     0.003 |
 |       satir[8].sutun[13].u_pe  |     0.003 |
 |       satir[8].sutun[14].u_pe  |     0.005 |
 |       satir[8].sutun[15].u_pe  |     0.003 |
 |       satir[8].sutun[1].u_pe   |     0.005 |
-|       satir[8].sutun[2].u_pe   |     0.006 |
-|       satir[8].sutun[3].u_pe   |     0.005 |
-|       satir[8].sutun[4].u_pe   |     0.005 |
+|       satir[8].sutun[2].u_pe   |     0.005 |
+|       satir[8].sutun[3].u_pe   |     0.007 |
+|       satir[8].sutun[4].u_pe   |     0.004 |
 |       satir[8].sutun[5].u_pe   |     0.005 |
 |       satir[8].sutun[6].u_pe   |     0.005 |
-|       satir[8].sutun[7].u_pe   |     0.005 |
-|       satir[8].sutun[8].u_pe   |     0.004 |
+|       satir[8].sutun[7].u_pe   |     0.004 |
+|       satir[8].sutun[8].u_pe   |     0.005 |
 |       satir[8].sutun[9].u_pe   |     0.006 |
-|       satir[9].sutun[0].u_pe   |     0.006 |
+|       satir[9].sutun[0].u_pe   |     0.005 |
 |       satir[9].sutun[10].u_pe  |     0.005 |
 |       satir[9].sutun[11].u_pe  |     0.003 |
 |       satir[9].sutun[12].u_pe  |     0.003 |
@@ -446,43 +446,43 @@ Table of Contents
 |       satir[9].sutun[15].u_pe  |     0.003 |
 |       satir[9].sutun[1].u_pe   |     0.007 |
 |       satir[9].sutun[2].u_pe   |     0.005 |
-|       satir[9].sutun[3].u_pe   |     0.005 |
-|       satir[9].sutun[4].u_pe   |     0.004 |
+|       satir[9].sutun[3].u_pe   |     0.006 |
+|       satir[9].sutun[4].u_pe   |     0.003 |
 |       satir[9].sutun[5].u_pe   |     0.005 |
-|       satir[9].sutun[6].u_pe   |     0.003 |
+|       satir[9].sutun[6].u_pe   |     0.004 |
 |       satir[9].sutun[7].u_pe   |     0.003 |
 |       satir[9].sutun[8].u_pe   |     0.003 |
 |       satir[9].sutun[9].u_pe   |     0.005 |
-|       u_ps                     |     1.041 |
-|     u_kb                       |     0.001 |
-|     u_og                       |     0.674 |
-|       gms[0].u_gms             |     0.034 |
-|       gms[10].u_gms            |     0.032 |
-|       gms[11].u_gms            |     0.033 |
-|       gms[12].u_gms            |     0.034 |
-|       gms[13].u_gms            |     0.033 |
+|       u_ps                     |     1.036 |
+|     u_kb                       |     0.002 |
+|     u_og                       |     0.679 |
+|       gms[0].u_gms             |     0.038 |
+|       gms[10].u_gms            |     0.036 |
+|       gms[11].u_gms            |     0.034 |
+|       gms[12].u_gms            |     0.033 |
+|       gms[13].u_gms            |     0.031 |
 |       gms[14].u_gms            |     0.032 |
 |       gms[15].u_gms            |     0.034 |
-|       gms[1].u_gms             |     0.033 |
-|       gms[2].u_gms             |     0.030 |
-|       gms[3].u_gms             |     0.030 |
-|       gms[4].u_gms             |     0.030 |
-|       gms[5].u_gms             |     0.030 |
-|       gms[6].u_gms             |     0.034 |
-|       gms[7].u_gms             |     0.035 |
-|       gms[8].u_gms             |     0.030 |
+|       gms[1].u_gms             |     0.039 |
+|       gms[2].u_gms             |     0.032 |
+|       gms[3].u_gms             |     0.032 |
+|       gms[4].u_gms             |     0.031 |
+|       gms[5].u_gms             |     0.032 |
+|       gms[6].u_gms             |     0.032 |
+|       gms[7].u_gms             |     0.030 |
+|       gms[8].u_gms             |     0.031 |
 |       gms[9].u_gms             |     0.031 |
-|       u_kb                     |     0.003 |
-|   u_vt                         |     0.768 |
+|       u_kb                     |     0.002 |
+|   u_vt                         |     0.771 |
 |   wu[0].u_wu                   |     0.003 |
 |   wu[1].u_wu                   |     0.003 |
 |   wu[2].u_wu                   |     0.003 |
-|   wu[3].u_wu                   |     0.003 |
+|   wu[3].u_wu                   |     0.002 |
 |   wu[4].u_wu                   |     0.002 |
 |   wu[5].u_wu                   |     0.002 |
 |   wu[6].u_wu                   |     0.002 |
-|   wu[7].u_wu                   |     0.003 |
-|   wu[8].u_wu                   |     0.002 |
+|   wu[7].u_wu                   |     0.002 |
+|   wu[8].u_wu                   |     0.003 |
 +--------------------------------+-----------+
 
 

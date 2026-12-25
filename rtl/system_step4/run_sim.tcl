@@ -23,7 +23,7 @@
 #           SONUC tb_fsm: PASS 6206/6206 (3 tur: ag1, ag2, ag1; 4633 komut, 1564 Max Regs olayi)
 #           SONUC tb_sru_buyuk: PASS 8508/8508
 #           SONUC tb_pe_blok: PASS 380490/380490
-#           SONUC tb_pe_birlesik: PASS 80357/80357
+#           SONUC tb_pe_birlesik: PASS 79512/79512
 #           SONUC tb_veriyolu: PASS 71048/71048
 #           SONUC tb_sistem: PASS 21415/21415 (3 tur: ag1, ag2, ag1, aralarinda reset yok)
 #  Bolucu IP'si (CLU icin): rtl/blocks/clu/ip/div_gen_0Z.xci gecici projeye kopyalanip uretilir. Bulunamaz

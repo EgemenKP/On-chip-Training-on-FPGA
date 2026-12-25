@@ -5,7 +5,7 @@
 > **Ne:** Shao Fig. 8'in bütün blokları: 16×16 PE dizisi, ön-getirme (GMS dahil), satır başına 16 SRU (LMS), çok bankalı veri ve
 > ağırlık tamponları, ana denetleyici, function engine.
 > **Shao'daki karşılığı:** III-D, Fig. 8 (s. 258).
-> **İlgili kararlar:** D72–D115 (dizi açılımı, tamponlar, donanımlaştırma, zamanlama). Ayrıntılı tasarım: [`DESIGN.md`](DESIGN.md).
+> **İlgili kararlar:** D72–D116 (dizi açılımı, tamponlar, donanımlaştırma, zamanlama). Ayrıntılı tasarım: [`DESIGN.md`](DESIGN.md).
 
 ## Dosyalar
 

@@ -1,8 +1,8 @@
 # training/: CIFAR-10 int8 training (Shao Fig. 9'un karşılığı)
 
-> **Durum:** ✅ Güncel. Sıfırdan 200 epoch int8 VGG16-like (forward, backward ve gradyanlar int8; ağırlık deposu int8 + 4 kesir biti):
-> test **%73,9**; aynı ağın float training'i %83,9.
-> **Önemli:** %73,9 golden/RTL'de olmayan üç ayarla alındı (`--goruntu_G`, `--ae round`, `--guncelleme kesir --kesir 4`; aşağıdaki
+> **Durum:** ✅ Güncel. Donanımın bugünkü aritmetiğiyle (Final Model, D109) sıfırdan 200 epoch int8 VGG16-like: test **%84,99 ± 0,17** (2 seed,
+> son 10 epoch ortalaması). Aynı ağın float training'i: Xavier %83,96, He %88,07 (1'er seed). Hepsi yazılım modelinde ölçüldü, FPGA'da değil.
+> **Önceki sonuç (27.11):** %73,9, golden/RTL'de olmayan üç ayarla ve ağırlıkta 4 kesir bitiyle alındı (`--goruntu_G`, `--ae round`, `--guncelleme kesir --kesir 4`; aşağıdaki
 > bayrak tablosu). **D109 (16–17.12):** 16×16 sistemin golden/RTL'i artık `--g_lms 7 --ae round --alt niti` ile bit-exact (Final Model,
 > T %84,99 ± 0,17); bayraksız hâl D109 öncesi aritmetiktir, önceki koşuların komutları anlamını korusun diye varsayılanlar değişmedi.
 > Bayraksız `--mod int --ag vgg16like` D109 öncesi donanımın bit-exact modeliydi; onunla VGG16-like 200 epoch'ta test %21,63'te kaldı (06–07.11,
@@ -24,7 +24,7 @@
 | `kontrol_karma.py`, `kontrol_goruntu_int.py`, `kontrol_maxpool_fc.py`, `kontrol_vgg_olcek.py` | Karma mod, görüntü başına G yolu, max-pool/FC ve VGG ölçeği doğruluk testleri |
 | [`diagnostics/`](diagnostics/) | Ölçüm ve teşhis betikleri |
 | [`tools/`](tools/) | Fig. 9 çizimi, gece run kuyruğu |
-| [`results/`](results/) | Run çıktıları. Git'te yalnız belgelerde atıf yapılan 16 run'ın `egri.csv` ve `kaynak.txt`'si (`vgg16like_float200`'ün `kaynak.txt`'si yok), run dizini ([`results/README.md`](results/README.md)) ve Fig. 9 grafiği ([`results/fig9.png`](results/fig9.png)) |
+| [`results/`](results/) | Run çıktıları. Git'te yalnız belgelerde atıf yapılan 17 run'ın `egri.csv` ve `kaynak.txt`'si (`vgg16like_float200` ve `vgg16like_int`'in `kaynak.txt`'si yok), run dizini ([`results/README.md`](results/README.md)) ve Fig. 9 grafiği ([`results/fig9.png`](results/fig9.png)) |
 
 ## `egit.py` bayrakları
 
@@ -49,9 +49,9 @@ anahtarları olarak duruyor).
 | `--olcum` | 0 | > 0: yalnız bu kadar adımın süresini ölç | — |
 | `--saglik_dur` | 2 | int: her epoch `saglik.csv`; art arda bu kadar alarm epoch'u → dur (0: durma) | — |
 
-**Aritmetik (teşhis ve ablasyon); varsayılanlar donanımın kendisidir**
+**Aritmetik (teşhis ve ablasyon); varsayılanlar D109 öncesi donanımdır, bugünkü donanım `--g_lms 7 --ae round --alt niti`**
 
-| Bayrak | Varsayılan (= golden/RTL) | Teşhis değeri | Ne değiştirir | Git'teki run'larda |
+| Bayrak | Varsayılan (= D109 öncesi golden/RTL) | Teşhis değeri | Ne değiştirir | Git'teki run'larda |
 |---|---|---|---|---|
 | `--goruntu_G` | kapalı (SRU'nun ortak G'si batch boyunca) | açık | GMS'in ortak G'si görüntü başına | ana sonuç, `f2_t200_tohum2`, K0, K1, K3, K4 |
 | `--ae` | `alg1` (Shao Alg. 1, D33) | `round` | a/e yuvarlaması NITI'nin round-to-nearest'i | ana sonuç, `f2_t200_tohum2`, K0–K4, `kopru_*` |
@@ -86,7 +86,8 @@ python egit.py --mod int --goruntu_G --ae round --guncelleme kesir --mu 5 --kesi
 ```
 
 İkinci komut %73,9'luk run'ın ayarıdır (görüntü başına G, a/e için round-to-nearest, kesir bitli güncelleme). Bu ayarlar
-`hizli_model`'in teşhis bayraklarıdır; golden/RTL'e henüz taşınmadı. Bayrak verilmezse aritmetik golden/RTL ile aynıdır.
+`hizli_model`'in teşhis bayraklarıdır. Donanımın aritmetiği `--g_lms 7 --ae round --alt niti`'dir (Final Model):
+`python egit.py --mod int --g_lms 7 --ae round --alt niti --mu 2 --epoch 200 --cikti results/final`. Bayraksız hâl D109 öncesi aritmetiktir.
 
 ## Testler (29.11)
 `kontrol_hizli` PASS · `kontrol_karma` 10/10 · `kontrol_goruntu_int` 6/6 · `kontrol_maxpool_fc` PASS · `kontrol_vgg_olcek` PASS.

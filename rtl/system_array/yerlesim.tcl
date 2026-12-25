@@ -4,7 +4,8 @@
 # Önce sentez.tcl iki parçayı üretmiş olmalı (sentez_cikti/dizi_sentez.dcp, sistem_sentez.dcp). Vivado Tcl Console veya
 #   vivado -mode batch -source yerlesim.tcl -tclargs <adim> [saat_ns]
 #   adim = kuru : link + opt_design -> sentez_cikti/birlesik_opt.dcp (~10 dk, tepe ~6 GB)
-#   adim = kat  : birlesik_opt.dcp -> pblock -> place -> route -> raporlar (20 ns: ~1,5 sa, 5 ns: ~9 sa; tepe ~10,8 GB)
+#   adim = kat  : birlesik_opt.dcp -> pblock -> place -> route -> phys_opt -> raporlar (20 ns: ~1 sa 45 dk, 5 ns: ~9 sa + phys_opt;
+#                 tepe ~10,8 GB)
 #   saat_ns     : saat periyodu, varsayılan 20 (50 MHz, D115). 5 ns kapanmaz ama route eder (D113).
 # Tcl Console'dan: set adim kat ; set saat_ns 20 ; source <repo>/rtl/system_array/yerlesim.tcl
 #
@@ -37,6 +38,8 @@ if {$adim eq "kuru"} {
 
 open_checkpoint "$c/birlesik_opt.dcp"
 create_clock -period $saat_ns -name clk [get_ports clk]
+# Bağlamsız (out-of-context) akışta saatin kaynağı belirtilmezse Vivado saat ağını gecikmesiz sayar; setup/hold iyimser çıkar (D116).
+set_property HD.CLK_SRC BUFGCTRL_X0Y0 [get_ports clk]
 puts "SAAT $saat_ns ns"
 
 proc maks {desen eksen} {
@@ -85,6 +88,7 @@ report_timing_summary -max_paths 10 -file "$c/zamanlama_birlesik_${ek}_place.txt
 report_design_analysis -congestion -file "$c/sikisiklik_birlesik_${ek}_place.txt"
 puts "PLACE BITTI"
 route_design -directive AlternateCLBRouting
+phys_opt_design -directive AggressiveExplore   ;# route sonrası; 20 ns'te setup'ı kapatan adım (D116)
 write_checkpoint -force "$c/birlesik_${ek}_route.dcp"
 report_utilization -file "$c/kaynak_birlesik_${ek}_route.txt"
 report_timing_summary -max_paths 10 -file "$c/zamanlama_birlesik_${ek}_route.txt"

@@ -1,14 +1,15 @@
 # Sonuçlar: Shao (ISVLSI 2021) çıktılarının yeniden üretimi
 
-> **Durum (25.12.2026):** Table I 24.12'deki sentezin, Table II 25.12'deki birleşik place & route'un (50 MHz, D115) ölçümleri; raporlar
-> [`rtl/system_array/sentez_cikti/`](rtl/system_array/sentez_cikti/). Fig. 9 (bölüm 3) 25–29.11'deki training run'ları: sıfırdan 200
-> epoch int8 VGG16-like test hatası %26,1 (doğruluk %73,9), **yazılım modelindeki üç teşhis ayarıyla ve m_u 5 → 4 → 3 takvimiyle**;
-> donanımın bit-exact modeliyle (m_u 2 → 1) %78,4 hata (doğruluk %21,63). RTL testlerinin hepsi 29.11'de Vivado'da gerçek bölücü IP'siyle geçti (39/39). Training deneylerinin
+> **Durum (25.12.2026):** Table I 24.12'deki sentezin, Table II 25.12'deki birleşik place & route'un (50 MHz, D115, D116) ölçümleri; raporlar
+> [`rtl/system_array/sentez_cikti/`](rtl/system_array/sentez_cikti/). Fig. 9 (bölüm 3): donanımın bugünkü aritmetiğiyle
+> (Final Model, D109) sıfırdan 200 epoch int8 VGG16-like test doğruluğu **%84,99 ± 0,17** (2 seed, son 10 epoch ortalaması); **yazılım
+> modelinde ölçüldü, FPGA'da değil**. Aynı ağın float'ı Xavier başlatmayla %83,96, He ile %88,07 (1'er seed). RTL testleri 29.11'de
+> gerçek bölücü IP'siyle geçti (39/39, D109 öncesi RTL); D115 RTL'iyle bölücüyü kullanan dört test gerçek IP'yle, diğerleri davranışsal modelle geçti. Training deneylerinin
 > ayrıntısı: [`docs/README.md`](docs/README.md), run'lar: [`training/results/README.md`](training/results/README.md). Bu belgede geçen eski
 > yollar (`final/...`) için `DEVIATIONS.md` sonundaki eşleme tablolarına bakın.
 
 Hedef (Ego, 06.11): Shao'nun kurduğu sistemi birebir gerçekleyip makalenin üç çıktısına (Table I, Table II, Fig. 9) en
-yakın sonucu almak; NITI yalnızca Shao'nun sessiz kaldığı yerde hakem. Kararların kaydı: `DEVIATIONS.md` (D1–D115).
+yakın sonucu almak; NITI yalnızca Shao'nun sessiz kaldığı yerde hakem. Kararların kaydı: `DEVIATIONS.md` (D1–D116).
 Etiketler: `[Ölçüldü]` araçla ölçülen sayı; `[Çıkarım]` makalede yazmayan, bizim yorumumuz; `[Bekliyor]` henüz yok.
 
 ## 1. Table I — VC709 (XC7VX690T) kaynak kullanımı
@@ -30,17 +31,18 @@ Etiketler: `[Ölçüldü]` araçla ölçülen sayı; `[Çıkarım]` makalede yaz
 
 | | Shao | Bizim | Not |
 |---|---|---|---|
-| Frekans | 200 MHz | **50 MHz** (20 ns'te bütün kısıtlar tutuyor, WNS +0,028 ns) | `[Ölçüldü]` birleşik place & route, 0 hatalı net, satır bantlı pblock kat planı (D113, D115). D115 öncesi 40 MHz |
+| Frekans | 200 MHz | **50 MHz** (20 ns'te bütün kısıtlar tutuyor, WNS +0,010 ns) | `[Ölçüldü]` birleşik place & route + route sonrası optimizasyon, saat ağı dahil, 0 hatalı net, satır bantlı pblock kat planı (D113, D115, D116). D115 öncesi 40 MHz |
 | Tepe | — (yazılmamış) | 230,4 GOPS | 2304 MAC × 2 × 50 MHz (200 MHz'de 921,6) |
 | Başarım | 771 GOPS | 13,6 GOPS (etkin, VGG16-like, batch 256) | `[Çıkarım]` D108'in çevrim modeli (RTL'e komut komut eşit `[Ölçüldü]`) × 50 MHz; 200 MHz'de 54,4 |
-| Güç | 16,27 W | 5,54 W | `[Ölçüldü]` route sonrası vektörsüz `report_power` @ 50 MHz (güven "Medium", bağlamsız, I/O yok): dinamik 5,07 + statik 0,47 |
-| Verim | 47,38 GOPS/W | 2,45 GOPS/W (tepe ile 41,6) | etkin GOPS / güç |
+| Güç | 16,27 W | 5,53 W | `[Ölçüldü]` route sonrası vektörsüz `report_power` @ 50 MHz (güven "Medium", bağlamsız, I/O yok): dinamik 5,06 + statik 0,47 |
+| Verim | 47,38 GOPS/W | 2,46 GOPS/W (tepe ile 41,6) | etkin GOPS / güç |
 
-- 50 MHz'i sınırlayan yollar (route sonrası): en uzun yol CLU'da, 19,96 ns: `u_fe/a_r` → EPU → max_tree → toplayıcı → bölücü girişi, 64 seviye,
-  %68'i tel. CLU dışındaki en uzun yol 19,81 ns ve %99'u tel: Psum FIFO'sunun yazma işaretçisi, motorun durumu → veri tamponu adresleri.
+- 50 MHz'i sınırlayan yollar (route sonrası): en uzun yol CLU'da, 19,97 ns: `u_fe/a_r` → EPU → max_tree → toplayıcı → bölücü girişi, 69 seviye,
+  %66'sı tel. CLU dışındaki en uzun yol 19,74 ns ve %96'sı tel: FSM'in komut register'ı → veri tamponunun adresi.
   Yani yalnız CLU'ya pipeline koymak yetmez, çipe yayılan kontrol sinyalleri de hemen arkada. RTL değişikliği ister; yapılmadı.
+- Pay çok ince: +0,010 ns. Analizde kart üstü saat üretecinin jitter'ı yok ve tasarım FPGA'da çalıştırılmadı; 48 MHz'de pay 0,79 ns (D116).
 - Kaynak raporlar: `rtl/system_array/sentez_cikti/*_birlesik_kat20_route.txt` (zamanlama, güç, kaynak, route durumu). Betik
-  `rtl/system_array/yerlesim.tcl`. D115 öncesinin 25 ns ve 5 ns koşuları `*_kat25_*` ve `*_kat_*`.
+  `rtl/system_array/yerlesim.tcl`. D115 öncesinin 25 ns ve 5 ns koşuları `*_kat25_*` ve `*_kat_*` (saat ağı gecikmesiz sayılmış, D116).
 - Güç gerçek anahtarlama verisi olmadan (SAIF yok). Shao ölçüm mü tahmin mi yazmıyor. Shao'nun güç ve GOPS'u 200 MHz'de, bizimki
   50 MHz'de; aynı frekansta kıyas değil.
 - Shao GOPS'un hesabını yazmıyor; 771, bizim tepe tanımımızın %83,7'si `[Çıkarım]`.
@@ -51,11 +53,11 @@ Etiketler: `[Ölçüldü]` araçla ölçülen sayı; `[Çıkarım]` makalede yaz
 | | Shao | Bizim | Fark |
 |---|---|---|---|
 | Etkin başarım | 771 GOPS | 13,6 GOPS | **57 kat geride** |
-| Verim | 47,38 GOPS/W | 2,45 GOPS/W | **19 kat geride** |
+| Verim | 47,38 GOPS/W | 2,46 GOPS/W | **19 kat geride** |
 | Frekans | 200 MHz | 50 MHz | 4 kat geride |
 | LUT / BRAM | 171.248 / 896 | 218.489 / 1.282 | 1,28 / 1,43 kat fazla |
 | DSP | 2.324 | 2.323 | aynı |
-| CIFAR-10 doğruluğu | ~%88 (şekilden) | %84,99 ± 0,17 (Final Model, 2 seed) | ~3 puan geride |
+| CIFAR-10 doğruluğu | ~%88 (şekilden) | %84,99 ± 0,17 (Final Model, 2 seed, yazılım modeli) | ~3 puan geride |
 
 Aynı sayıda MAC var; fark dizinin büyüklüğünden değil, ne kadar hızlı ve ne kadar dolu çalıştığından geliyor. 57 kat dört çarpana ayrılıyor
 `[Çıkarım]` (`gops_modeli.py`'nin tavanlarından):
@@ -76,16 +78,30 @@ Aynı sayıda MAC var; fark dizinin büyüklüğünden değil, ne kadar hızlı 
 
 ## 3. Fig. 9 — CIFAR-10 top-1 test hatası
 
-**Güncel (29.11):** öğrenme etabından (22–26.11) sonra, düzeltilmiş kodla sıfırdan 200 epoch (`training/results/t200_sifirdan_mu5_k4`):
+**Güncel (09.12, Final Model):** donanımın bugünkü aritmetiği (D109), sıfırdan 200 epoch, yazılım modelinde
+(`training/results/kopru_c2d_200`, `kopru_c2d_200_t2`). Test hatası `[Ölçüldü]`:
+
+| | 30. epoch | 200. epoch | Son 10 epoch ort. | Seed |
+|---|---|---|---|---|
+| Shao (şekilden, yaklaşık) | ~%20 | ~%12 | — | — |
+| **VGG16-like int8, Final Model** | %26,9 / %29,6 | %14,4 / %15,4 | **%15,0** (doğruluk %84,99 ± 0,17) | 2 |
+| VGG16-like float32, Xavier (int8'le aynı başlatma) | %27,8 | %16,1 | %16,0 (doğruluk %83,96) | 1 |
+| VGG16-like float32, He | %18,8 | %12,0 | %11,9 (doğruluk %88,07) | 1 |
+
+- ± 0,17, iki seed'in yarı farkıdır. Yapılandırma test doğruluğuna bakılarak seçildi; ayrı doğrulama (validation) kümesi yok.
+- Int8, Xavier'li float düzeyinde ama He'li float'ın ~3 puan altında; "float32'ye eşit" denemez.
+- Aşağıdaki grafik bu sonucu içermiyor; 29.11'deki teşhis ayarlı run'ı gösteriyor.
+
+**Önceki sonuç (29.11):** öğrenme etabından (22–26.11) sonra, düzeltilmiş kodla sıfırdan 200 epoch (`training/results/t200_sifirdan_mu5_k4`):
 
 | | Shao (şekilden okunmuş, yaklaşık) | Bizim, 29.11 |
 |---|---|---|
 | VGG16-like int8 (teşhis ayarlarıyla), 30. epoch | ~%20 | %36,5 (test doğruluğu %63,48) `[Ölçüldü]` |
 | VGG16-like int8 (teşhis ayarlarıyla), 200. epoch | ~%12 | **%26,1** (test doğruluğu %73,88; en iyi %74,6, 157. epoch) `[Ölçüldü]` |
-| VGG16-like float32, 200. epoch (iskeletin tavanı) | — | %16,1 (test doğruluğu %83,9) `[Ölçüldü]` |
+| VGG16-like float32 (Xavier), 200. epoch | — | %16,1 (test doğruluğu %83,9) `[Ölçüldü]` |
 
 Bu int8 sonucu `hizli_model`'in teşhis bayraklarıyla alındı (görüntü başına G, a/e için round-to-nearest, m_u 5 → 4 → 3 ile
-kesir 4); golden/RTL aritmetiği bu ayarları henüz içermiyor.
+kesir 4); golden/RTL bu ayarları içermiyor.
 
 ![Fig. 9 karşılığı: epoch'a göre test hatası; VGG16-like int8 (teşhis ayarları: görüntü başına G, a/e round, kesir 4) ve float32](training/results/fig9.png)
 
@@ -114,15 +130,15 @@ Aşağıdaki tablo 06–07.11'deki ilk durumdur (tarihsel; bayraksız, yani dona
 
 ## 4. Bilinen sınırlamalar
 1. Place & route satır bantlı pblock kat planıyla kapanıyor (D113). D115'ten önce pblock'suz route level 7 ile düşüyordu (D112); D115
-   RTL'iyle pblock'suz denenmedi. Table I sentez sonrası (LUT %50,4), route sonrası LUT 201.445 (%46,5).
-2. 200 MHz tutmuyor: place & route sonrası 50 MHz (20 ns'te WNS +0,028 ns, D115). En uzun yol CLU → bölücü; kontrol sinyallerinin uzun
+   RTL'iyle pblock'suz denenmedi. Table I sentez sonrası (LUT %50,4), route sonrası LUT 202.529 (%46,8).
+2. 200 MHz tutmuyor: place & route sonrası 50 MHz (20 ns'te WNS +0,010 ns, D116). En uzun yol CLU → bölücü; kontrol sinyallerinin uzun
    telleri hemen arkada (bölüm 2). Yükseltmek RTL değişikliği ister; yapılmadı.
 3. Pooling birimi yok (D39); ağın sonu s2 conv (D101). VGG16 (max-pool'lu) referansı yalnızca yazılımda (hizli_model'in maxpool/FC yolu).
-4. Harici bellek / DDR yok; VGG ölçeği veri çip üstüne sığmaz (D103).
+4. Harici bellek / DDR yok; VGG16-like bu çipte çalışmaz: ağırlıklar tamponun 12,5 katı, veri batch 256'da 117, batch 1'de 7,5 katı
+   `[Ölçüldü (hesap)]`. FSM'de adım ortasında yeniden doldurma yok. 13,6 GOPS bütün veri çipteymiş gibi hesaplandı, bu yüzden iyimser (D103, D108).
 5. Komutlar sırayla, yükleme ile hesap örtüşmüyor (D50) → etkin GOPS düşük (D108).
-6. Fig. 9'daki %73,9 golden/RTL'de olmayan üç ayarla (görüntü başına G, a/e round, kesir 4 bitli ağırlık) ve m_u 5 → 4 → 3 takvimiyle
-   alındı; donanımın bit-exact modeliyle (m_u 2 → 1) %21,63. 16–17.12: Final Model'in aritmetiği (%84,99 ± 0,17, 2 seed) golden/RTL'e
-   taşındı (D109); Fig. 9'un yeni karşılığı odur; Table I/II de D109'lu RTL'in ölçümüdür.
+6. Fig. 9'un karşılığı Final Model'dir (%84,99 ± 0,17, 2 seed, D109); sayı bit-exact yazılım modelinden, FPGA'dan değil. Table I/II aynı
+   aritmetikli RTL'in ölçümüdür. Eski %73,9 golden/RTL'de olmayan ayarlarla, %21,63 D109 öncesi donanım aritmetiğiyle alındı.
 7. Açık sorular: WG'nin dizide açılımı (D73); CLU'nun son >>4'ü Shao'da çizilmemiş (D5).
 8. RTL'in bit-exact doğruluğu test ağlarında (ag1–ag6, ag9; en çok 48 kanal, batch 4) gösterildi; VGG16-like ölçeği yalnız `hizli_model` ↔
    golden karşılaştırmasıyla sınandı; 13,6 GOPS (50 MHz; 200 MHz'de 54,4) çevrim modelinin tahmini (D103, D108, D115). Ayarlar ve run'lar: [`training/README.md`](training/README.md).
@@ -133,6 +149,6 @@ Aşağıdaki tablo 06–07.11'deki ilk durumdur (tarihsel; bayraksız, yani dona
 ## 5. Kaynak ayrımı: makale, bizim çıkarımımız, Claude
 - **Ego'nun işi / bizzat doğrulanabilir:** PE ve SRU modülleri (Egemen'in testleri), Vivado'daki run_sim koşuları,
   makale okuması (Fig. 2, 3–6, 8, Table I/II).
-- **Claude'dan gelen (sunmadan önce Ego'nun kontrol etmesi gereken):** D72–D115 kararlarının çoğu (dizi eşlemesi, tampon düzeni,
+- **Claude'dan gelen (sunmadan önce Ego'nun kontrol etmesi gereken):** D72–D116 kararlarının çoğu (dizi eşlemesi, tampon düzeni,
   donanımlaştırma, D101/D102 eğitim kararları), GOPS modeli (D108) ve "771 = tepenin %83,7'si" yorumu, Shao farkının dökümü (§2.1), Fig. 9
   farkının yorumu. Danışmana sunarken bunların hangisinin makaleden, hangisinin bizim çıkarımımız olduğu ayrıca belirtilmeli (`DEVIATIONS.md`'deki kanıt etiketleri).

@@ -1,7 +1,6 @@
 # rtl/system_step4/: Adım 4, tek PE'li tam sistem
 
-> **Durum:** ⚠️ Eski mimari, testleri geçiyor. Güncel sistem [`../system_array/`](../system_array/). `psum_fifo.v` güncel sistemde de
-> kullanılıyor.
+> **Durum:** ⚠️ Eski mimari, testleri geçiyor. Güncel sistem [`../system_array/`](../system_array/); `psum_fifo.v` orada D111'den beri kullanılmıyor.
 > **Ne:** Shao Fig. 8'in ana denetleyicisi (FSM) ve veri yolu, **tek PE** ile: FSM bir training adımının (FP + CLU + BP + WG + weight
 > update) komutlarını üretir, komut yürütücü bunları PE motoru, SRU, GMS çıkış FIFO'su ve function engine'e yaptırır.
 > **Shao'daki karşılığı:** III-D, Fig. 8 (s. 258); Shao denetleyici için tek cümle veriyor, ayrıntılar `[Çıkarım]` (bkz. `FSM_DESIGN.md`).
@@ -37,7 +36,7 @@ Adım 5'ten farkları: tek PE (dizide 256), tek bayt dizili test belleği (dizid
 | `sistem_veriyolu.v` | Komut yürütücü + bellek (FSM'siz veri yolu, Paket 2) |
 | `komut_yurutucu.v` | Komut yürütücü (A2) |
 | `pe_motoru.v` | Bir PE geçişi; PE olarak `blocks/pe/pe_birlesik.v` (D69) |
-| `psum_fifo.v` | Psum FIFO; burada int32 × 256, dizili sistemde PE başına 128 bit × 64 (D74) |
+| `psum_fifo.v` | Psum FIFO; int32 × 256; dizili sistemde yerini `psum_bellek.v` aldı (D111) |
 | `grup_fifo.v` | GMS çıkış FIFO'su, 64 grup (A3) |
 | `bellek.v` | Test belleği: satır başına 16 bayt, iki okuma ve bir yazma portu (A5) |
 | `pe_sarmalayici.v` | Egemen'in beş PE devresini `mod` girişiyle seçen eski sarmalayıcı (5 devre × 9 MAC = 45 MAC); yalnız `tb_pe_blok` ve `tb_pe_birlesik` için referans |
@@ -90,7 +89,7 @@ da çalıştırılamazsa betik durmaz, `CALISTIRILAMADI` ve log'lardaki `ERROR` 
 | `tb_fsm` | FSM + Max Regs, sahte bloklarla; 3 tur (ag1, ag2, ag1), 4633 komut, 1564 Max Regs olayı | 6.206/6.206 |
 | `tb_sru_buyuk` | 64 gruplu SRU tamponu (D63) | 8.508/8.508 |
 | `tb_pe_blok` | PE sarmalayıcısı (Egemen'in modüllerine karşı) + Psum FIFO (kuyruk modeline karşı) | 380.490/380.490 |
-| `tb_pe_birlesik` | tek PE (`pe_birlesik`, 9 MAC) eski sarmalayıcıya karşı (D69) | 80.357/80.357 |
+| `tb_pe_birlesik` | tek PE (`pe_birlesik`, 9 MAC) eski sarmalayıcıya karşı (D69) | 79.512/79.512 |
 | `tb_veriyolu` | komut yürütücü + PE motoru + SRU + GMS FIFO + function engine + bellek; ag1 ve ag2 | 71.048/71.048 |
 | `tb_sistem` | tam sistem: komutları FSM üretir, 3 tur (ag1, ag2, ag1), aralarında reset yok | 21.415/21.415 |
 

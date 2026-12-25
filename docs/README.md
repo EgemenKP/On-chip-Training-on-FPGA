@@ -13,7 +13,8 @@ kesir 4). Ayrıca bir taşma hatası bulundu. Sonuç: sıfırdan 200 epoch tam i
 bayrakları; donanıma (golden/RTL) taşınmadı.
 
 03–09.12: danışmanın He init önerisi denendi (float'ta büyük kazanç, int8'de etkisiz), ana sonuç ikinci seed'le tekrarlandı
-(T 74,29 ± 0,22) ve "köprü deneyi"yle NITI'nin aritmetik ayarlarının aynı ağda float'a yetiştiği gösterildi (84,31 ± 0,14).
+(T 74,29 ± 0,22) ve "köprü deneyi"yle NITI'nin aritmetik ayarlarının aynı ağda Xavier başlatmalı float'a (83,96) yetiştiği gösterildi (84,31 ± 0,14); He başlatmalı
+float 88,07'de.
 Shao'dan en az sapan öğrenen yapılandırma (C2d, "Final Model") iki seed'de T %84,99 ± 0,17 [Kesin]. Bu ayarlar
 16.12'de golden'a ve RTL'e taşındı (D109).
 

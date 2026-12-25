@@ -1,6 +1,6 @@
 # Tasarım Kararları ve Makaleden Sapmalar — Shao/NITI Verilog Gerçeklemesi
 
-> **Bu dosya nedir:** projenin bütün tasarım kararlarının ve Shao (ISVLSI 2021) makalesinden sapmaların tek kaydı (D1–D115).
+> **Bu dosya nedir:** projenin bütün tasarım kararlarının ve Shao (ISVLSI 2021) makalesinden sapmaların tek kaydı (D1–D116).
 > **Nasıl okunur:** önce **Güncel durum** ve **D dizini**. Her maddenin altındaki tek satırlık **Özet**, projeyi bilmeyen okuyucu için: Shao ne diyor → ne seçildi → neden →
 > bugünkü durum. Bir kararın son hâli için dizindeki "kapatan / yerini alan" sütununa bakın.
 > **Dosya yolları:** 30.11'den önce yazılan maddelerde eski yol geçebilir; karşılıkları dosyanın sonundaki tabloda.
@@ -38,7 +38,7 @@ Makale terimleri (PE, MAC, SRU, LMS, GMS, CLU, FP/BP/WG, stride, Psum FIFO) maka
 ## Kayıt kuralları
 
 - **Öncelik (çakışmada):** 1) bu dosyadaki kesinleşmiş karar; 2) Shao'nun metni ya da şekli; 3) NITI, yalnız Shao'nun sessiz kaldığı ya da çeliştiği yerde hakem; 4) mühendislik tercihi.
-- **Yeni madde:** sıradaki boş numara **D116**. Eski madde silinmez, numarası tekrar kullanılmaz.
+- **Yeni madde:** sıradaki boş numara **D117**. Eski madde silinmez, numarası tekrar kullanılmaz.
 - **Biçim:** ne, neden/kanıt, durum. Başlığın altına `> **Özet:** … Durum: <geçerli / değişti / açık / Adım 4 / bilgi>.` Özete dosya, modül ve kişi adı yazılmaz. Madde D dizinine de eklenir.
 - **Kanıt etiketleri:**
   - `[PDF tam]`: makale metninden. `[PDF şekil]`: yalnız şekilden, daha zayıf.
@@ -56,10 +56,10 @@ Makale terimleri (PE, MAC, SRU, LMS, GMS, CLU, FP/BP/WG, stride, Psum FIFO) maka
 | Function engine (ReLU, weight update) | `rtl/blocks/fe/` | ✅ güncel | `tb_relu` 196.608, `tb_wu` 65.536, `tb_fe_top` 456.144 | D39–D42, D62 |
 | CLU stokastik yuvarlama | `rtl/blocks/clu_round/` | 💤 hazır, kullanılmıyor | `tb_stok_yuvarla` 40.960 | D57, D60 |
 | Adım 4: tek PE'li sistem | `rtl/system_step4/` | ⚠️ eski mimari, testli | 6 test (ör. `tb_sistem` 21.415) | D43–D56, D63–D67 |
-| **16×16 sistem** | `rtl/system_array/` | ✅ **güncel sistem** | 6 test (ör. `tb_pe_dizi` 4.984.320, `tb_sistem_dizi` 66.457; 425.176 çevrim) | D72–D86, D90–D100, D103–D115 |
-| Yerleşim (VC709) | `rtl/system_array/sentez_cikti/` | ✅ route tamam, **50 MHz** (WNS +0,028 ns), LUT 201.445 (%46,5), BRAM 1.282 (%87,2), DSP 2.323, 5,544 W | Vivado 2026.1 | D103–D107, D109–D113, D115 |
+| **16×16 sistem** | `rtl/system_array/` | ✅ **güncel sistem** | 6 test (ör. `tb_pe_dizi` 4.984.320, `tb_sistem_dizi` 66.457; 425.176 çevrim) | D72–D86, D90–D100, D103–D116 |
+| Yerleşim (VC709) | `rtl/system_array/sentez_cikti/` | ✅ route tamam, **50 MHz** (WNS +0,010 ns), LUT 202.529 (%46,8), BRAM 1.282 (%87,2), DSP 2.323, 5,533 W | Vivado 2026.1 | D103–D107, D109–D113, D115, D116 |
 | GOPS hesabı | `golden/system_array/gops_modeli.py` | ✅ etkin **13,6 GOPS** (50 MHz), 54,4 (200 MHz) | RTL'in 8396 komutunda fark 0 | D108 |
-| CIFAR-10 training (Fig. 9) | `training/` | ✅ Final Model **%84,99 ± 0,17** (2 seed); float %83,96 | `kontrol_*` PASS | D87–D89, D101, D102, D109 |
+| CIFAR-10 training (Fig. 9) | `training/` | ✅ Final Model **%84,99 ± 0,17** (2 seed); float: Xavier %83,96, He %88,07 (1'er seed) | `kontrol_*` PASS | D87–D89, D101, D102, D109 |
 
 - **Simülasyon:** bütün testler XSIM'de davranışsal bölücüyle geçti. Gerçek bölücü IP'siyle Vivado'da (Ego): 29.11'de o günkü 39 test, 18.12'de 16×16 sistemin 6 testi. D115 RTL'iyle bölücüyü kullanan dört test gerçek IP'yle XSIM CLI'da geçti (25.12).
 - **Yapılmayan:** tasarım fiziksel kartta çalıştırılmadı. RTL en çok 48 kanal ve batch 4 ile uçtan uca doğrulandı; VGG ölçeği yazılım modeliyle (D89, D103).
@@ -175,9 +175,10 @@ Durum: **geçerli** (bugünkü tasarımda böyle) · **değişti** (yerini başk
 | D110 | GMS yuvarlayıcısı 8 bit girişli | geçerli | — | Adım 6 |
 | D111 | Psum FIFO'ları BRAM'da | geçerli | D74'ün fiziksel yeri | Adım 6 |
 | D112 | Çıkış seçimi PE dizisinde (`a_flat`) | geçerli | route'u D113 kapattı | Adım 6 |
-| D113 | Place & route: satır bantlı kat planı, 40 MHz | geçerli | kat planı aynı; saat ve sayılar D115 | Adım 6 |
+| D113 | Place & route: satır bantlı kat planı, 40 MHz | geçerli | kat planı aynı; saat ve sayılar D115, D116 | Adım 6 |
 | D114 | Bölücü gecikmesi betikle denetleniyor | geçerli | D62'nin riski | Adım 6 |
-| D115 | Akümülatörler DSP zincirinden okunuyor; RTL sadeleştirmesi | geçerli (`temiz-kod` dalı) | D112'nin seçim girişleri, D110'un modül adı | Adım 6 |
+| D115 | Akümülatörler DSP zincirinden okunuyor; RTL sadeleştirmesi | geçerli (`temiz-kod` dalı) | D112'nin seçim girişleri, D110'un modül adı; yerleşim sayıları D116 | Adım 6 |
+| D116 | Zamanlama analizine saat ağı katıldı; 50 MHz route sonrası optimizasyonla kapanıyor | geçerli (`temiz-kod` dalı) | D113 ve D115'in WNS/WHS sayıları | Adım 6 |
 
 ---
 
@@ -631,7 +632,7 @@ koşusu (gerçek bölücü IP'si).
   - Çıkış: FP/BP s1 `(m02 + m12) + m22`; BP s2 `m01 + m21` ve `m02 + m22`.
 - **Mod geçişi `[Çıkarım]`:** Register'lar modlar arasında ortak; eski değerler en çok 3 çevrimlik 0 akışıyla temizlenir. Motor en az 4 çevrim
   bekler. WG akümülatörü başka moda geçince bozulur, bu yüzden WG komutlarının arasına başka mod girmez.
-- **Kanıt:** `[Ölçüldü]` `tb_pe_birlesik` 80.357/80.357 (3000 komut, 1255 mod geçişi), 5/5 mutasyon. Egemen'in PE testleri 176/176.
+- **Kanıt:** `[Ölçüldü]` `tb_pe_birlesik` 80.357/80.357 (3000 komut, 1255 mod geçişi), 5/5 mutasyon. Bugünkü sayı 79.512 (D115'te boşta geçen çevrimlerin rastgele modu kalktı, uyarı dizisi değişti). Egemen'in PE testleri 176/176.
   Kaynak: LUT 5127 → 1445, FF 1366 → 360 (DSP'ye geçiş D75'te).
 - **Durum:** Claude, 03.11. Egemen'in beş devresi referans olarak duruyor.
 
@@ -783,7 +784,7 @@ programı; tampon, bank, ön-getirme ya da PE dizisi içermiyor, ölçeklemeyi b
     8'den fazla satır doluysa boşaltma iki yarıda yapılır.
   - WG'nin sonunda 9 çevrimde akümülatörler okunur.
 - **ag3:** 16 PE satırının hepsini ve iki yarılı boşaltmayı sınamak için eklendi (16×16 giriş, 4 katman).
-- **Kanıt:** `[Ölçüldü]` `tb_dizi_motoru` ag1–ag3 2841/2841, 9/9 mutasyon yakalandı. Bugünkü sayı 57.957 (D103).
+- **Kanıt:** `[Ölçüldü]` `tb_dizi_motoru` ag1–ag3 2841/2841, 9/9 mutasyon yakalandı. Bugünkü sayı 59.146 (ag9 dahil, D115).
 - **Durum:** Claude, 04.11.
 
 ### D92 — FSM'in dizi hâli (`master_controller_dizi.v`) ve ag4
@@ -801,7 +802,7 @@ programı; tampon, bank, ön-getirme ya da PE dizisi içermiyor, ölçeklemeyi b
   - WU: 9 `wu_unit`, 16 sütunun ağırlığını okur, günceller, geri yazar.
   - Etiketler yapılandırma portundan, örnek başına 4 bit `[Çıkarım]`.
 - **Kanıt:** `[Ölçüldü]` `tb_sistem_dizi`: başlangıçta yalnız giriş ve ağırlıklar verilir; adım bitince bütün tampon kelimeleri ve G'ler golden'la
-  aynı, ag1–ag4 4829/4829. 6 mutasyonun 5'i yakalandı; kalanı eşdeğer. Bugünkü sayı 65.142 (D103).
+  aynı, ag1–ag4 4829/4829. 6 mutasyonun 5'i yakalandı; kalanı eşdeğer. Bugünkü sayı 66.457 (ag9 dahil, D115).
 - **Süre (04.11):** ag1 2448, ag2 3608 çevrim; Adım 4'ün tek PE'li sisteminde 25.434 ve 48.828.
 - **Durum:** Claude, 04.11.
 
@@ -994,7 +995,7 @@ yazmıyor. Ağın ayrıntısı ve eğitim ayarları da yok; bu bölümde NITI ha
   | 24.11 | WG'de int32 taşması var mı? | En büyük G 1,87·10⁶, sınır 2,15·10⁹ | Yok (D21) |
   | 25.11 | m_u gradyanın yönünü bozuyor mu? | Float gradyanla kosinüs: m_u 2'de 0,52–0,55; m_u 5'te 0,96–0,97 | m_u 2 yönün yarısını kaybediyor |
   | 25.11 | m_u 5 + kesir 4 | 20. epoch: %52,0 | %41 tavanı aşıldı |
-  | 25.11 | Float tavanı | 200 epoch: %83,9 | Aynı ağın üst sınırı |
+  | 25.11 | Float referansı | 200 epoch: %83,9 | Xavier başlatmayla; He ile %88,07 (03.12), yani bu değer ağın tavanı değil |
   | 26.11 | WG hizalama hatası | Hatası tümden 0 olan görüntü üssü taşırıyordu | Düzeltildi; yalnız görüntü başına G yolundaydı, golden/RTL etkilenmedi |
   | 27.11 | Sıfırdan 200 epoch, teşhis ayarlarıyla (m_u 5 → 4 → 3) | %73,9 | Float'la ~10 puan fark |
   | 28.11 | Maske GMS'ten önce alınsa (iki seed) | Fark +1,6 / −0,1 puan | Kazanç gösterilemedi; seed farkı 2,3 puan |
@@ -1015,7 +1016,7 @@ yazmıyor. Ağın ayrıntısı ve eğitim ayarları da yok; bu bölümde NITI ha
   | WG | 11 + w + wo + T; ilk geçişte +1, son geçişte +9 |
   | CLU / WU / diğerleri | 85 / 15 / 4 |
 
-- **Güncel saat (D115):** 50 MHz: tepe 230,4, etkin 13,6 GOPS, bir adım 35,3 s. Aşağıdaki 40 MHz sütunu D113'ün koşusudur.
+- **Güncel saat (D115, D116):** 50 MHz: tepe 230,4, etkin 13,6 GOPS, bir adım 35,3 s. Aşağıdaki 40 MHz sütunu D113'ün koşusudur.
 - **Doğrulama `[Ölçüldü]`:** RTL'in izindeki 8082 komutun hepsinde fark 0. Ağ toplamları da aynı: ag1–ag6 2518, 3722, 5736, 9746, 13.621, 383.657.
 - **Sonuç (VGG16-like, batch 256, bir training adımı):** 58,95 M komut, 1.766 M çevrim, 480,2 GOP.
 
@@ -1075,7 +1076,8 @@ yazmıyor. Ağın ayrıntısı ve eğitim ayarları da yok; bu bölümde NITI ha
   | Önceki donanım aritmetiği | %20,70 (son epoch %21,63) | 1 |
   | **Final Model (bu madde)** | **%84,99 ± 0,17** (85,16 / 84,81) | 2 |
   | NITI modu (tek aşama, tensör başına üs) | %84,31 ± 0,14 | 2 |
-  | Float32, aynı ağ | %83,96 | 1 |
+  | Float32, aynı ağ, Xavier başlatma (int8'le aynı) | %83,96 | 1 |
+  | Float32, aynı ağ, He başlatma | %88,07 | 1 |
 
 - **Her ayarın payı `[Ölçüldü]`** (30 epoch, tek seed, geçici; Final Model'den bir ayar geri alınarak):
 
@@ -1204,7 +1206,28 @@ yazmıyor. Ağın ayrıntısı ve eğitim ayarları da yok; bu bölümde NITI ha
 
 - **En uzun yol `[Ölçüldü]`:** 19,96 ns, CLU'da `a_r` → bölücü girişi, 64 seviye, %68'i tel. CLU dışında 19,81 ns, %99'u tel (Psum FIFO'sunun yazma işaretçisi). İkisi başa baş: saati yükseltmek için ikisi de değişmeli.
 - **Payın küçüklüğü:** WNS +0,028 ns; RTL'de her değişiklikten sonra place & route yeniden koşulmalı.
+- **D116 notu:** bu tablodaki WNS/WHS ve en uzun yollar saat ağı gecikmesiz sayılarak ölçüldü. Güncel yerleşim sayıları D116'da.
 - **Durum:** Ego'nun isteği (temiz ve optimize RTL, ayrı dalda), 24.12; yazan Claude.
+
+### D116 — Zamanlama analizine saat ağı katıldı; 50 MHz route sonrası optimizasyonla kapanıyor
+> **Özet:** Place & route betiği saatin kaynağını belirtmiyordu; Vivado saat ağını gecikmesiz saydı ve D113 ile D115'in setup/hold payları iyimser çıktı → betiğe saat kaynağı (`HD.CLK_SRC`) eklendi. Saat ağıyla 20 ns yalnız route ile 0,042 ns farkla tutmuyor, route sonrası `phys_opt_design` ile tutuyor (WNS +0,010, WHS +0,052 ns). Frekans 50 MHz kaldı, pay çok ince. RTL değişmedi (mühendislik tercihi, ölçüm). Durum: geçerli, `temiz-kod` dalında.
+- **Ne (`rtl/system_array/yerlesim.tcl`):** yerleşimden önce `HD.CLK_SRC = BUFGCTRL_X0Y0`; route'tan sonra `phys_opt_design -directive AggressiveExplore`. Kat planı ve diğer ayarlar D113'ün aynısı.
+- **Shao ne diyor:** `[PDF tam]` 200 MHz; zamanlama analizinin nasıl yapıldığını yazmıyor. Yeni sapma yok.
+- **Sonuç `[Ölçüldü]`, 25.12** (D115 RTL'i, hepsinde 0 hatalı net):
+
+  | | WNS | WHS | LUT | Güç | Etkin GOPS |
+  |---|---|---|---|---|---|
+  | 20 ns, yalnız route | −0,042 ns (2 uç) | +0,052 ns | 202.528 | 5,533 W | — |
+  | **20 ns, route + phys_opt (50 MHz)** | **+0,010 ns** | **+0,052 ns** | **202.529 (%46,8)** | **5,533 W** (dinamik 5,063 + statik 0,470) | **13,6** |
+  | 20,833 ns (48 MHz), yalnız route'lu devre yeniden zamanlandı | +0,791 ns | +0,052 ns | 202.528 | 5,328 W | 13,1 |
+  | 25 ns (40 MHz), yalnız route | +1,201 ns | +0,063 ns | 200.315 (%46,2) | 4,470 W | 10,9 |
+
+  Koyu satır betiğin baştan sona koşusu; aynı sonuç ayrı bir oturumda da çıktı. Verim 13,6 / 5,533 = 2,46 GOPS/W.
+- **En uzun yol `[Ölçüldü]`:** 19,97 ns, CLU'da `a_r` → bölücü girişi, 69 seviye, %66'sı tel. CLU dışında 19,74 ns (pay +0,307 ns), %96'sı tel: FSM'in komut register'ı → veri tamponunun adresi.
+- **Pay ne kadar ince:** +0,010 ns, 20 ns'in binde 0,5'i. Analizde kart üstü saat üretecinin jitter'ı yok; gerçek kartta bu payı aşabilir `[Çıkarım]`. 48 MHz'de pay 0,79 ns. FPGA'da çalıştırılmadı.
+- **Reset süresi `[Ölçüldü]`:** `sistem_dizi.v`'deki `m_basla` ve `dizi_motoru.v`'deki `og_basla` reset'te sıfırlanmıyor. DİZİ komutunun başına denk gelen 1–2 çevrimlik reset'in hemen ardından `basla` verilince 64 denemenin 5'inde sonuç yanlış; 3 çevrimlik reset'te 32 denemede 0. Reset en az 3 çevrim sürmeli. Testler reset'i yalnız açılışta veriyor, etkilenmiyor. RTL düzeltilmedi.
+- **Ders:** Bağlamsız (out-of-context) akışta saat kaynağı verilmezse "bütün kısıtlar tutuyor" cümlesi saat ağını içermez.
+- **Durum:** Ego'nun onayı, 25.12; bulan ve yazan Claude.
 
 ---
 
